@@ -154,9 +154,24 @@ Com `VIDEO=1` no build (alvos `layout` e `board`), a doomgeneric é compilada co
 | Item | Valor |
 | :--- | :--- |
 | Quadro | `DG_DrawFrame` copia as 16.000 palavras de `DG_ScreenBuffer` para `0x80120000` com stores de palavra, quatro pixels cada, sem leitura antes da escrita |
-| Paleta | 256 palavras em `0x80100400`, RGB444 com os 4 bits altos de cada canal de 8 bits, escritas só quando o DOOM chama `I_SetPalette` (`palette_changed`) |
+| Paleta | 256 palavras em `0x80100400`, escritas quando o DOOM chama `I_SetPalette` (`palette_changed`) e a cada tela do menu. O formato depende da placa (seção 12.1.1) |
 | Sincronismo | O quadro só é escrito depois que o contador de quadros do VIDEO (`+8`) muda, isto é, no início do apagamento vertical; a escrita anda mais rápido que a varredura e não rasga a imagem |
 | Ligar | O registrador de controle (`+0`) recebe 1 depois do primeiro quadro |
+
+#### 12.1.1. Largura do canal de cor
+
+Os bits 23:16 do registrador de formato do VIDEO (`+16`) dizem quantos bits cada canal de cor tem na placa, e o jogo monta a palavra da paleta com essa largura. A mesma imagem `doom.bin` serve nas duas placas.
+
+| Placa | Bits por canal | Palavra da paleta | Valor de cada canal |
+| :--- | ---: | :--- | :--- |
+| DE0-CV | 4 | RGB444, vermelho nos bits 11:8 | Os 4 bits altos do canal de 8 bits |
+| DE2-115 | 8 | RGB888, vermelho nos bits 23:16 | Os 8 bits do canal |
+
+Um campo zerado ou acima de 10 vale 4 bits. O bloco de estatísticas, o `MENUDUMP` do Spike e a escolha das cores do HUD e do logo usam sempre a forma RGB444, então os valores de CRC-32 são os mesmos nas duas placas. A conta da palavra tem teste no computador.
+
+```bash
+gcc -std=gnu17 -Wall -Wextra -Werror -Iport scripts/test_palette.c -o test_palette && ./test_palette
+```
 
 ### 12.2. Teclado
 

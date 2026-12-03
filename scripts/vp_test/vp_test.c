@@ -11,6 +11,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "doom_palette.h"
+
 #define VIDEO_BASE 0x80100000u
 #define KBD_BASE 0x80007000u
 #define UART_BASE 0xC0000000u
@@ -101,10 +103,10 @@ static void fill_rect(int x0, int y0, int w, int h, uint8_t idx)
             put_px(x, y, idx);
 }
 
-/* Cor RGB444: vermelho nos bits 11:8, verde em 7:4, azul em 3:0. */
+/* Cor com niveis de 0 a 15 por canal, na largura de canal da placa (RGB444 na DE0-CV, RGB888 na DE2-115). */
 static uint32_t rgb(uint32_t r, uint32_t g, uint32_t b)
 {
-    return (r << 8) | (g << 4) | b;
+    return doom_palette_word(r * 17u, g * 17u, b * 17u, doom_palette_channel_bits(VID_FORMAT));
 }
 
 static void palette_init(void)

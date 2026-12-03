@@ -8,7 +8,7 @@ Programa de bancada que exercita o periférico VIDEO e o teclado PS/2 (KBD) da p
 
 | Parte | O que faz |
 | :--- | :--- |
-| Vídeo | Programa a paleta de 256 entradas e desenha, no framebuffer indexado de 320x200, oito barras de cores, uma rampa de cinza, uma moldura de 1 pixel, um quadrado que se move devagar e quatro caixas de seta que acendem enquanto a tecla correspondente está pressionada |
+| Vídeo | Programa a paleta de 256 entradas e desenha, no framebuffer indexado de 320x200, oito barras de cores, uma rampa de cinza, uma moldura de 1 pixel, um quadrado que se move devagar e quatro caixas de seta que acendem enquanto a tecla correspondente está pressionada. As cores saem na largura de canal que o registrador de formato do VIDEO informa (`port/doom_palette.h`) |
 | Teclado | Lê o KBD por sondagem e imprime pela JTAG UART, para cada evento, a sequência de bytes do conjunto 2 (make, `F0` de soltura, `E0` de estendido), o nome da tecla e se foi pressionada ou solta |
 
 O programa não usa biblioteca C: só acessa os registradores do VIDEO (`0x80100000`), do KBD (`0x80007000`) e da JTAG UART (`0xC0000000`), os endereços do `platform.yaml` da plataforma `doom`.

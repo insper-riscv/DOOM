@@ -51,6 +51,8 @@
 #define MASTER_ROWS 10
 
 static uint8_t screen[SCREEN_W * SCREEN_H] __attribute__((aligned(4)));
+/* A PLAYPAL em 8 bits por canal, que vai ao VIDEO, e em RGB444, do logo e das telas guardadas */
+static uint8_t palette_rgb[256 * 3];
 static uint16_t palette12[256];
 
 /* Lumps usados, achados no diretorio da WAD */
@@ -248,6 +250,7 @@ static int assets_init(const struct doom_wad_entry *wad)
     {
         return 0;
     }
+    memcpy(palette_rgb, lump_playpal, sizeof(palette_rgb));
     for (int c = FONT_FIRST; c <= FONT_LAST; c++)
     {
         snprintf(name, sizeof(name), "STCFN%03d", c);
@@ -474,7 +477,7 @@ static void draw_masters(int selected, int blink)
 /* Mostra o buffer no VIDEO */
 static void present(void)
 {
-    doom_video_present(screen, palette12);
+    doom_video_present(screen, palette_rgb);
 }
 
 #ifdef DOOM_MENU_SCRIPT

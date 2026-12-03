@@ -7,11 +7,13 @@
  * (o formato nativo do DOOM, sem a conversao para XRGB de 32 bits que custava 60% das
  * instrucoes de um quadro). A janela do VIDEO tem o mesmo formato, entao o quadro vai com
  * stores de palavra, quatro pixels cada, sem leitura antes da escrita. A paleta (256
- * entradas de 12 bits, RGB444, vermelho nos bits 11:8) so e reescrita quando o DOOM a muda.
+ * entradas de 3 x channel_bits bits, vermelho no topo: RGB444 na DE0-CV, RGB888 na DE2-115,
+ * port/doom_palette.h) so e reescrita quando o DOOM a muda.
  *
  * Registradores (Peripherals docs/pt-br/video/video.md, secao 4; enderecos em bytes a
  * partir de RV32_VIDEO_BASE): controle +0 (bit 0 liga a exibicao), contador de quadros +8,
- * paleta +0x400 (uma palavra por entrada) e framebuffer +0x20000 (somente escrita).
+ * formato +16 (bits por canal em 23:16), paleta +0x400 (uma palavra por entrada) e
+ * framebuffer +0x20000 (somente escrita).
  *
  * Para nao rasgar a imagem, o quadro so e escrito logo depois do inicio do apagamento
  * vertical (o contador de quadros mudou): a escrita, de uns 2 ms, anda mais rapida que a
@@ -31,6 +33,7 @@
 #ifdef DOOM_MENU
 #include "doom_menu.h"
 #endif
+#include "doom_palette.h"
 #include "doom_platform.h"
 #include "doom_video.h"
 
@@ -43,6 +46,7 @@
 
 #define VID_CONTROL (*(volatile uint32_t *)(RV32_VIDEO_BASE + 0u))
 #define VID_FRAMES (*(volatile uint32_t *)(RV32_VIDEO_BASE + 8u))
+#define VID_FORMAT (*(volatile uint32_t *)(RV32_VIDEO_BASE + 16u))
 #define VID_PALETTE ((volatile uint32_t *)(RV32_VIDEO_BASE + 0x400u))
 #define VID_FB ((volatile uint32_t *)(RV32_VIDEO_BASE + 0x20000u))
 
@@ -57,9 +61,15 @@
 #define FB_PIXELS ((uint32_t)DOOMGENERIC_RESX * (uint32_t)DOOMGENERIC_RESY)
 #define FB_WORDS (FB_PIXELS / 4u)
 
-/* Paleta aplicada, RGB444 por entrada */
+/*
+ * Paleta aplicada, RGB444 por entrada, a mesma em qualquer placa: e dela que saem o CRC-32 comparado com o Spike e a
+ * escolha das cores do HUD e do logo. O que vai ao VIDEO e palette_hw, na largura de canal da placa.
+ */
 static uint16_t palette12[256];
 static uint32_t palette_writes;
+#ifdef DOOM_VIDEO
+static uint32_t palette_hw[256];
+#endif
 
 /* CRC-32 (IEEE) por tabela, construida na primeira chamada */
 static uint32_t crc_table[256];
@@ -101,9 +111,16 @@ extern int viewwindowy;
 static void hud_pick_colors(void);
 #endif
 
-/* Converte colors[] (8 bits por canal) para RGB444, tomando os 4 bits altos de cada canal */
+/*
+ * Converte colors[] (8 bits por canal) para RGB444, tomando os 4 bits altos de cada canal, e para as palavras do VIDEO,
+ * na largura de canal que a placa informa
+ */
 static void palette_convert(void)
 {
+#ifdef DOOM_VIDEO
+    uint32_t channel_bits = doom_palette_channel_bits(VID_FORMAT);
+
+#endif
     for (uint32_t i = 0; i < 256u; i++)
     {
         uint32_t r = colors[i].r >> 4;
@@ -111,6 +128,9 @@ static void palette_convert(void)
         uint32_t b = colors[i].b >> 4;
 
         palette12[i] = (uint16_t)((r << 8) | (g << 4) | b);
+#ifdef DOOM_VIDEO
+        palette_hw[i] = doom_palette_word(colors[i].r, colors[i].g, colors[i].b, channel_bits);
+#endif
     }
 #ifdef DOOM_FPS_HUD
     hud_pick_colors();
@@ -297,7 +317,7 @@ static void palette_write(void)
 {
     for (uint32_t i = 0; i < 256u; i++)
     {
-        VID_PALETTE[i] = palette12[i];
+        VID_PALETTE[i] = palette_hw[i];
     }
 }
 
@@ -413,18 +433,21 @@ static void report(uint32_t frame, uint32_t ms, uint32_t *last_ms, uint32_t *las
 }
 
 /* Mostra uma tela do menu: paleta e quadro direto no VIDEO, e liga a exibicao */
-void doom_video_present(const uint8_t *indices, const uint16_t *palette12_in)
+void doom_video_present(const uint8_t *indices, const uint8_t *palette_rgb)
 {
 #ifdef DOOM_VIDEO
+    uint32_t channel_bits = doom_palette_channel_bits(VID_FORMAT);
+
     for (uint32_t i = 0; i < 256u; i++)
     {
-        VID_PALETTE[i] = palette12_in[i];
+        VID_PALETTE[i] =
+            doom_palette_word(palette_rgb[3u * i], palette_rgb[3u * i + 1u], palette_rgb[3u * i + 2u], channel_bits);
     }
     frame_write((const uint32_t *)(const void *)indices);
     VID_CONTROL = 1u;
 #else
     (void)indices;
-    (void)palette12_in;
+    (void)palette_rgb;
 #endif
 }
 
@@ -524,7 +547,8 @@ void doom_video_frame(uint32_t frame)
     if (frame == 1u)
     {
         VID_CONTROL = 1u;
-        printf("[DOOM] quadro 1: VIDEO ligado (320x200 indexado, paleta RGB444)\n");
+        printf("[DOOM] quadro 1: VIDEO ligado (320x200 indexado, paleta de %lu bits por canal)\n",
+               (unsigned long)doom_palette_channel_bits(VID_FORMAT));
     }
 #endif
 
