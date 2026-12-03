@@ -53,10 +53,11 @@ enum doom_vstat_word
 };
 
 /*
- * Mostra uma tela de 320x200 indices (alinhada a 4 bytes) com a paleta RGB444 dada, e liga a exibicao. E o que o
- * menu de escolha do jogo (doom_menu.c) usa antes de o DOOM desenhar o primeiro quadro.
+ * Mostra uma tela de 320x200 indices (alinhada a 4 bytes) com a paleta dada, e liga a exibicao. A paleta sao 256
+ * cores de 8 bits por canal, em bytes R, G, B (o formato do lump PLAYPAL), levadas a largura de canal do VIDEO. E o
+ * que o menu de escolha do jogo (doom_menu.c) usa antes de o DOOM desenhar o primeiro quadro.
  */
-void doom_video_present(const uint8_t *indices, const uint16_t *palette12);
+void doom_video_present(const uint8_t *indices, const uint8_t *palette_rgb);
 
 /*
  * Guarda a tela do menu para conferencia no Spike (DOOM_MENU_DUMP): imprime os indices e a paleta no console, que

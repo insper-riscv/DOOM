@@ -157,9 +157,24 @@ With `VIDEO=1` at build time (`layout` and `board` targets), doomgeneric is buil
 | Item | Value |
 | :--- | :--- |
 | Frame | `DG_DrawFrame` copies the 16,000 words of `DG_ScreenBuffer` to `0x80120000` with word stores, four pixels each, with no read before the write |
-| Palette | 256 words at `0x80100400`, RGB444 with the high 4 bits of each 8-bit channel, written only when DOOM calls `I_SetPalette` (`palette_changed`) |
+| Palette | 256 words at `0x80100400`, written when DOOM calls `I_SetPalette` (`palette_changed`) and on each menu screen. The format depends on the board (section 12.1.1) |
 | Synchronization | The frame is written only after the VIDEO frame counter (`+8`) changes, that is, at the start of the vertical blanking; the write is faster than the scan-out and does not tear the image |
 | Enable | The control register (`+0`) receives 1 after the first frame |
+
+#### 12.1.1. Color channel width
+
+Bits 23:16 of the VIDEO format register (`+16`) tell how many bits each color channel has on the board, and the game builds the palette word with that width. The same `doom.bin` image serves both boards.
+
+| Board | Bits per channel | Palette word | Value of each channel |
+| :--- | ---: | :--- | :--- |
+| DE0-CV | 4 | RGB444, red in bits 11:8 | The high 4 bits of the 8-bit channel |
+| DE2-115 | 8 | RGB888, red in bits 23:16 | The 8 bits of the channel |
+
+A field of zero or above 10 counts as 4 bits. The statistics block, the Spike `MENUDUMP` and the color choice of the HUD and of the logo always use the RGB444 form, so the CRC-32 values are the same on both boards. The word computation has a test that runs on the computer.
+
+```bash
+gcc -std=gnu17 -Wall -Wextra -Werror -Iport scripts/test_palette.c -o test_palette && ./test_palette
+```
 
 ### 12.2. Keyboard
 
