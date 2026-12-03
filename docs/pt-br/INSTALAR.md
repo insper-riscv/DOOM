@@ -126,6 +126,8 @@ docker -c default run --rm --network host \
 | `--python 3.14` | Sem ele o `uv` escolhe o Python 3.15 e a montagem do cocotb falha |
 | `@f7ea593` | Versão do Tools cuja porta de depuração combina com este `.sof` |
 
+Na DE2-115 o `doom.bin` é o mesmo, e o comando do passo 4 recebe `de2-115` depois do nome do cabo, que é o do IDCODE `020F70DD`. O deslocamento da janela FLASH no chip de SDRAM passa a ser o byte `0x7C01000`. O `.sof` tem de ser o de uma plataforma da DE2-115, nunca o da DE0-CV.
+
 5. Programar o `.sof` de novo, com o mesmo comando do passo 3. A segunda programação zera o núcleo, e a BOOT salta para `0x1000`, onde o jogo já está gravado.
 
 O menu do DOOM aparece no monitor. Escolher o jogo com as setas ou com `W` e `S`, e confirmar com `Enter`, `E` ou espaço. As teclas estão em [PLACA.md](PLACA.md), seção 12.2.

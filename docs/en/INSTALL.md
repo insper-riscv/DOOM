@@ -126,6 +126,8 @@ docker -c default run --rm --network host \
 | `--python 3.14` | Without it `uv` picks Python 3.15 and the cocotb build fails |
 | `@f7ea593` | Tools version whose debug port matches this `.sof` |
 
+On the DE2-115 the `doom.bin` is the same, and the command of step 4 takes `de2-115` after the cable name, which is the one of IDCODE `020F70DD`. The offset of the FLASH window in the SDRAM chip becomes byte `0x7C01000`. The `.sof` has to be one of a DE2-115 platform, never the DE0-CV one.
+
 5. Program the `.sof` again, with the same command as step 3. The second programming resets the core, and the BOOT jumps to `0x1000`, where the game is already written.
 
 The DOOM menu shows on the monitor. Pick the game with the arrows or with `W` and `S`, and confirm with `Enter`, `E` or space. The keys are in [BOARD.md](BOARD.md), section 12.2.
