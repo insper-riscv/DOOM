@@ -10,7 +10,7 @@ O=out
 mkdir -p "$O"
 CC=riscv32-unknown-elf-gcc
 FLAGS="-march=rv32im_zicsr_zifencei -mabi=ilp32 -std=gnu23 -O2 -Wall -Wextra -Werror -ffreestanding -fno-builtin \
-  -fno-tree-loop-distribute-patterns -nostdlib -nostartfiles -static"
+  -fno-tree-loop-distribute-patterns -nostdlib -nostartfiles -static -I../../port"
 $CC $FLAGS -T link.ld start.S vp_test.c -Wl,-Map="$O/vp_test.map" -o "$O/vp_test.elf"
 riscv32-unknown-elf-objcopy -O binary "$O/vp_test.elf" "$O/vp_test.bin"
 riscv32-unknown-elf-objdump -d "$O/vp_test.elf" > "$O/vp_test.dis"
