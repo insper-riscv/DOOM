@@ -80,3 +80,7 @@ O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 ins
 | `port/doom_runtime.c` | Saída no console do Spike (HTIF) ou na JTAG UART (`DOOM_CONSOLE_UART`), stubs de sistema de arquivos, `_exit` com o resumo e o bloco de resultado, e o `main` |
 | `port/link.ld` | Linker script de RAM única, com a WAD e o heap em endereços fixos nos alvos `layout` e `board` |
 | `scripts/layout.sh` | Fonte única do mapa da SDRAM da placa |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).

@@ -80,3 +80,7 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | `port/doom_runtime.c` | Console output over the Spike HTIF or the JTAG UART (`DOOM_CONSOLE_UART`), filesystem stubs, `_exit` with the summary and the result block, and `main` |
 | `port/link.ld` | Single-RAM linker script, with the WAD and the heap at fixed addresses in the `layout` and `board` targets |
 | `scripts/layout.sh` | Single source of the board SDRAM map |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

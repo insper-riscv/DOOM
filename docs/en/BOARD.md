@@ -269,3 +269,7 @@ The menu uses the art of the first WAD (background, skull and font). The arrows 
 ```
 
 The script builds the `layout` target with a key script (`MENU_SCRIPT`: `u` and `d` move up and down, `l` and `r` change column, `e` chooses, `b` goes back, `p` saves the screen), runs it on Spike, checks the choice returned and writes the screens to `build-layout/menu-png/`. With `MENU_STOP=0` the game continues after the choice and opens the chosen WAD.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

@@ -92,3 +92,7 @@ Ultimate DOOM `demo1` and DOOM II `demo1` were measured by window only, before t
 5. The Spike numbers for instructions per frame and the CRC of the last frame match those of the board, which confirms the image is the original.
 
 The measurements used the 100 MHz `.sof` files of the `doom` platform (the one with +0.514 ns core slack and the final one with +0.090 ns, which differs only in the video borders), and the core RTL is the same.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

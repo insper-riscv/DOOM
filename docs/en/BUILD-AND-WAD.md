@@ -76,3 +76,7 @@ The four IWADs plus the Master Levels add up to 66,428,128 bytes when packed wit
 | `sdcard_FatFs` (`SDFS=fatfs`) | Files on a FAT32 card | `f_lseek` and `f_read` of FatFs |
 
 In the card modes, `W_ReadLump` fetches only the requested lump, and the DOOM zone memory (the 7 MB heap) keeps what was already read, as the original game did with the disk. A level reads a few MB of textures and sprites as soon as it starts, and the loading screen shows the MB counter read from the card.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).
