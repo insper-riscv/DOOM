@@ -1,0 +1,3 @@
+"""Stub mínimo do montador de teste do Insper-RISC-V."""
+
+def hex_lines(words: list[int]) -> str: ...
