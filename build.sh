@@ -140,9 +140,28 @@ DEFS="-DNORMALUNIX -DLINUX -D_DEFAULT_SOURCE -DDOOMGENERIC_RESX=320 -DDOOMGENERI
 # Definicoes do codigo da porta que dependem do alvo
 PORT_DEFS="-DDOOM_RESULT_ADDR=$RESULT_ADDR"
 LINK_DEFS=""
+# FB_SCRATCH=1 (so nos alvos layout e board, com VIDEO=1): o quadro indexado de 320x200 (64.000 B) fica na janela
+# scratch da cache de dados (FB_SCRATCH_ADDR), e nao na SDRAM, para as escritas de 1 B por pixel do desenho das
+# colunas e dos spans nao irem a SDRAM. Pede a plataforma com scratch_kib: 64 em scratch_base: 0x43BD0000.
+FB_PLACE=$FB_ADDR
+if [ "${FB_SCRATCH:-0}" = 1 ]; then
+  if [ "$TARGET" = spike ]; then
+    echo "FB_SCRATCH=1 pede TARGET=layout ou board (o mapa da SDRAM)" >&2
+    exit 1
+  fi
+  if [ "${VIDEO:-0}" != 1 ]; then
+    echo "FB_SCRATCH=1 pede VIDEO=1 (o quadro XRGB de $FB_BYTES B nao cabe nos $FB_SCRATCH_BYTES B do scratch)" >&2
+    exit 1
+  fi
+  if [ "$FB_INDEXED_BYTES" -gt "$FB_SCRATCH_BYTES" ]; then
+    echo "o quadro indexado ($FB_INDEXED_BYTES B) nao cabe no scratch ($FB_SCRATCH_BYTES B)" >&2
+    exit 1
+  fi
+  FB_PLACE=$FB_SCRATCH_ADDR
+fi
 case "$TARGET" in
   layout | board)
-    PORT_DEFS="$PORT_DEFS -DDOOM_FB_ADDR=$FB_ADDR -DDOOM_WAD_ADDR=$WAD_ADDR -DDOOM_WAD_SIZE=$WAD_SIZE"
+    PORT_DEFS="$PORT_DEFS -DDOOM_FB_ADDR=$FB_PLACE -DDOOM_WAD_ADDR=$WAD_ADDR -DDOOM_WAD_SIZE=$WAD_SIZE"
     LINK_DEFS="-Wl,--defsym=WAD_ADDR=$WAD_ADDR -Wl,--defsym=HEAP_START=$HEAP_START"
     ;;
 esac

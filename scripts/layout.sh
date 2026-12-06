@@ -11,12 +11,19 @@
 #   0x405C0000  inicio do heap (a zona do jogo, 6 MB, sai daqui)
 #   0x43BEF000  base da pilha (64 KiB abaixo do topo livre)
 #   0x43BFF000  bloco de resultado (64 B) na ultima pagina da SDRAM, a que a cache ignora
+#   0x43BD0000  janela scratch de 64 KiB da cache de dados (so com FB_SCRATCH=1: o quadro indexado de 64.000 B fica
+#               ali, dentro da cache, e nao na SDRAM); termina em 0x43BE0000, antes da pilha e do resultado
 
 RAM_ORIGIN=${RAM_ORIGIN:-0x40000000}
 WAD_ADDR=0x40100000
 WAD_SIZE=4196020
 FB_ADDR=0x40580000
 FB_BYTES=256000
+# Base da janela scratch da plataforma (scratch_base no platform.yaml), usada no lugar de FB_ADDR com FB_SCRATCH=1;
+# 64 KiB (scratch_kib: 64), base multipla do tamanho (regra do dcache.vhd)
+FB_SCRATCH_ADDR=0x43BD0000
+FB_SCRATCH_BYTES=65536
+FB_INDEXED_BYTES=64000
 HEAP_START=0x405C0000
 RESULT_ADDR=0x43BFF000
 # Bloco de medicao de CPI (MEASURE=1 no build.sh): 64 B de cabecalho e 64 instantaneos de 64 B,
