@@ -1,0 +1,43 @@
+diff --git a/doomgeneric/m_fixed.c b/doomgeneric/m_fixed.c
+index 23f6ff3..ff9823c 100644
+--- a/doomgeneric/m_fixed.c
++++ b/doomgeneric/m_fixed.c
+@@ -27,16 +27,7 @@
+ 
+ 
+ 
+-
+-// Fixme. __USE_C_FIXED__ or something.
+-
+-fixed_t
+-FixedMul
+-( fixed_t	a,
+-  fixed_t	b )
+-{
+-    return ((int64_t) a * (int64_t) b) >> FRACBITS;
+-}
++// FixedMul e inline em m_fixed.h
+ 
+ 
+ 
+diff --git a/doomgeneric/m_fixed.h b/doomgeneric/m_fixed.h
+index 733b290..35df7cd 100644
+--- a/doomgeneric/m_fixed.h
++++ b/doomgeneric/m_fixed.h
+@@ -29,9 +29,15 @@
+ #define FRACBITS		16
+ #define FRACUNIT		(1<<FRACBITS)
+ 
++#include <stdint.h>
++
+ typedef int fixed_t;
+ 
+-fixed_t FixedMul	(fixed_t a, fixed_t b);
++// Inline: a chamada (e o prologo) custava mais que as quatro instrucoes da conta
++static inline fixed_t FixedMul (fixed_t a, fixed_t b)
++{
++    return ((int64_t) a * (int64_t) b) >> FRACBITS;
++}
+ fixed_t FixedDiv	(fixed_t a, fixed_t b);
+ 
+ 
