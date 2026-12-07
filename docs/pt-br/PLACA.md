@@ -12,7 +12,7 @@ A etapa D1 executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` do [I
 | `layout` | HTIF | Virtual, por `instret` | No ELF, em `WAD_ADDR` | Valida no Spike o código e o mapa de memória da placa |
 | `board` | JTAG UART | `doom_clock.c` da plataforma | Fora do binário, por `load-ram --wad` | O binário da placa |
 
-Os alvos `layout` e `board` compilam o mesmo código da porta, com as mesmas definições de endereços, e diferem só no console, no relógio e em onde a WAD entra. O `board` copia, pelo build, o `doom_clock.c` da plataforma (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, baixado pelo `fetch.sh` em commit fixado) e usa o `memory_map.h` dela para o endereço da UART. Nada da plataforma é duplicado neste repositório. Outra cópia da plataforma serve com `PLATFORM_DIR`, desde que esteja dentro da pasta do projeto, que o container monta.
+Os alvos `layout` e `board` compilam o mesmo código da porta, com as mesmas definições de endereços, e diferem só no console, no relógio e em onde a WAD entra. O `board` copia, pelo build, o `doom_clock.c` da plataforma (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, baixado pelo `fetch.py` em commit fixado) e usa o `memory_map.h` dela para o endereço da UART. Nada da plataforma é duplicado neste repositório. Outra cópia da plataforma serve com `PLATFORM_DIR`, desde que esteja dentro da pasta do projeto, que o container monta.
 
 ## 2. Mapa da SDRAM
 
@@ -63,7 +63,7 @@ O passo a passo completo, do `.sof` ao menu no monitor, está em [INSTALAR.md](I
 `scripts/image.sh` compila o alvo `board`, confere que o binário cabe antes da WAD e imprime os comandos com os valores deste mapa. A execução completa é a seguinte, com `INSPER_RISC_V` apontando para um clone do Insper-RISC-V.
 
 ```bash
-./fetch.sh
+uv run fetch.py
 ./scripts/image.sh
 RT="riscv-tools --root $INSPER_RISC_V --config src/cyclone-v/doom/config.yaml"
 
@@ -256,10 +256,10 @@ Com `MENU=1` (que pede `VIDEO=1` e `INTERACTIVE=1`) a placa mostra, antes do DOO
 ### 13.1. Indicar as WADs
 
 ```bash
-./fetch.sh --wad-dir /caminho/das/wads
+uv run fetch.py --wad-dir /caminho/das/wads
 ```
 
-O `fetch.sh` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o que achou. A busca vai até quatro níveis abaixo, sem diferenciar maiúsculas de minúsculas, e procura `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` e as WADs do Master Levels (as de uma pasta `master`, com o `DOOM2.MAP` que diz o mapa de cada uma). Sem `--wad-dir`, o `fetch.sh` baixa a shareware como antes. A variável `WAD_DIR` tem o mesmo efeito para um build avulso.
+O `fetch.py` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o que achou. A busca vai até quatro níveis abaixo, sem diferenciar maiúsculas de minúsculas, e procura `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` e as WADs do Master Levels (as de uma pasta `master`, com o `DOOM2.MAP` que diz o mapa de cada uma). Sem `--wad-dir`, o `fetch.py` baixa a shareware como antes. A variável `WAD_DIR` tem o mesmo efeito para um build avulso.
 
 | Variável | Padrão | Significado |
 | :--- | :--- | :--- |

@@ -16,7 +16,7 @@ Measured on the development workstation, with the GCC of the `dev_tools` contain
 | `-O3 -funroll-loops -flto` (the default of `image.sh`) | 16.0 s | 592,636 bytes |
 | `-O2` | 11.2 s | 425,540 bytes |
 
-The time covers the container start, the build of `doomgeneric`, of the port and of the platform runtime, the link and the binary generation. `-flto` runs serially (GCC prints `using serial compilation of 6 LTRANS jobs`), which contributes to it taking about 5 s more than `-O2`. The first run on a new computer adds `fetch.sh`, which downloads `doomgeneric` at a pinned commit and the platform runtime, and the pull of the container image.
+The time covers the container start, the build of `doomgeneric`, of the port and of the platform runtime, the link and the binary generation. `-flto` runs serially (GCC prints `using serial compilation of 6 LTRANS jobs`), which contributes to it taking about 5 s more than `-O2`. The first run on a new computer adds `fetch.py`, which downloads `doomgeneric` at a pinned commit and the platform runtime, and the pull of the container image.
 
 ## 2. What a WAD is
 
@@ -54,7 +54,7 @@ With several files the engine builds a single list, and for a repeated name the 
 
 ### 2.3. The files of this project
 
-The commercial WADs are not in the repository: the user points to the folder that holds them (`fetch.sh --wad-dir`).
+The commercial WADs are not in the repository: the user points to the folder that holds them (`fetch.py --wad-dir`).
 
 | File | Size (bytes) | Content |
 | :--- | ---: | :--- |

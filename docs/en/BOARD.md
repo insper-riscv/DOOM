@@ -12,7 +12,7 @@ Stage D1 runs the same `-timedemo demo1` as Spike on the `doom` platform of [Ins
 | `layout` | HTIF | Virtual, from `instret` | In the ELF, at `WAD_ADDR` | Validates the board code and memory map on Spike |
 | `board` | JTAG UART | The platform `doom_clock.c` | Outside the binary, through `load-ram --wad` | The board binary |
 
-The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, fetched by `fetch.sh` at a pinned commit) and uses its `memory_map.h` for the UART address. Nothing of the platform is duplicated in this repository. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
+The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, fetched by `fetch.py` at a pinned commit) and uses its `memory_map.h` for the UART address. Nothing of the platform is duplicated in this repository. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
 
 ## 2. SDRAM map
 
@@ -63,7 +63,7 @@ The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL
 `scripts/image.sh` builds the `board` target, checks that the binary fits before the WAD, and prints the commands with the values of this map. The full run is as follows, with `INSPER_RISC_V` pointing to an Insper-RISC-V clone.
 
 ```bash
-./fetch.sh
+uv run fetch.py
 ./scripts/image.sh
 RT="riscv-tools --root $INSPER_RISC_V --config src/cyclone-v/doom/config.yaml"
 
@@ -256,10 +256,10 @@ With `MENU=1` (which needs `VIDEO=1` and `INTERACTIVE=1`) the board shows a DOOM
 ### 13.1. Pointing to the WADs
 
 ```bash
-./fetch.sh --wad-dir /path/to/the/wads
+uv run fetch.py --wad-dir /path/to/the/wads
 ```
 
-`fetch.sh` stores the folder in `.wad-dir`, does not download `doom1.wad`, and lists what it found. The search goes up to four levels down, ignoring case, for `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` and the Master Levels WADs (those in a `master` folder, with the `DOOM2.MAP` that gives the map of each one). Without `--wad-dir`, `fetch.sh` downloads the shareware as before. The `WAD_DIR` variable has the same effect for a one-off build.
+`fetch.py` stores the folder in `.wad-dir`, does not download `doom1.wad`, and lists what it found. The search goes up to four levels down, ignoring case, for `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` and the Master Levels WADs (those in a `master` folder, with the `DOOM2.MAP` that gives the map of each one). Without `--wad-dir`, `fetch.py` downloads the shareware as before. The `WAD_DIR` variable has the same effect for a one-off build.
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |

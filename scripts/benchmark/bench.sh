@@ -8,7 +8,7 @@
 #   TOOLS           clone do Tools (o riscv-tools e o poke.py rodam com `uv run --project $TOOLS`)
 #   SOF             .sof do SoC DOOM a 100 MHz (a plataforma doom do Insper-RISC-V)
 #   LOAD_FLASH      load_flash_nohold.py (carrega o doom.bin na janela de instrucoes da SDRAM)
-#   WAD_DIR         pasta com as WADs (as mesmas de fetch.sh --wad-dir)
+#   WAD_DIR         pasta com as WADs (as mesmas de fetch.py --wad-dir)
 # Variaveis opcionais:
 #   CABLE           cabo JTAG (RISCV_TOOLS_CABLE e o -c do quartus_pgm); padrao o primeiro
 #   WAD_SET         jogos do menu (padrao "doom doom2 plutonia tnt master"); precisa casar com o cartao

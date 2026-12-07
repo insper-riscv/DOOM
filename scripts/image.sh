@@ -5,7 +5,7 @@
 # placa: so compila e escreve texto.
 # Variaveis: INSPER_RISCV (raiz de um clone completo do Insper-RISC-V, que o riscv-tools usa
 # como --root; padrao $HOME/Insper-RISC-V), OPT (padrao -O3 -funroll-loops) e PLATFORM_DIR (repassadas ao build.sh). MENU=1 (com VIDEO=1 e
-# INTERACTIVE=1) monta o menu com as WADs da pasta de `fetch.sh --wad-dir` (WAD_SET escolhe os jogos).
+# INTERACTIVE=1) monta o menu com as WADs da pasta de `fetch.py --wad-dir` (WAD_SET escolhe os jogos).
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -31,7 +31,7 @@ else
   WAD_FILE=doom1.wad
   WAD_LABEL=doom1.wad
   if [ ! -f doom1.wad ]; then
-    echo "doom1.wad ausente: rode fetch.sh" >&2
+    echo "doom1.wad ausente: rode fetch.py" >&2
     exit 1
   fi
 fi
@@ -46,7 +46,7 @@ WAD_BYTES=$(wc -c < "$WAD_FILE")
 if [ "${SD_ONDEMAND:-0}" = 1 ]; then
   : # WADs so no cartao: no modo cru, wads.bin tem $WADS_BIN_SIZE bytes e vai pelo scripts/sdwrite.py; com SDFS=fatfs, sao arquivos copiados no FAT32
 elif [ "$WAD_BYTES" -ne "$WAD_SIZE" ]; then
-  echo "$WAD_FILE tem $WAD_BYTES bytes e o build espera $WAD_SIZE: rode fetch.sh" >&2
+  echo "$WAD_FILE tem $WAD_BYTES bytes e o build espera $WAD_SIZE: rode fetch.py" >&2
   exit 1
 fi
 

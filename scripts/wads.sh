@@ -5,7 +5,7 @@
 # Uso: scripts/wads.sh PASTA_DE_SAIDA
 # Variaveis:
 #   WAD_DIR  pasta onde estao as WADs (procura ate 4 niveis abaixo, sem diferenciar maiusculas de minusculas); se nao
-#            vier, usa a que o `fetch.sh --wad-dir` guardou em .wad-dir
+#            vier, usa a que o `fetch.py --wad-dir` guardou em .wad-dir
 #   ONDEMAND=1  so empacota (wads.bin alinhado a 4 KiB) para o cartao microSD (SD=demand): a tabela guarda o deslocamento de
 #            cada WAD no wads.bin no lugar de um endereco da SDRAM, nao confere o limite da SDRAM e escreve
 #            wads.index.tsv (entrada do scripts/sdwrite.py). O conjunto inteiro (doom doom2 plutonia tnt master) cabe
@@ -30,7 +30,7 @@ if [ -z "${WAD_DIR:-}" ] && [ -f .wad-dir ]; then
   WAD_DIR=$(cat .wad-dir)
 fi
 if [ -z "${WAD_DIR:-}" ] || [ ! -d "$WAD_DIR" ]; then
-  echo "WAD_DIR ausente ou nao e uma pasta: rode ./fetch.sh --wad-dir PASTA (ou exporte WAD_DIR)" >&2
+  echo "WAD_DIR ausente ou nao e uma pasta: rode uv run fetch.py --wad-dir PASTA (ou exporte WAD_DIR)" >&2
   exit 1
 fi
 
