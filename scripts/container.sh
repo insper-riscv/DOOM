@@ -20,7 +20,7 @@ run_in_container() {
     echo "docker indisponivel: rode no container dev_tools com DOOM_IN_CONTAINER=1" >&2
     exit 1
   fi
-  # As WADs do usuario (fetch.sh --wad-dir) ficam fora da pasta do projeto: monta a pasta delas, so para leitura
+  # As WADs do usuario (fetch.py --wad-dir) ficam fora da pasta do projeto: monta a pasta delas, so para leitura
   wad_dir=${WAD_DIR:-}
   if [ -z "$wad_dir" ] && [ -f .wad-dir ]; then
     wad_dir=$(cat .wad-dir)

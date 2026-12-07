@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Confere o menu de escolha do jogo no Spike, sem a placa: compila o alvo layout com MENU=1 e um roteiro de teclas,
 # roda no Spike e confere a escolha que o menu devolveu; as telas ficam em build-layout/menu-png/menu-N.png.
-# Precisa das suas WADs (fetch.sh --wad-dir PASTA, ou WAD_DIR) e roda no container dev_tools.
+# Precisa das suas WADs (fetch.py --wad-dir PASTA, ou WAD_DIR) e roda no container dev_tools.
 # Variaveis: WAD_SET (jogos do menu), MENU_SCRIPT (teclas), EXPECT (linha esperada do console).
 #   Roteiro padrao: desce ate o Master Levels, entra, vai a segunda coluna e escolhe MINOS (DOOM II, mapa 5).
 set -eu

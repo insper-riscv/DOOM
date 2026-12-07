@@ -37,7 +37,7 @@ The computer's Python is not used. Every Python command runs inside the containe
 With the repository cloned, at its root:
 
 ```bash
-./fetch.sh
+uv run fetch.py
 PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
 ```
 

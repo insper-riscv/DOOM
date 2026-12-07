@@ -16,7 +16,7 @@ Medido na workstation de desenvolvimento, com o GCC do contêiner `dev_tools`, s
 | `-O3 -funroll-loops -flto` (padrão do `image.sh`) | 16,0 s | 592.636 bytes |
 | `-O2` | 11,2 s | 425.540 bytes |
 
-O tempo inclui a partida do contêiner, a compilação da `doomgeneric`, da porta e do runtime da plataforma, a ligação e a geração do binário. O `-flto` compila em modo serial (o GCC avisa `using serial compilation of 6 LTRANS jobs`), o que contribui para ele levar uns 5 s a mais que o `-O2`. A primeira execução num computador novo soma o `fetch.sh`, que baixa a `doomgeneric` num commit fixo e o runtime da plataforma, e a baixada da imagem do contêiner.
+O tempo inclui a partida do contêiner, a compilação da `doomgeneric`, da porta e do runtime da plataforma, a ligação e a geração do binário. O `-flto` compila em modo serial (o GCC avisa `using serial compilation of 6 LTRANS jobs`), o que contribui para ele levar uns 5 s a mais que o `-O2`. A primeira execução num computador novo soma o `fetch.py`, que baixa a `doomgeneric` num commit fixo e o runtime da plataforma, e a baixada da imagem do contêiner.
 
 ## 2. O que é um WAD
 
@@ -54,7 +54,7 @@ Quando há vários arquivos, o motor monta uma lista só e, para um nome repetid
 
 ### 2.3. Os arquivos deste projeto
 
-As WADs comerciais não vêm no repositório: o usuário aponta a pasta onde as tem (`fetch.sh --wad-dir`).
+As WADs comerciais não vêm no repositório: o usuário aponta a pasta onde as tem (`fetch.py --wad-dir`).
 
 | Arquivo | Tamanho (bytes) | Conteúdo |
 | :--- | ---: | :--- |

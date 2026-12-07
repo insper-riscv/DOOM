@@ -37,7 +37,7 @@ O Python do computador não é usado. Todo comando de Python roda dentro do cont
 Com o repositório clonado, na raiz dele:
 
 ```bash
-./fetch.sh
+uv run fetch.py
 PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
 ```
 
