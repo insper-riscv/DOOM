@@ -69,7 +69,7 @@ max-complexity-allowed = 10
 [tool.pyrefly]
 preset = "strict"
 project-includes = ["scripts"]
-search-path = ["stubs"]
+search-path = ["stubs", "scripts"]
 
 [tool.pylint.main]
 # Pacotes de outros repositórios, só declarados por stubs em stubs/.
