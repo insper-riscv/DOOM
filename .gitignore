@@ -29,3 +29,7 @@
 /est/
 /hudchk*
 /*.sof
+
+# Ambiente do uv
+/.venv/
+__pycache__/
