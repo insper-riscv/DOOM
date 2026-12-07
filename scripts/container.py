@@ -49,6 +49,7 @@ PASSED_VARS = (
     "IDLE_MS",
     "PROFILE",
     "FB_SCRATCH",
+    "MODE",
     "VSYNC",
     "VCRC_FRAMES",
     "EXPECTED_CRC32",

@@ -26,7 +26,10 @@ from pathlib import Path
 # Commit da doomgeneric (GPL-2.0) usado na porta.
 DG_COMMIT = "e257a09527062bfb986b6e5e0780839b6cbd5b71"
 DG_URL = "https://github.com/ozkl/doomgeneric.git"
-# Patches de velocidade, aplicados em ordem sobre a doomgeneric.
+# Patches de velocidade, aplicados em ordem sobre a doomgeneric. A
+# terceira rodada (menos instruções por quadro, imagem idêntica) tem um
+# patch por assunto, patches/doomgeneric-speed3-*.patch, aplicados em
+# ordem alfabética depois destes.
 DG_PATCHES = (
     "../patches/doomgeneric-speed.patch",
     "../patches/doomgeneric-speed2.patch",
@@ -249,12 +252,24 @@ def parse_args(args: list[str]) -> tuple[str, int | None]:
     return wad_dir, None
 
 
+def speed3_patches() -> list[str]:
+    """Lista os patches da terceira rodada, em ordem alfabética.
+
+    Returns
+    -------
+    list[str]
+        Os caminhos relativos à pasta doomgeneric/, vazia sem patches.
+    """
+    found = sorted(Path("patches").glob("doomgeneric-speed3-*.patch"))
+    return [f"../{patch.as_posix()}" for patch in found]
+
+
 def fetch_doomgeneric() -> None:
     """Baixa a doomgeneric no commit fixado e aplica os patches."""
     if not Path("doomgeneric/.git").is_dir():
         run("git", "clone", "-q", DG_URL, "doomgeneric")
     run("git", "-C", "doomgeneric", "checkout", "-q", "-f", DG_COMMIT)
-    for patch in DG_PATCHES:
+    for patch in (*DG_PATCHES, *speed3_patches()):
         run("git", "-C", "doomgeneric", "apply", patch)
 
 

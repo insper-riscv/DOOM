@@ -1,0 +1,170 @@
+diff --git a/doomgeneric/r_draw.c b/doomgeneric/r_draw.c
+index b9d02b1..b5919e3 100644
+--- a/doomgeneric/r_draw.c
++++ b/doomgeneric/r_draw.c
+@@ -603,44 +607,33 @@ int			dscount;
+ 
+ //
+ // Draws the actual span.
+-void R_DrawSpan (void) 
++void R_DrawSpanArgs (unsigned int position, unsigned int step,
++                     const byte *src, const byte *cm, int y, int x1, int x2)
+ { 
+-    unsigned int position, step;
+     byte *dest;
+     int count;
+-    int spot;
+-    unsigned int xtemp, ytemp;
+ 
+ #ifdef RANGECHECK
+-    if (ds_x2 < ds_x1
+-	|| ds_x1<0
+-	|| ds_x2>=SCREENWIDTH
+-	|| (unsigned)ds_y>SCREENHEIGHT)
++    if (x2 < x1
++	|| x1<0
++	|| x2>=SCREENWIDTH
++	|| (unsigned)y>SCREENHEIGHT)
+     {
+ 	I_Error( "R_DrawSpan: %i to %i at %i",
+-		 ds_x1,ds_x2,ds_y);
++		 x1,x2,y);
+     }
+ //	dscount++;
+ #endif
+ 
+-    // Pack position and step variables into a single 32-bit integer,
+-    // with x in the top 16 bits and y in the bottom 16 bits.  For
+-    // each 16-bit part, the top 6 bits are the integer part and the
+-    // bottom 10 bits are the fractional part of the pixel position.
+-
+-    position = ((ds_xfrac << 10) & 0xffff0000)
+-             | ((ds_yfrac >> 6)  & 0x0000ffff);
+-    step = ((ds_xstep << 10) & 0xffff0000)
+-         | ((ds_ystep >> 6)  & 0x0000ffff);
++    // position e step ja chegam empacotados (ver R_DrawSpan): x nos 16 bits
++    // de cima e y nos 16 de baixo, com 6 bits inteiros e 10 fracionarios.
+ 
+-    dest = ylookup[ds_y] + columnofs[ds_x1];
++    dest = ylookup[y] + columnofs[x1];
+ 
+     // We do not check for zero spans here?
+-    count = ds_x2 - ds_x1;
++    count = x2 - x1;
+ 
+     {
+-        const byte *src = ds_source;
+-        const byte *cm = ds_colormap;
+         int n = count + 1;
+ #define SPAN_PIX(k) \
+         dest[k] = cm[src[((position >> 26) | ((position >> 4) & 0x0fc0))]]; position += step;
+@@ -659,6 +652,20 @@ void R_DrawSpan (void)
+ }
+ 
+ 
++void R_DrawSpan (void) 
++{ 
++    // Pack position and step variables into a single 32-bit integer,
++    // with x in the top 16 bits and y in the bottom 16 bits.  For
++    // each 16-bit part, the top 6 bits are the integer part and the
++    // bottom 10 bits are the fractional part of the pixel position.
++
++    R_DrawSpanArgs (((ds_xfrac << 10) & 0xffff0000)
++                    | ((ds_yfrac >> 6)  & 0x0000ffff),
++                    ((ds_xstep << 10) & 0xffff0000)
++                    | ((ds_ystep >> 6)  & 0x0000ffff),
++                    ds_source, ds_colormap, ds_y, ds_x1, ds_x2);
++}
++
+ 
+ // UNUSED.
+ // Loop unrolled by 4.
+diff --git a/doomgeneric/r_draw.h b/doomgeneric/r_draw.h
+index 5b0c818..7ed175c 100644
+--- a/doomgeneric/r_draw.h
++++ b/doomgeneric/r_draw.h
+@@ -76,6 +78,8 @@ extern byte*		dc_translation;
+ // Span blitting for rows, floor/ceiling.
+ // No Sepctre effect needed.
+ void 	R_DrawSpan (void);
++void 	R_DrawSpanArgs (unsigned int position, unsigned int step,
++					const byte *src, const byte *cm, int y, int x1, int x2);
+ 
+ // Low resolution mode, 160x200?
+ void 	R_DrawSpanLow (void);
+diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
+index ea1611c..193ebb7 100644
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -120,6 +120,11 @@ R_MapPlane
+     fixed_t	distance;
+     fixed_t	length;
+     unsigned	index;
++    fixed_t	xstep;
++    fixed_t	ystep;
++    fixed_t	xfrac;
++    fixed_t	yfrac;
++    lighttable_t*	colormap;
+ 	
+ #ifdef RANGECHECK
+     if (x2 < x1
+@@ -135,23 +140,23 @@ R_MapPlane
+     {
+ 	cachedheight[y] = planeheight;
+ 	distance = cacheddistance[y] = FixedMul (planeheight, yslope[y]);
+-	ds_xstep = cachedxstep[y] = FixedMul (distance,basexscale);
+-	ds_ystep = cachedystep[y] = FixedMul (distance,baseyscale);
++	xstep = cachedxstep[y] = FixedMul (distance,basexscale);
++	ystep = cachedystep[y] = FixedMul (distance,baseyscale);
+     }
+     else
+     {
+ 	distance = cacheddistance[y];
+-	ds_xstep = cachedxstep[y];
+-	ds_ystep = cachedystep[y];
++	xstep = cachedxstep[y];
++	ystep = cachedystep[y];
+     }
+ 	
+     length = FixedMul (distance,distscale[x1]);
+     angle = (viewangle + xtoviewangle[x1])>>ANGLETOFINESHIFT;
+-    ds_xfrac = viewx + FixedMul(finecosine[angle], length);
+-    ds_yfrac = -viewy - FixedMul(finesine[angle], length);
++    xfrac = viewx + FixedMul(finecosine[angle], length);
++    yfrac = -viewy - FixedMul(finesine[angle], length);
+ 
+     if (fixedcolormap)
+-	ds_colormap = fixedcolormap;
++	colormap = fixedcolormap;
+     else
+     {
+ 	index = distance >> LIGHTZSHIFT;
+@@ -159,9 +164,26 @@ R_MapPlane
+ 	if (index >= MAXLIGHTZ )
+ 	    index = MAXLIGHTZ-1;
+ 
+-	ds_colormap = planezlight[index];
++	colormap = planezlight[index];
+     }
+-	
++
++    // high detail: os parametros vao direto a R_DrawSpanArgs, empacotados
++    //  como R_DrawSpan faz, sem passar pelos globais ds_*
++    if (spanfunc == R_DrawSpan)
++    {
++	R_DrawSpanArgs (((xfrac << 10) & 0xffff0000)
++			| ((yfrac >> 6)  & 0x0000ffff),
++			((xstep << 10) & 0xffff0000)
++			| ((ystep >> 6)  & 0x0000ffff),
++			ds_source, colormap, y, x1, x2);
++	return;
++    }
++
++    ds_xstep = xstep;
++    ds_ystep = ystep;
++    ds_xfrac = xfrac;
++    ds_yfrac = yfrac;
++    ds_colormap = colormap;
+     ds_y = y;
+     ds_x1 = x1;
+     ds_x2 = x2;

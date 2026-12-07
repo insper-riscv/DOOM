@@ -1,0 +1,14 @@
+diff --git a/doomgeneric/doomdef.h b/doomgeneric/doomdef.h
+index 62d729d..663d102 100644
+--- a/doomgeneric/doomdef.h
++++ b/doomgeneric/doomdef.h
+@@ -39,7 +39,8 @@
+ 
+ // If rangecheck is undefined,
+ // most parameter validation debugging code will not be compiled
+-#define RANGECHECK
++/* RANGECHECK desligado: so validacao de depuracao (I_Error), sem efeito na imagem */
++/* #define RANGECHECK */
+ 
+ // The maximum number of players, multiplayer/networking.
+ #define MAXPLAYERS 4

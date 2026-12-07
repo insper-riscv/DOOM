@@ -1,0 +1,61 @@
+diff --git a/doomgeneric/m_fixed.c b/doomgeneric/m_fixed.c
+index 23f6ff3..ff9823c 100644
+--- a/doomgeneric/m_fixed.c
++++ b/doomgeneric/m_fixed.c
+@@ -54,6 +45,56 @@ fixed_t FixedDiv(fixed_t a, fixed_t b)
+     {
+ 	int64_t result;
+ 
++	/*
++	 * Caminho rapido sem __divdi3: com |a| < 2^31 e |b| < 2^28, o quociente
++	 * de (|a| << 16) / |b| sai em divisoes de 32 bits, 16 bits do quociente
++	 * por vez em blocos de s bits (o resto e sempre menor que |b|, entao
++	 * resto << s cabe em 32 bits quando |b| < 2^(32-s)). O resultado e
++	 * identico ao da divisao de 64 bits (ambas truncam para zero).
++	 */
++	if (a != INT_MIN)
++	{
++	    uint32_t ua = (uint32_t) abs(a);
++	    uint32_t ub = (uint32_t) abs(b);
++
++	    if (ub < (1u << 28))
++	    {
++		uint32_t q = ua / ub;
++		uint32_t t = ua - q * ub;
++
++		if (ub < (1u << 16))
++		{
++		    q = (q << 16) + (t << 16) / ub;
++		}
++		else if (ub < (1u << 24))
++		{
++		    uint32_t d;
++
++		    t <<= 8;
++		    d = t / ub;
++		    q = (q << 8) + d;
++		    t = (t - d * ub) << 8;
++		    q = (q << 8) + t / ub;
++		}
++		else
++		{
++		    int i;
++
++#pragma GCC unroll 4
++		    for (i = 0; i < 4; i++)
++		    {
++			uint32_t d;
++
++			t <<= 4;
++			d = t / ub;
++			t -= d * ub;
++			q = (q << 4) + d;
++		    }
++		}
++		return (a ^ b) < 0 ? -(int) q : (int) q;
++	    }
++	}
++
+ 	result = ((int64_t) a << 16) / b;
+ 
+ 	return (fixed_t) result;
