@@ -26,6 +26,9 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SIZE = 19
 SEED = 1993
 
+# Largura máxima de uma linha do cabeçalho gerado, como no clang-format.
+MAX_COLUMNS = 80
+
 # Limiar de luminosidade a partir do qual o pixel pertence à letra.
 THRESHOLD = 110
 # Probabilidade de uma coluna elegível gerar uma gota.
@@ -369,6 +372,31 @@ def render() -> list[list[int]]:
     ]
 
 
+def _pack_values(values: list[int]) -> list[str]:
+    """Reparte os valores em linhas de até 80 colunas.
+
+    Parameters
+    ----------
+    values : list[int]
+        Valores do bitmap, linha a linha.
+
+    Returns
+    -------
+    list[str]
+        Linhas do inicializador, com 4 espaços de indentação.
+    """
+    lines: list[str] = []
+    current = "   "
+    for value in values:
+        token = f"{value},"
+        if len(current) + 1 + len(token) > MAX_COLUMNS:
+            lines.append(current)
+            current = "   "
+        current += " " + token
+    lines.append(current)
+    return lines
+
+
 def write_header(bm: list[list[int]], path: Path) -> None:
     """Grava o bitmap como cabeçalho C.
 
@@ -385,13 +413,16 @@ def write_header(bm: list[list[int]], path: Path) -> None:
         "#ifndef DOOM_LOGO_DATA_GUARD",
         "#define DOOM_LOGO_DATA_GUARD",
         "#include <stdint.h>",
+        "/* Largura do logo, em pixels. */",
         f"#define DOOM_LOGO_PX_W {w}",
+        "/* Altura do logo, em pixels. */",
         f"#define DOOM_LOGO_PX_H {h}",
+        "/* Pixels do logo: 0 transparente, 1 contorno escuro, */",
+        "/* 2 sangue escuro, 3 sangue, 4 brilho. */",
         "static const uint8_t "
-        "doom_logo_bits[DOOM_LOGO_PX_W * DOOM_LOGO_PX_H] =",
-        "{",
+        "kDoomLogoBits[DOOM_LOGO_PX_W * DOOM_LOGO_PX_H] = {",
     ]
-    lines.extend("    " + ",".join(str(v) for v in row) + "," for row in bm)
+    lines.extend(_pack_values([v for row in bm for v in row]))
     lines += ["};", "#endif", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
