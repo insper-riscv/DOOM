@@ -1,5 +1,7 @@
 # Indexed video measurement on the DE0-CV
 
+🌐 [Português](../pt-br/VIDEO-MEDICAO.md) · [English](VIDEO-MEASUREMENT.md)
+
 ## 1. What changes in the cost of a frame
 
 On `main` (the `spike` target and `layout` without `VIDEO`), doomgeneric converts each 320x200 frame of palette indices to 32-bit XRGB with `cmap_to_fb`, which accounts for 60% of the instructions of `-timedemo demo1`. With `VIDEO=1` the build defines `CMAP256`, the conversion is gone, and the index frame goes straight to the `VIDEO` peripheral window (a 256-entry RGB444 palette written only when DOOM changes it, a write-only framebuffer). The code is PR #4 and the per-window measurement is PR #3; this page only carries the numbers.

@@ -1,5 +1,7 @@
 # Compilação e o arquivo WAD
 
+🌐 [Português](COMPILACAO-E-WAD.md) · [English](../en/BUILD-AND-WAD.md)
+
 ## 1. Tempo de compilação
 
 Medido na workstation de desenvolvimento, com o GCC do contêiner `dev_tools`, sem cache de objetos (a pasta de saída é apagada antes de cada medida) e com a imagem do contêiner já baixada.

@@ -1,5 +1,7 @@
 # DOOM benchmark on the DE0-CV
 
+🌐 [Português](../pt-br/BENCHMARK.md) · [English](BENCHMARK.md)
+
 This document defines how DOOM performance is measured on the board and records the results of the current state: fps, CPI and frequency. The numbers were measured on the DE0-CV with the SoC of the Insper-RISC-V `doom` platform, reading the WADs from the SD card.
 
 ## 1. Frequency and relation between the quantities

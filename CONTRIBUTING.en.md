@@ -2,7 +2,7 @@
 
 🌐 [Português](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-This document defines the contribution rules for the `DOOM` repository, the port of DOOM to the Insper-RISC-V processor. The per-language code rules are those of the organization's [contribution guides](https://github.com/insper-riscv/.github/tree/main/contributing), and this document adds what is specific to this repository.
+This document defines the contribution rules for the `DOOM` repository, the port of DOOM to the Insper-RISC-V processor. The per-language code rules are those of the organization's [contribution guides](https://github.com/insper-riscv/.github/tree/main/contributing/en), and this document adds what is specific to this repository.
 
 ## 1. Guides per Language
 
@@ -11,7 +11,7 @@ The repository contains code in the languages below, and each one follows the ma
 | Language | Where it appears | Guide |
 | :--- | :--- | :--- |
 | C | `port/`, `platform_doom/runtime/`, `scripts/` | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/c.md) |
-| Bash | `run.sh` e `scripts/*.sh` | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/bash.md) |
+| Bash | `run.sh` and `scripts/*.sh` | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/bash.md) |
 | Python | `scripts/*.py` and subfolders | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/python.md) |
 | Markdown | `README`, `CONTRIBUTING` and `docs/` | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/en/markdown.md) |
 

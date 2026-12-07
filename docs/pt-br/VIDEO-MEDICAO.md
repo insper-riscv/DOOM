@@ -1,5 +1,7 @@
 # Medição do vídeo indexado na DE0-CV
 
+🌐 [Português](VIDEO-MEDICAO.md) · [English](../en/VIDEO-MEASUREMENT.md)
+
 ## 1. O que muda no custo de um quadro
 
 Na `main` (alvo `spike` e `layout` sem `VIDEO`), a doomgeneric converte cada quadro de 320x200 bytes de índice de paleta para XRGB de 32 bits com `cmap_to_fb`, rotina que responde por 60% das instruções do `-timedemo demo1`. Com `VIDEO=1` o build define `CMAP256`, a conversão deixa de existir e o quadro de índices segue direto para a janela do periférico `VIDEO` (paleta de 256 entradas RGB444 escrita só quando o DOOM a muda, framebuffer somente escrita). O código que faz isso é o do PR #4 e a medição por janelas é a do PR #3; esta página só traz os números.

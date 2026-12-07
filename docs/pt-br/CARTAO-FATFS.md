@@ -1,5 +1,7 @@
 # Cartão microSD FAT32 para o `sdcard_FatFs`
 
+🌐 [Português](CARTAO-FATFS.md) · [English](../en/SDCARD-FATFS.md)
+
 Este guia prepara um cartão comum, formatado em FAT32, com as WADs como arquivos. É a versão `SDFS=fatfs` do DOOM na DE0-CV. O cartão cru (`sdcard_direct_mapped`) usa outro formato e outra imagem do jogo, e este guia não o cobre.
 
 ## 1. O que precisa estar no cartão

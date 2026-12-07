@@ -84,7 +84,7 @@ Formatting erases the whole card.
 sudo mkfs.vfat -F 32 -s 64 -n DOOM /dev/sdX1
 ```
 
-The game reads the card read-only and understands only FAT12, FAT16 and FAT32. An exFAT card shows no game in the menu. The full card guide, in Portuguese, is [CARTAO-FATFS.md](../pt-br/CARTAO-FATFS.md). Eject the card through the system before taking it to the board.
+The game reads the card read-only and understands only FAT12, FAT16 and FAT32. An exFAT card shows no game in the menu. The full card guide is [SDCARD-FATFS.md](SDCARD-FATFS.md). Eject the card through the system before taking it to the board.
 
 ## 6. Writing the game to the board
 
