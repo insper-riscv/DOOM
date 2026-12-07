@@ -1,4 +1,4 @@
-# Baixados pelo fetch.sh (GPL-2.0 e WAD shareware, não versionados)
+# Baixados pelo fetch.py (GPL-2.0 e WAD shareware, não versionados)
 /doomgeneric/
 /Insper-RISC-V/
 /*.wad
@@ -30,6 +30,8 @@
 /hudchk*
 /*.sof
 
-# Ambiente do uv
+# Ambiente do uv e caches das ferramentas de verificação
 /.venv/
 __pycache__/
+.ruff_cache/
+.complexipy_cache/
