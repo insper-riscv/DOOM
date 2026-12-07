@@ -12,11 +12,11 @@ Stage D1 runs the same `-timedemo demo1` as Spike on the `doom` platform of [Ins
 | `layout` | HTIF | Virtual, from `instret` | In the ELF, at `WAD_ADDR` | Validates the board code and memory map on Spike |
 | `board` | JTAG UART | The platform `doom_clock.c` | Outside the binary, through `load-ram --wad` | The board binary |
 
-The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, fetched by `fetch.sh` at a pinned commit) and uses its `memory_map.h` for the UART address. Nothing of the platform is duplicated in this repository. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
+The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, fetched by `fetch.py` at a pinned commit) and uses its `memory_map.h` for the UART address. Nothing of the platform is duplicated in this repository. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
 
 ## 2. SDRAM map
 
-Every address comes from `scripts/layout.sh`, which `build.sh`, `run.sh` and `image.sh` read. The SDRAM starts at `0x40000000` and is 64 MiB.
+Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM starts at `0x40000000` and is 64 MiB.
 
 | Region | Address | Size | Content |
 | :--- | :--- | ---: | :--- |
@@ -60,11 +60,11 @@ The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL
 
 ## 6. Commands
 
-`scripts/image.sh` builds the `board` target, checks that the binary fits before the WAD, and prints the commands with the values of this map. The full run is as follows, with `INSPER_RISC_V` pointing to an Insper-RISC-V clone.
+`scripts/image.py` builds the `board` target, checks that the binary fits before the WAD, and prints the commands with the values of this map. The full run is as follows, with `INSPER_RISC_V` pointing to an Insper-RISC-V clone.
 
 ```bash
-./fetch.sh
-./scripts/image.sh
+uv run fetch.py
+uv run scripts/image.py
 RT="riscv-tools --root $INSPER_RISC_V --config src/cyclone-v/doom/config.yaml"
 
 $RT load-ram build-board/doom.bin --wad doom1.wad --wad-address 0x40100000
@@ -129,7 +129,7 @@ The simulation thus proves the chain BOOT_MEMORY, loader, jump and start of the 
 With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external RAM wait, taken branch, misaligned access, instruction cache miss, data cache miss, FLASH wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). `MEASURE_STOP=N` ends the game when frame N is delivered. A build without `MEASURE` is identical to the previous one.
 
 ```bash
-MEASURE=1 MEASURE_STOP=400 sh scripts/image.sh
+MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
 # after load-ram and the run:
 riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-ram build-board/meas.mif --start-word 12582912 --words 1040
 uv run --no-project scripts/measure_report.py build-board/meas.mif
@@ -219,7 +219,7 @@ With `INTERACTIVE=1` the program has a clean restart: it restores `.data` from t
 | Program end by error (`I_Error`, `exit`), after 3 s | `[DOOM] fim do programa (codigo N): reiniciando em 3 s` |
 | Inactivity | `[DOOM] Inatividade de 15 min: reiniciando o jogo` |
 
-Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.sh`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
+Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.py`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
 
 On Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` opens the menu at frame 300 and presses a key at frame 900: the game restarts 20 s after the last key (at 16.6 s of clock, it restarts at 36.6 s) and not 20 s after the menu opened.
 
@@ -256,10 +256,10 @@ With `MENU=1` (which needs `VIDEO=1` and `INTERACTIVE=1`) the board shows a DOOM
 ### 13.1. Pointing to the WADs
 
 ```bash
-./fetch.sh --wad-dir /path/to/the/wads
+uv run fetch.py --wad-dir /path/to/the/wads
 ```
 
-`fetch.sh` stores the folder in `.wad-dir`, does not download `doom1.wad`, and lists what it found. The search goes up to four levels down, ignoring case, for `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` and the Master Levels WADs (those in a `master` folder, with the `DOOM2.MAP` that gives the map of each one). Without `--wad-dir`, `fetch.sh` downloads the shareware as before. The `WAD_DIR` variable has the same effect for a one-off build.
+`fetch.py` stores the folder in `.wad-dir`, does not download `doom1.wad`, and lists what it found. The search goes up to four levels down, ignoring case, for `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` and the Master Levels WADs (those in a `master` folder, with the `DOOM2.MAP` that gives the map of each one). Without `--wad-dir`, `fetch.py` downloads the shareware as before. The `WAD_DIR` variable has the same effect for a one-off build.
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
@@ -271,7 +271,7 @@ Master Levels uses `doom2.wad` as its base, so `master` needs `doom2` in `WAD_SE
 
 ### 13.2. How much fits in the SDRAM
 
-The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single file `build-board/wads.bin`. The framebuffer and a 7 MB heap follow them and must end before `0x43780000`. `scripts/wads.sh` computes the map and refuses a set that does not fit, saying what to drop.
+The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single file `build-board/wads.bin`. The framebuffer and a 7 MB heap follow them and must end before `0x43780000`. `scripts/wads.py` computes the map and refuses a set that does not fit, saying what to drop.
 
 | Set | Size of the WADs | Fits |
 | :--- | ---: | :--- |
@@ -282,10 +282,10 @@ The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single f
 ### 13.3. Loading and using it
 
 ```bash
-MENU=1 VIDEO=1 INTERACTIVE=1 ./scripts/image.sh
+MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-The board image is built with `-O3 -funroll-loops` by default (the `OPT` variable picks another level). On the Spike timedemo this cuts the instructions per frame from 1,722,158 to 1,612,385 (6.4 %), with the same frame CRC-32. `image.sh` prints the usual commands, with `--wad build-board/wads.bin --wad-address 0x40100000`: the load is a single one, and the game finds each WAD by name in a table the build embeds.
+The board image is built with `-O3 -funroll-loops` by default (the `OPT` variable picks another level). On the Spike timedemo this cuts the instructions per frame from 1,722,158 to 1,612,385 (6.4 %), with the same frame CRC-32. `image.py` prints the usual commands, with `--wad build-board/wads.bin --wad-address 0x40100000`: the load is a single one, and the game finds each WAD by name in a table the build embeds.
 
 The menu uses the art of the first WAD (background, skull and font). The arrows or W and S move, Enter, E or space choose, and Esc goes back. Choosing a game opens DOOM with its `-iwad`. Choosing a Master Levels map opens DOOM II with that map's WAD and `-warp` to the right map, as the package's loader does. When the game exits (Quit Game, end by error or inactivity), the program restarts and returns to the game choice menu. The End Game of the DOOM menu (Esc) does not restart the program: it leads to the title screen of the current game.
 
