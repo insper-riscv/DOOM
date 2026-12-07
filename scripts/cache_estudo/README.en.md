@@ -15,7 +15,7 @@ Two C tools to estimate, without the board, the effect of cache and SDRAM wait c
 
 | Item | Value |
 | :--- | :--- |
-| SDRAM regions | The limits of `region_of` and of the palette copy are fixed in the code for the `doom.elf` of the `layout` target of one specific build; another build needs those limits checked with `nm` |
+| SDRAM regions | The limits of `RegionOf` and of the palette copy are fixed in the code for the `doom.elf` of the `layout` target of one specific build; another build needs those limits checked with `nm` |
 | Model | Each configuration has an instruction and a data cache (line, LRU associativity, write policy), cacheable regions, a fixed internal memory and an optional write buffer; time counts in core cycles and the SDRAM is a single in-order resource |
 | Data | The traces (several GB) and the result tables of the original study are not part of the repository |
 
@@ -30,7 +30,7 @@ spike --disable-dtb --isa=rv32im_zicsr_zicntr -m0x40000000:0x04000000 --log-comm
 ./sim -c "base" full.bin
 ```
 
-The `98:400` window counts frames by the entries of `DG_DrawFrame`, like the event counter of the board. The configuration keys are in `parse_cfg` of `sim.c`.
+The `98:400` window counts frames by the entries of `DG_DrawFrame`, like the event counter of the board. The configuration keys are in `ParseCfg` of `sim.c`.
 
 ---
 

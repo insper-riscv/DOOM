@@ -8,7 +8,7 @@ Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a parti
 
 | Arquivo | Como se obtém | Seção |
 | :--- | :--- | :--- |
-| `doom.bin` | `scripts/image.sh` deste repositório | 3 |
+| `doom.bin` | `scripts/image.py` deste repositório | 3 |
 | `doom_de0_cv.sof` | `riscv-tools program --compile-only` no Insper-RISC-V | 4 |
 | `scripts/load_flash.py` | Já está neste repositório | 6 |
 
@@ -37,8 +37,8 @@ O Python do computador não é usado. Todo comando de Python roda dentro do cont
 Com o repositório clonado, na raiz dele:
 
 ```bash
-./fetch.sh
-PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
+uv run fetch.py
+PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run scripts/image.py
 ```
 
 | Variável | Efeito |
@@ -50,7 +50,7 @@ PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand OND
 | `INTERACTIVE=1` | Liga o teclado PS/2 e o jogo completo |
 | `PLATFORM_DIR=platform_doom` | Usa o runtime da plataforma deste repositório |
 
-A imagem sai em `build-board/doom.bin`. O `image.sh` imprime também os comandos da forma antiga de carga, com `load-ram`, que não são usados neste guia.
+A imagem sai em `build-board/doom.bin`. O `image.py` imprime também os comandos da forma antiga de carga, com `load-ram`, que não são usados neste guia.
 
 ## 4. Compilar o `.sof`
 
