@@ -9,6 +9,20 @@
 Na placa, gera também $OUT/doom.bin. Reexecuta no container dev_tools, a
 menos que já rode nele (scripts/container.py).
 
+MODE escolhe o modo de uso, e as outras variáveis o refinam:
+
+single (padrão)
+    Uma só WAD, a doom1.wad shareware embutida ou carregada na RAM, sem
+    menu nem cartão: serve para rodar o -timedemo e as demos, medir o
+    tempo por quadro (MEASURE=1 nos alvos layout e board), depurar e
+    otimizar. Com MODE=single escrito, MENU, SD, SDFS e ONDEMAND dão
+    erro.
+sd
+    Todas as WADs no cartão microSD, com o menu de escolha: liga
+    TARGET=board, MENU=1, VIDEO=1, INTERACTIVE=1, SD=demand e
+    ONDEMAND=1, sem sobrescrever o que você definiu (SDFS=fatfs escolhe
+    o cartão FAT32).
+
 TARGET escolhe o build:
 
 spike (padrão)
@@ -56,6 +70,7 @@ from scripts.buildenv import (
     parse_shell_vars,
     run,
 )
+from scripts.buildmode import apply_mode, spike_rom_args
 from scripts.container import run_in_container
 
 ROOT = Path(__file__).resolve().parent
@@ -824,6 +839,7 @@ def link(build: Build) -> None:
             "port/link.ld",
             f"-Wl,--defsym=RAM_ORIGIN={build.config.ram_origin}",
             f"-Wl,--defsym=RAM_LENGTH={build.config.ram_length}",
+            *spike_rom_args(build.config.target),
             *build.flags.link_defs,
             "-Wl,--wrap=M_FileExists",
             "-Wl,--wrap=I_Quit",
@@ -868,6 +884,7 @@ def configure() -> Build:
     BuildError
         Se alguma variável for inválida.
     """
+    apply_mode()
     values = parse_shell_vars(ROOT / "scripts" / "layout.sh")
     target, out, ram_length = select_target(values)
     sd, sdfs = validate_sd(target)

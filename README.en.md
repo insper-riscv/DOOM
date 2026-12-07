@@ -27,6 +27,23 @@ uv run fetch.py && uv run build.py && ./run.sh
 
 `build.py` and `run.sh` run inside the `ghcr.io/insper-riscv/dev_tools:latest` container. The run ends with `CRC-32 confere com o gabarito: 67371a4f`. Details are in [docs/en/BUILD.md](docs/en/BUILD.md).
 
+### 2.1. The two modes
+
+The `MODE` variable chooses how the game is assembled. It only sets defaults, and any other variable you write overrides them.
+
+| Mode | Purpose | What it turns on |
+| :--- | :--- | :--- |
+| `single` (default) | One WAD only, the shareware `doom1.wad`, to run the `-timedemo` and the demos, measure the time per frame, debug and optimize | Nothing besides the target (`TARGET`); `MENU`, `SD`, `SDFS` and `ONDEMAND` are errors when `MODE=single` is written |
+| `sd` | All the WADs on the microSD card, with the choice menu, on the board | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` and `ONDEMAND=1`; `SDFS=fatfs` picks the FAT32 card |
+
+```bash
+uv run build.py && ./run.sh                    # single on Spike
+TARGET=layout MEASURE=1 uv run build.py        # single with the time per frame
+MODE=sd SDFS=fatfs uv run scripts/image.py     # sd, for the board
+```
+
+`build.py` and `run.sh` in `single` mode on Spike run without a board. The time-per-frame measurement (`MEASURE=1`) exists on the `layout` and `board` targets.
+
 ## 3. Choosing the games that go into the SDRAM
 
 With the menu (`MENU=1`), the board loads the WADs you choose, and only those appear in the menu. The choice is the `WAD_SET` variable, a space-separated list of games, in the order they appear. The default is `doom doom2 plutonia master`.
