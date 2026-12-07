@@ -1,39 +1,44 @@
-#!/bin/sh
+#!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# Roda $OUT/doom.elf no Spike (rv32im, sem A, sem C, sem F), salva a saida em
-# $OUT/spike.out e confere o CRC-32 do ultimo quadro contra o gabarito.
-# Reexecuta no container dev_tools, a menos que ja rode nele.
-# Variaveis: TARGET (spike, o padrao, ou layout; o board nao roda no Spike, que nao tem a
-# JTAG UART), OUT (padrao build, ou build-$TARGET), RAM_ORIGIN e RAM_LENGTH (a memoria do Spike).
+#
+# Roda $OUT/doom.elf no Spike (rv32im, sem A, sem C, sem F), salva a saída em
+# $OUT/spike.out e confere o CRC-32 do último quadro contra o gabarito.
+# Reexecuta no container dev_tools, a menos que já rode nele.
+#
+# Variáveis: TARGET (spike, o padrão, ou layout; o board não roda no Spike, que
+# não tem a JTAG UART), OUT (padrão build, ou build-$TARGET), RAM_ORIGIN e
+# RAM_LENGTH (a memória do Spike).
 # Termina com erro se o CRC-32 diferir do gabarito.
-set -eu
+
+set -euo pipefail
 cd "$(dirname "$0")"
 
-. scripts/container.sh
+source scripts/container.sh
 run_in_container run.sh "$@"
-. scripts/layout.sh
+source scripts/layout.sh
 
 TARGET=${TARGET:-spike}
-case "$TARGET" in
+case "${TARGET}" in
   spike) OUT=${OUT:-build} ;;
   layout) OUT=${OUT:-build-layout} ;;
   *)
-    echo "TARGET $TARGET nao roda no Spike (use spike ou layout)" >&2
+    echo "TARGET ${TARGET} nao roda no Spike (use spike ou layout)" >&2
     exit 1
     ;;
 esac
 RAM_LENGTH=${RAM_LENGTH:-0x3C00000}
-# CRC-32 do ultimo quadro do -timedemo demo1 (320x200 XRGB de 32 bits)
+# CRC-32 do último quadro do -timedemo demo1 (320x200 XRGB de 32 bits).
 EXPECTED_CRC32=${EXPECTED_CRC32:-67371a4f}
 
-spike --disable-dtb --isa=rv32im_zicsr_zicntr -m"0x1000:0x3FF000,$RAM_ORIGIN:$RAM_LENGTH" \
-  "$OUT/doom.elf" > "$OUT/spike.out" 2> "$OUT/spike.err" || echo "spike rc=$?"
-tail -n 3 "$OUT/spike.out"
-tail -n 5 "$OUT/spike.err"
+spike --disable-dtb --isa=rv32im_zicsr_zicntr \
+  -m"0x1000:0x3FF000,${RAM_ORIGIN}:${RAM_LENGTH}" "${OUT}/doom.elf" \
+  >"${OUT}/spike.out" 2>"${OUT}/spike.err" || echo "spike rc=$?"
+tail -n 3 "${OUT}/spike.out"
+tail -n 5 "${OUT}/spike.err"
 
-if grep -q "frame_crc32=$EXPECTED_CRC32\$" "$OUT/spike.out"; then
-  echo "CRC-32 confere com o gabarito: $EXPECTED_CRC32"
+if grep -q "frame_crc32=${EXPECTED_CRC32}\$" "${OUT}/spike.out"; then
+  echo "CRC-32 confere com o gabarito: ${EXPECTED_CRC32}"
 else
-  echo "CRC-32 diferente do gabarito $EXPECTED_CRC32" >&2
+  echo "CRC-32 diferente do gabarito ${EXPECTED_CRC32}" >&2
   exit 1
 fi

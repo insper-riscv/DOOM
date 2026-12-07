@@ -188,7 +188,7 @@ def fixed(text: str, size: int) -> bytes:
 
 
 def read_index(path: Path) -> list[WadEntry]:
-    """Le o wads.index.tsv que o scripts/wads.sh escreve.
+    """Le o wads.index.tsv que o scripts/wads.py escreve.
 
     Cada linha traz tipo, nome, deslocamento, tamanho e mapa.
 

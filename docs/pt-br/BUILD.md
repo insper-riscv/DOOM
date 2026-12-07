@@ -7,7 +7,7 @@ Porta da `doomgeneric` (GPL-2.0) para `-march=rv32im -mabi=ilp32`, sem A, sem C 
 ## 1. Como obter as fontes e a WAD
 
 ```bash
-./fetch.sh
+uv run fetch.py
 ```
 
 O script clona `github.com/ozkl/doomgeneric` em `doomgeneric/` no commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` e baixa a `doom1.wad` shareware de `github.com/Doom-Utils/shareware-collection` (pasta `Doom 1.9`) para `doom1.wad`. Em seguida confere os hashes da WAD.
@@ -23,7 +23,7 @@ A WAD e a doomgeneric não são versionadas. A WAD v1.8 do `libsdl.org` não ser
 ## 2. Como compilar
 
 ```bash
-./build.sh
+uv run build.py
 ```
 
 O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `build/doom.elf`.
