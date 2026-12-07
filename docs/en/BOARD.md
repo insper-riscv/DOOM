@@ -16,7 +16,7 @@ The `layout` and `board` targets compile the same port code with the same addres
 
 ## 2. SDRAM map
 
-Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM starts at `0x40000000` and is 64 MiB.
+Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM chip is 64 MiB and starts at `0x40000000`; the game RAM takes the lower 60 MiB, up to `0x43C00000`, and the top 4 MiB are the instruction FLASH.
 
 | Region | Address | Size | Content |
 | :--- | :--- | ---: | :--- |
@@ -24,11 +24,11 @@ Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `im
 | WAD | `0x40100000` | 4,196,020 B | `doom1.wad`, loaded by `load-ram --wad --wad-address 0x40100000` |
 | Framebuffer | `0x40580000` | 256,000 B | 320x200 32-bit XRGB, fixed for `dump-ram` |
 | Heap | `0x405C0000` | up to the stack | The game zone and `malloc` |
-| Stack | `0x43FEF000` to `0x43FFF000` | 64 KiB | Free top of the SDRAM |
-| Result | `0x43FFF000` | 64 B | Result block (section 4) |
-| Platform words | `0x43FFFBE0` to `0x43FFFFFF` | | `stdout`, `tohost`, `fromhost` and `launch`, from `platform.yaml` |
+| Stack | `0x43BEF000` to `0x43BFF000` | 64 KiB | Free top of the RAM |
+| Result | `0x43BFF000` | 64 B | Result block (section 4) |
+| Platform words | `0x43BFFBE0` to `0x43BFFFFF` | | `stdout`, `tohost`, `fromhost` and `launch`, from `platform.yaml` |
 
-The WAD sits at `0x40100000` because the image with its bss ends before `0x40100000` (the linker checks it) and because the address matches the example in the platform documentation. The framebuffer and the heap sit above the end of the WAD (`0x404001B4`), with room for a WAD up to 4.5 MiB. The last SDRAM page (`0x43FFF000`) is the one the data cache ignores, so the result block and the doorbell always reflect the real memory.
+The WAD sits at `0x40100000` because the image with its bss ends before `0x40100000` (the linker checks it) and because the address matches the example in the platform documentation. The framebuffer and the heap sit above the end of the WAD (`0x404001B4`), with room for a WAD up to 4.5 MiB. The last RAM page (`0x43BFF000`) is the one the data cache ignores, so the result block and the doorbell always reflect the real memory.
 
 The game does not use the platform `stdout` buffer (1 KiB, linear, which would truncate the long output of the game). The console is the UART.
 
@@ -40,7 +40,7 @@ The UART is the platform JTAG UART (window `0xC0000000`, `RV32_UART_BASE`), with
 
 ## 4. Result block
 
-At the end of the `-timedemo` the game writes 11 32-bit words starting at `0x43FFF000`, the magic last. It clears the magic at start-up, so an old result never counts.
+At the end of the `-timedemo` the game writes 11 32-bit words starting at `0x43BFF000`, the magic last. It clears the magic at start-up, so an old result never counts.
 
 | Word | Field | Meaning |
 | ---: | :--- | :--- |
@@ -69,21 +69,21 @@ RT="riscv-tools --root $INSPER_RISC_V --config src/cyclone-v/doom/config.yaml"
 
 $RT load-ram build-board/doom.bin --wad doom1.wad --wad-address 0x40100000
 $RT console
-$RT dump-ram build-board/result.mif --start-word 16776192 --words 16
+$RT dump-ram build-board/result.mif --start-word 15727616 --words 16
 $RT dump-ram build-board/fb.mif --start-word 1441792 --words 64000
 uv run --no-project scripts/check_result.py build-board/result.mif --frame build-board/fb.mif --png build-board/frame.png
 ```
 
 `load-ram` clears `launch`, writes the binary and the WAD through the SDRAM debug port, reads each back, and only then writes the magic. `console` and `dump-ram` share the same JTAG cable and do not run at the same time. Leave the console open until the line `DOOM-D0: exit=-1 frames=... frame_crc32=...` appears, stop it with Ctrl-C, and read the dumps. `check_result.py` checks the magic and the block `crc32` against Spike and, with the framebuffer, recomputes the CRC-32 of the bytes read and writes the PNG of the last frame.
 
-The `--start-word` of `dump-ram` is the distance to the SDRAM base in words, `(address - 0x40000000) / 4`, in decimal: 16776192 for the result and 1441792 for the framebuffer, which has 64,000 words. Reading the framebuffer over JTAG takes a few minutes.
+The `--start-word` of `dump-ram` is the distance to the SDRAM base in words, `(address - 0x40000000) / 4`, in decimal: 15727616 for the result and 1441792 for the framebuffer, which has 64,000 words. Reading the framebuffer over JTAG takes a few minutes.
 
 ## 7. What was verified without the board
 
 | Check | Result |
 | :--- | :--- |
 | `spike` target | CRC-32 `67371a4f`, 5065 frames, equal to the golden |
-| `layout` target on Spike | Same code and board map (WAD at `0x40100000`, framebuffer at `0x40580000`, heap at `0x405C0000`, stack up to `0x43FFF000`): CRC-32 `67371a4f`, 5065 frames |
+| `layout` target on Spike | Same code and board map (WAD at `0x40100000`, framebuffer at `0x40580000`, heap at `0x405C0000`, stack up to `0x43BFF000`): CRC-32 `67371a4f`, 5065 frames |
 | `board` target | Builds with `-Wall -Wextra -Werror` in `dev_tools` (GCC 16.1, picolibc), 404,660 bytes, no `div` in the clock |
 | GHDL simulation of the `doom` platform | See section 8 |
 
@@ -102,7 +102,7 @@ Result obtained, with the Insper-RISC-V submodules at `main` and `doom_sim_top.v
 | :--- | :--- |
 | Speed | About 24,000 base-clock cycles per second, or 8,000 core cycles (the core runs at a third of the base clock) |
 | Loader | The BOOT_MEMORY checks bank A, the loader consumes the doorbell (word cleared) and jumps to `0x40000000` |
-| First image instruction | `auipc sp` sets `sp` to `0x43FFF000`, the stack top of the map |
+| First image instruction | `auipc sp` sets `sp` to `0x43BFF000`, the stack top of the map |
 | `.data` copy and bss clear | The picolibc crt0 `memset` is a byte loop, with one byte store per iteration out to SDRAM, and takes over 8 million core cycles (over 5 minutes of GHDL), with the `pc` still in it at both sample points (4 and 8 million cycles) |
 | UART text | None in that window: the game banner comes after the bss clear, out of practical reach of GHDL |
 
@@ -110,7 +110,7 @@ The simulation thus proves the chain BOOT_MEMORY, loader, jump and start of the 
 
 ## 9. Proposals for Insper-RISC-V
 
-1. Reserve the result block in `platform.yaml` (`reserved.result: {base: 0x43FFF000, size: 64}`) and generate it in `memory_map.h` (`RV32_DOOM_RESULT_ADDR`), instead of a fixed address in `scripts/layout.sh`.
+1. Reserve the result block in `platform.yaml` (`reserved.result: {base: 0x43BFF000, size: 64}`) and generate it in `memory_map.h` (`RV32_DOOM_RESULT_ADDR`), instead of a fixed address in `scripts/layout.sh`.
 2. Bring `doom_sim_top.vhd` to the new configuration format (the one in PR #152 still uses `ROM_EXTERNAL`, `RAM_EXTERNAL` and `PERIPH_SLOTS`, which the generated package no longer has) and update the `sim.vhdl_sources` list of the platform and of `DoomSimTop` (`Peripherals/src/GPIO/soc/gpio_pkg.vhd` is missing). The submodule pointers of `main` are also behind the submodules (the `main` core of Insper-RISC-V has no `i_ext_error`, which the simulation top uses).
 3. Optional, for the D4 measurement, a command that waits for the result magic (`wait-ram`), so the console need not stay open during the run.
 
@@ -126,7 +126,7 @@ The simulation thus proves the chain BOOT_MEMORY, loader, jump and start of the 
 
 ## 11. CPI measurement by frame windows
 
-With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external RAM wait, taken branch, misaligned access, instruction cache miss, data cache miss, FLASH wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). `MEASURE_STOP=N` ends the game when frame N is delivered. A build without `MEASURE` is identical to the previous one.
+With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external RAM wait, taken branch, misaligned access, instruction cache miss, data cache miss, FLASH wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). With the menu (`MENU=1`), `scripts/wads.py` computes the WAD map and the `wads.env` it writes takes effect in the build, with the block at 0x43780000, just above the end of the area for the WADs, the framebuffer and the heap. `MEASURE_STOP=N` ends the game when frame N is delivered. A build without `MEASURE` is identical to the previous one.
 
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
@@ -134,6 +134,8 @@ MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
 riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-ram build-board/meas.mif --start-word 12582912 --words 1040
 uv run --no-project scripts/measure_report.py build-board/meas.mif
 ```
+
+The `--start-word` of 12582912 is the one for `0x43000000`, the build without the menu. With `MENU=1` the block is at `0x43780000`, and the `--start-word` is 14548992.
 
 On Spike (`TARGET=layout MEASURE=1`) the CRC-32 of the last frame stays `67371a4f` and the instructions per frame stay 3,147,534.
 
@@ -203,7 +205,7 @@ The decoder test runs on the computer: `gcc -std=gnu17 -Wall -Wextra -Werror -DD
 
 Every 5 s the game prints a line with the frames per second of the window, the total frames, how many times the palette was written, the keys pressed and released and the log of the events received (`+75e` is the up arrow pressed, `-75e` released, `e` marks the extended prefix), and a second one with the CRC-32 of the indexes of frames 1, 2, 4, 8, 16 and 32 and that of the palette.
 
-The same content stays in SDRAM, in the statistics block of `scripts/layout.sh` (`VSTAT_ADDR`, `0x43FFF100`, `dump-ram` word 16776256, with the header and the CRC pairs described in `port/doom_video.h`), for whoever reads without an open console.
+The same content stays in SDRAM, in the statistics block of `scripts/layout.sh` (`VSTAT_ADDR`, `0x43BFF100`, `dump-ram` word 15727680, with the header and the CRC pairs described in `port/doom_video.h`), for whoever reads without an open console.
 
 ### 12.4. Spike reference
 

@@ -52,7 +52,7 @@ LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
   uv run scripts/benchmark/bench.py
 ```
 
-Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh` and `port/doom_platform.h`: measurement at `0x43780000`, per-frame cycles 8 KiB after it, result at `0x43BFF000`.
+Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh`, `scripts/wads.py` and `port/doom_platform.h`. The benchmark build uses the menu, so the measurement block sits at `0x43780000` (the value `wads.py` writes to `wads.env`), with the per-frame cycles 8 KiB after it and the result at `0x43BFF000`. In a build without the menu, the `MEASURE_ADDR` of `scripts/layout.sh` is `0x43000000`.
 
 ## 4. Results of the current state
 
