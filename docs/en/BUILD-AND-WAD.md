@@ -9,14 +9,14 @@ Measured on the development workstation, with the GCC of the `dev_tools` contain
 | Processor | Intel Core i7-14700 (20 cores, 28 threads) |
 | Memory | 31 GB |
 | Compiler | `riscv32-unknown-elf-gcc` 16.1.0 (`ghcr.io/insper-riscv/dev_tools:latest`), target `rv32im`, `ilp32`, picolibc |
-| Command | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh build.sh` (the game with menu and SD card, plus packing the user's WADs) |
+| Command | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run build.py` (the game with menu and SD card, plus packing the user's WADs) |
 
 | Optimization | Time | Size of `doom.bin` |
 | :--- | ---: | ---: |
-| `-O3 -funroll-loops -flto` (the default of `image.sh`) | 16.0 s | 592,636 bytes |
+| `-O3 -funroll-loops -flto` (the default of `image.py`) | 16.0 s | 592,636 bytes |
 | `-O2` | 11.2 s | 425,540 bytes |
 
-The time covers the container start, the build of `doomgeneric`, of the port and of the platform runtime, the link and the binary generation. `-flto` runs serially (GCC prints `using serial compilation of 6 LTRANS jobs`), which contributes to it taking about 5 s more than `-O2`. The first run on a new computer adds `fetch.sh`, which downloads `doomgeneric` at a pinned commit and the platform runtime, and the pull of the container image.
+The time covers the container start, the build of `doomgeneric`, of the port and of the platform runtime, the link and the binary generation. `-flto` runs serially (GCC prints `using serial compilation of 6 LTRANS jobs`), which contributes to it taking about 5 s more than `-O2`. The first run on a new computer adds `fetch.py`, which downloads `doomgeneric` at a pinned commit and the platform runtime, and the pull of the container image.
 
 ## 2. What a WAD is
 
@@ -54,7 +54,7 @@ With several files the engine builds a single list, and for a repeated name the 
 
 ### 2.3. The files of this project
 
-The commercial WADs are not in the repository: the user points to the folder that holds them (`fetch.sh --wad-dir`).
+The commercial WADs are not in the repository: the user points to the folder that holds them (`fetch.py --wad-dir`).
 
 | File | Size (bytes) | Content |
 | :--- | ---: | :--- |
@@ -71,7 +71,7 @@ The four IWADs plus the Master Levels add up to 66,428,128 bytes when packed wit
 
 | Mode | Where the WAD lives | How the engine reads |
 | :--- | :--- | :--- |
-| Memory (`load-ram`) | In the SDRAM at `0x40100000`, written over JTAG (`wads.sh` joins the chosen ones into `wads.bin` and generates the address table) | `memcpy` from a SDRAM region |
+| Memory (`load-ram`) | In the SDRAM at `0x40100000`, written over JTAG (`wads.py` joins the chosen ones into `wads.bin` and generates the address table) | `memcpy` from a SDRAM region |
 | `sdcard_direct_mapped` (`SDFS=raw`) | On the SD card, raw, from sector 2056, with the header at sector 2048 (`sdwrite.py`) | 512-byte block reads per lump, in `W_ReadLump` |
 | `sdcard_FatFs` (`SDFS=fatfs`) | Files on a FAT32 card | `f_lseek` and `f_read` of FatFs |
 

@@ -5,7 +5,7 @@ Uso (a partir da raiz do Insper-RISC-V, com o ambiente do riscv-tools)::
 
     python poke.py ENDERECO PALAVRA [PALAVRA ...]
 
-O endereço é o do núcleo (>= 0x40000000). O bench.sh o usa para zerar o
+O endereço é o do núcleo (>= 0x40000000). O bench.py o usa para zerar o
 bloco de medição e o de resultado antes de cada execução, porque a SDRAM
 guarda os dados da execução anterior mesmo depois de a FPGA ser
 reconfigurada.

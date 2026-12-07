@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Converte as telas do menu que o Spike imprimiu em arquivos PNG.
 
-O `MENU_SCRIPT` do build.sh produz o console lido aqui. Cada bloco
+O `MENU_SCRIPT` do build.py produz o console lido aqui. Cada bloco
 `MENUDUMP BEGIN` ... `MENUDUMP END` vira um arquivo `menu-N.png`.
 """
 
@@ -32,7 +32,7 @@ COLOR_RGB = 2
 # O texto de uso é impresso como está, por isso as linhas passam de 72.
 USAGE = (
     "Converte as telas do menu que o Spike imprimiu (MENU_SCRIPT no "
-    "build.sh) em arquivos PNG.\n"
+    "build.py) em arquivos PNG.\n"
     "\n"
     "Uso: python3 scripts/menu_png.py SAIDA_DO_SPIKE PASTA [AMPLIACAO]\n"
     "\n"
