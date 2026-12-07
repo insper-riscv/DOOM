@@ -1,0 +1,214 @@
+diff --git a/doomgeneric/r_draw.c b/doomgeneric/r_draw.c
+index b9d02b1..b5919e3 100644
+--- a/doomgeneric/r_draw.c
++++ b/doomgeneric/r_draw.c
+@@ -99,40 +99,39 @@ int			dccount;
+ // Thus a special case loop for very fast rendering can
+ //  be used. It has also been used with Wolfenstein 3D.
+ // 
+-void R_DrawColumn (void) 
++void R_DrawColumnArgs (const byte *src, const byte *cm, int yl, int yh,
++                       fixed_t texturemid, int x, fixed_t iscale)
+ { 
+     int			count; 
+     byte*		dest; 
+     fixed_t		frac;
+     fixed_t		fracstep;	 
+  
+-    count = dc_yh - dc_yl; 
++    count = yh - yl; 
+ 
+     // Zero length, column does not exceed a pixel.
+     if (count < 0) 
+ 	return; 
+ 				 
+ #ifdef RANGECHECK 
+-    if ((unsigned)dc_x >= SCREENWIDTH
+-	|| dc_yl < 0
+-	|| dc_yh >= SCREENHEIGHT) 
+-	I_Error ("R_DrawColumn: %i to %i at %i", dc_yl, dc_yh, dc_x); 
++    if ((unsigned)x >= SCREENWIDTH
++	|| yl < 0
++	|| yh >= SCREENHEIGHT) 
++	I_Error ("R_DrawColumn: %i to %i at %i", yl, yh, x); 
+ #endif 
+ 
+     // Framebuffer destination address.
+     // Use ylookup LUT to avoid multiply with ScreenWidth.
+     // Use columnofs LUT for subwindows? 
+-    dest = ylookup[dc_yl] + columnofs[dc_x];  
++    dest = ylookup[yl] + columnofs[x];  
+ 
+     // Determine scaling,
+     //  which is the only mapping to be done.
+-    fracstep = dc_iscale; 
+-    frac = dc_texturemid + (dc_yl-centery)*fracstep; 
++    fracstep = iscale; 
++    frac = texturemid + (yl-centery)*fracstep; 
+ 
+     {
+         /* frac<<9: o indice (frac>>16)&127 vira um unico srli, e a soma continua modular */
+-        const byte *src = dc_source;
+-        const byte *cm = dc_colormap;
+         uint32_t f = (uint32_t)frac << 9;
+         const uint32_t fs = (uint32_t)fracstep << 9;
+         int n = count + 1;
+@@ -161,6 +160,11 @@ void R_DrawColumn (void)
+ 
+ } 
+ 
++void R_DrawColumn (void)
++{
++    R_DrawColumnArgs (dc_source, dc_colormap, dc_yl, dc_yh, dc_texturemid, dc_x, dc_iscale);
++}
++
+ 
+ 
+ // UNUSED.
+diff --git a/doomgeneric/r_draw.h b/doomgeneric/r_draw.h
+index 5b0c818..7ed175c 100644
+--- a/doomgeneric/r_draw.h
++++ b/doomgeneric/r_draw.h
+@@ -38,6 +38,8 @@ extern byte*		dc_source;
+ // Hook in assembler or system specific BLT
+ //  here.
+ void 	R_DrawColumn (void);
++void 	R_DrawColumnArgs (const byte *src, const byte *cm, int yl, int yh,
++					  fixed_t texturemid, int x, fixed_t iscale);
+ void 	R_DrawColumnLow (void);
+ 
+ // The Spectre/Invisibility effect.
+diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
+index ea1611c..193ebb7 100644
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -397,6 +419,29 @@ void R_DrawPlanes (void)
+ 	    //  by INVUL inverse mapping.
+ 	    dc_colormap = colormaps;
+ 	    dc_texturemid = skytexturemid;
++	    if (colfunc == R_DrawColumn)
++	    {
++		// Coluna comum: por registradores, sem os globais dc_yl,
++		//  dc_yh, dc_x e dc_source (a imagem e a mesma)
++		const fixed_t	iscale = dc_iscale;
++		const fixed_t	texturemid = dc_texturemid;
++		const lighttable_t*	cm = dc_colormap;
++
++		for (x=pl->minx ; x <= pl->maxx ; x++)
++		{
++		    int yl = pl->top[x];
++		    int yh = pl->bottom[x];
++
++		    if (yl <= yh)
++		    {
++			angle = (viewangle + xtoviewangle[x])>>ANGLETOSKYSHIFT;
++			R_DrawColumnArgs (R_GetColumn(skytexture, angle), cm,
++					  yl, yh, texturemid, x, iscale);
++		    }
++		}
++		continue;
++	    }
++
+ 	    for (x=pl->minx ; x <= pl->maxx ; x++)
+ 	    {
+ 		dc_yl = pl->top[x];
+diff --git a/doomgeneric/r_things.c b/doomgeneric/r_things.c
+index 74e7369..c4d7e9e 100644
+--- a/doomgeneric/r_things.c
++++ b/doomgeneric/r_things.c
+@@ -340,6 +340,43 @@ short*		mceilingclip;
+ fixed_t		spryscale;
+ fixed_t		sprtopscreen;
+ 
++// Coluna comum (colfunc == R_DrawColumn): passa cada poste a R_DrawColumnArgs
++//  por registradores, sem escrever dc_yl, dc_yh, dc_source e dc_texturemid nos
++//  globais, e com o que nao muda entre os postes (os recortes de x, a escala)
++//  lido uma vez so. A imagem e a mesma.
++static inline void
++R_DrawMaskedColumnBase
++( column_t*		column,
++  int			x,
++  const lighttable_t*	cm,
++  fixed_t		iscale,
++  fixed_t		scale,
++  fixed_t		topbase,
++  fixed_t		basetexturemid )
++{
++    const int	floorlim = mfloorclip[x] - 1;
++    const int	ceillim = mceilingclip[x] + 1;
++
++    for ( ; column->topdelta != 0xff ; )
++    {
++	int td = column->topdelta;
++	int topscreen = topbase + scale*td;
++	int bottomscreen = topscreen + scale*column->length;
++	int yl = (topscreen+FRACUNIT-1)>>FRACBITS;
++	int yh = (bottomscreen-1)>>FRACBITS;
++
++	if (yh > floorlim)
++	    yh = floorlim;
++	if (yl < ceillim)
++	    yl = ceillim;
++
++	if (yl <= yh)
++	    R_DrawColumnArgs ((byte *)column + 3, cm, yl, yh,
++			      basetexturemid - (td<<FRACBITS), x, iscale);
++	column = (column_t *)(  (byte *)column + column->length + 4);
++    }
++}
++
+ void R_DrawMaskedColumn (column_t* column)
+ {
+     int		topscreen;
+@@ -347,8 +384,15 @@ void R_DrawMaskedColumn (column_t* column)
+     fixed_t	basetexturemid;
+ 	
+     basetexturemid = dc_texturemid;
+-	
+-    for ( ; column->topdelta != 0xff ; ) 
++
++    if (colfunc == R_DrawColumn)
++    {
++	R_DrawMaskedColumnBase (column, dc_x, dc_colormap, dc_iscale,
++				spryscale, sprtopscreen, basetexturemid);
++	return;
++    }
++
++    for ( ; column->topdelta != 0xff ; )
+     {
+ 	// calculate unclipped screen coordinates
+ 	//  for post
+@@ -419,6 +463,33 @@ R_DrawVisSprite
+     spryscale = vis->scale;
+     sprtopscreen = centeryfrac - FixedMul(dc_texturemid,spryscale);
+ 	
++    if (colfunc == R_DrawColumn)
++    {
++	// Coluna comum: o que vale para o sprite todo fica em locais
++	const int		x2 = vis->x2;
++	const fixed_t		xiscale = vis->xiscale;
++	const lighttable_t*	cm = dc_colormap;
++	const fixed_t		iscale = dc_iscale;
++	const fixed_t		scale = spryscale;
++	const fixed_t		topbase = sprtopscreen;
++	const fixed_t		basetexturemid = dc_texturemid;
++	int			x;
++
++	for (x=vis->x1 ; x<=x2 ; x++, frac += xiscale)
++	{
++	    texturecolumn = frac>>FRACBITS;
++#ifdef RANGECHECK
++	    if (texturecolumn < 0 || texturecolumn >= SHORT(patch->width))
++		I_Error ("R_DrawSpriteRange: bad texturecolumn");
++#endif
++	    column = (column_t *) ((byte *)patch +
++				   LONG(patch->columnofs[texturecolumn]));
++	    R_DrawMaskedColumnBase (column, x, cm, iscale, scale, topbase,
++				    basetexturemid);
++	}
++	dc_x = x;
++    }
++    else
+     for (dc_x=vis->x1 ; dc_x<=vis->x2 ; dc_x++, frac += vis->xiscale)
+     {
+ 	texturecolumn = frac>>FRACBITS;
