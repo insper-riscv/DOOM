@@ -69,7 +69,7 @@ Medidos a 100 MHz, com o cartão SD cru, o HUD desligado e a imagem final (`-O3 
 | TNT `demo1` | 38,4 | 39,4 | 2,77 | 2,81 |
 | DOOM II `demo3` | sem dado (bloco vazio) | sem dado | | |
 
-O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio nessa execução). Pelo Spike, o `demo3` executa 1.053.737 instruções por quadro, o que, com os 3,15 milhões de ciclos por quadro da placa, dá um CPI de cerca de 2,98.
+O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio nessa execução). Pelo Spike, com o build medido na placa, o `demo3` executa 1.053.737 instruções por quadro, o que, com os 3,15 milhões de ciclos por quadro da placa, dá um CPI de cerca de 2,98.
 
 ### 4.2. fps por quadro
 

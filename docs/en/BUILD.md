@@ -46,20 +46,20 @@ To run already inside a `dev_tools` container with the project folder at `/w`, s
 ./run.sh
 ```
 
-The run takes about 30 seconds, executes `doom -iwad doom1.wad -timedemo demo1`, writes the output to `build/spike.out` and `build/spike.err`, and fails if the CRC-32 of the last frame differs from the golden value.
+The run executes `doom -iwad doom1.wad -timedemo demo1`, writes the output to `build/spike.out` and `build/spike.err`, and fails if the CRC-32 of the last frame differs from the golden value.
 
 ## 4. Reference result (D1 golden)
 
 | Measure | Value |
 | :--- | :--- |
-| Termination | `-timedemo` prints `timed 5026 gametics in 5582 realtics` and exits |
+| Termination | `-timedemo` prints `timed 5026 gametics in 4833 realtics` and exits |
 | Frames delivered to `DG_DrawFrame` | 5065 |
-| Retired instructions | 15994539968 |
-| Instructions per frame (average between first and last) | 3147534 |
+| Retired instructions | 13817333080 |
+| Instructions per frame (average between first and last) | 2725483 |
 | CRC-32 of the last frame (320x200 32-bit XRGB, bytes in memory order) | `67371a4f` |
 | Reproducibility | Two runs produce identical output |
 
-The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instruction per cycle), so the `fps` printed by the game (31.5) holds only for that model.
+The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instruction per cycle), so the `fps` printed by the game (36.4) holds only for that model.
 
 ## 5. Binary format and addresses
 
@@ -67,7 +67,7 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | :--- | :--- |
 | Format | RISC-V ELF32, loaded by Spike |
 | Single RAM (code, constants, WAD, data, bss, heap and stack) | origin `RAM_ORIGIN`, length `RAM_LENGTH` (`0x40000000` and 64 MiB) |
-| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 241648 / 102952 / 4196020 / 59796 / 244056 bytes |
+| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
 | Stack | 64 KiB at the top of RAM |
 | Origin and length | symbols `RAM_ORIGIN` and `RAM_LENGTH` in `port/link.ld`, defined only there |
 

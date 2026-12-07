@@ -69,7 +69,7 @@ Measured at 100 MHz, with the raw SD card, the HUD off and the final image (`-O3
 | TNT `demo1` | 38.4 | 39.4 | 2.77 | 2.81 |
 | DOOM II `demo3` | no data (empty block) | no data | | |
 
-The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in that run). From Spike, `demo3` executes 1,053,737 instructions per frame, which with the 3.15 million cycles per frame of the board gives a CPI of about 2.98.
+The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in that run). From Spike, with the build measured on the board, `demo3` executes 1,053,737 instructions per frame, which with the 3.15 million cycles per frame of the board gives a CPI of about 2.98.
 
 ### 4.2. fps per frame
 

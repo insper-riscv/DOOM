@@ -20,7 +20,7 @@ Todos os endereços vêm de `scripts/layout.sh`, que o `build.py`, o `run.sh` e 
 
 | Região | Endereço | Tamanho | Conteúdo |
 | :--- | :--- | ---: | :--- |
-| Imagem | `0x40000000` | 404.660 B de binário, cerca de 650 KiB com o bss | Código, constantes e dados iniciais, e o bss logo depois |
+| Imagem | `0x40000000` | 548.808 B de binário (o `image.py` padrão), mais o bss logo depois, em até 1 MiB | Código, constantes e dados iniciais, e o bss logo depois |
 | WAD | `0x40100000` | 4.196.020 B | `doom1.wad`, carregada por `load-ram --wad --wad-address 0x40100000` |
 | Framebuffer | `0x40580000` | 256.000 B | 320x200 XRGB de 32 bits, fixo para o `dump-ram` |
 | Heap | `0x405C0000` | até a pilha | A zona do jogo e o `malloc` |
@@ -49,7 +49,7 @@ No fim do `-timedemo` o jogo grava 11 palavras de 32 bits a partir de `0x43BFF00
 | 2 | `crc32` | CRC-32 (IEEE) do framebuffer, o gabarito `67371a4f` |
 | 3 | `frames` | Quadros entregues (5065 no Spike) |
 | 4 e 5 | `instret` | Instruções retiradas, parte baixa e alta |
-| 6 | `per_frame` | Instruções por quadro (3.147.534 no Spike) |
+| 6 | `per_frame` | Instruções por quadro (2.725.483 no Spike) |
 | 7 | `fb_addr` | Endereço do framebuffer |
 | 8 | `ms` | Milissegundos do `DG_GetTicksMs` ao terminar |
 | 9 e 10 | `cycle` | Ciclos, parte baixa e alta (com o `instret`, dá o CPI) |
@@ -84,7 +84,7 @@ O `--start-word` do `dump-ram` é a distância à base da SDRAM em palavras, `(e
 | :--- | :--- |
 | Alvo `spike` | CRC-32 `67371a4f`, 5065 quadros, igual ao gabarito |
 | Alvo `layout` no Spike | Mesmo código e mapa da placa (WAD em `0x40100000`, framebuffer em `0x40580000`, heap em `0x405C0000`, pilha até `0x43BFF000`): CRC-32 `67371a4f`, 5065 quadros |
-| Alvo `board` | Compila com `-Wall -Wextra -Werror` no `dev_tools` (GCC 16.1, picolibc), 404.660 bytes, sem `div` no relógio |
+| Alvo `board` | Compila com `-Wall -Wextra -Werror` no `dev_tools` (GCC 16.1, picolibc), 548.808 bytes, sem `div` no relógio |
 | Simulação GHDL da plataforma `doom` | Ver a seção 8 |
 
 ## 8. Simulação GHDL
@@ -118,7 +118,7 @@ A simulação prova então a cadeia BOOT_MEMORY, carregador, salto e início da 
 
 | # | Risco | Efeito | Como reconhecer |
 | :--- | :--- | :--- | :--- |
-| 1 | Duração: cerca de 16 bilhões de instruções | Com CPI entre 2 e 4 a 77 MHz, de 7 a 14 minutos ou mais | Progresso a cada 100 quadros no console |
+| 1 | Duração: cerca de 13,8 bilhões de instruções | Com CPI entre 2 e 4 a 77 MHz, de 6 a 12 minutos ou mais | Progresso a cada 100 quadros no console |
 | 2 | Número de quadros diferente do Spike | A tela de abertura (melt) depende do relógio, então `frames` pode diferir de 5065 sem que o CRC-32 do último quadro mude | Comparar só o `crc32` |
 | 3 | Imagem corrompida na SDRAM ou na leitura | CRC-32 diferente | `load-ram` confere a leitura de volta; um CRC diferente com a leitura correta indica bug do núcleo |
 | 4 | Console sem varredura | Nenhum texto na tela | O bloco de resultado continua valendo |
@@ -137,7 +137,7 @@ uv run --no-project scripts/measure_report.py build-board/meas.mif
 
 O `--start-word` de 12582912 é o de `0x43000000`, o build sem menu. Com `MENU=1` o bloco está em `0x43780000`, e o `--start-word` é 14548992.
 
-No Spike (`TARGET=layout MEASURE=1`) o CRC-32 do ultimo quadro continua `67371a4f` e as instrucoes por quadro continuam 3.147.534.
+No Spike (`TARGET=layout MEASURE=1`) o CRC-32 do ultimo quadro continua `67371a4f` e as instrucoes por quadro sao 2.725.513 (2.725.483 sem `MEASURE`).
 
 ## 12. Vídeo indexado e teclado PS/2
 
@@ -209,7 +209,7 @@ O mesmo conteúdo fica na SDRAM, no bloco de estatísticas de `scripts/layout.sh
 
 ### 12.4. Gabarito do Spike
 
-No Spike (`TARGET=layout VIDEO=1`), o CRC-32 do último quadro do `-timedemo demo1` com os 64.000 índices é `7b28220e`, com 5065 quadros e 1.682.248 instruções por quadro (contra 3.147.534 do XRGB). Com `INTERACTIVE=1` os 32 primeiros quadros são a tela de título, de CRC-32 `b6290c41` e paleta `bc869b57`, e a placa deve imprimir os mesmos valores.
+No Spike (`TARGET=layout VIDEO=1`), o CRC-32 do último quadro do `-timedemo demo1` com os 64.000 índices é `7b28220e`, com 5065 quadros e 873.609 instruções por quadro (contra 2.725.483 do XRGB). Com `INTERACTIVE=1` os 32 primeiros quadros são a tela de título, de CRC-32 `b6290c41` e paleta `bc869b57`, e a placa deve imprimir os mesmos valores.
 
 ### 12.5. Reinício do jogo
 
@@ -287,7 +287,7 @@ As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB,
 MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-A imagem da placa sai com `-O3 -funroll-loops` por padrão (a variável `OPT` escolhe outro nível). No timedemo do Spike isso reduz as instruções por quadro de 1.722.158 para 1.612.385 (6,4 %), com o mesmo CRC-32 dos quadros. O `image.py` imprime os comandos de sempre, com `--wad build-board/wads.bin --wad-address 0x40100000`: a carga é uma só, e o jogo acha cada WAD pelo nome numa tabela que o build embute.
+A imagem da placa sai com `-O3 -funroll-loops -flto` por padrão (a variável `OPT` escolhe outro nível). No timedemo do Spike com `VIDEO=1` isso reduz as instruções por quadro de 873.609 (`-O2`) para 839.983 (3,8 %), com o mesmo CRC-32 dos quadros. O `image.py` imprime os comandos de sempre, com `--wad build-board/wads.bin --wad-address 0x40100000`: a carga é uma só, e o jogo acha cada WAD pelo nome numa tabela que o build embute.
 
 O menu usa a arte da primeira WAD (fundo, caveira e fonte). Setas ou W e S movem, Enter, E ou espaço escolhem, e Esc volta. A escolha de um jogo abre o DOOM com `-iwad` dele. A escolha de uma fase do Master Levels abre o DOOM II com a WAD da fase e `-warp` no mapa certo, como o programa de carga do pacote faz. Ao sair do jogo (Quit Game, fim por erro ou inatividade), o programa reinicia e volta ao menu de escolha do jogo. O End Game do menu do DOOM (Esc) não reinicia o programa: leva à tela de título do jogo atual.
 

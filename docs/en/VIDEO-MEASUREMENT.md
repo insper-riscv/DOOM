@@ -6,20 +6,20 @@ On `main` (the `spike` target and `layout` without `VIDEO`), doomgeneric convert
 
 ## 2. Spike reference
 
-`TARGET=layout VIDEO=1` build run on Spike (`rv32im_zicsr_zicntr`), rebuilt from the PR #4 commit.
+`TARGET=layout` builds without and with `VIDEO=1`, with every `doomgeneric-speed*` patch, run on Spike (`rv32im_zicsr_zicntr`).
 
 | Item | XRGB (no `VIDEO`) | Indexed (`VIDEO=1`) |
 | :--- | ---: | ---: |
 | CRC-32 of the last frame | `67371a4f` | `7b28220e` |
 | Timedemo frames | 5065 | 5065 |
-| Instructions | 15.94 G | 8.5729 G |
-| Instructions per frame | 3,147,534 | 1,682,257 |
+| Instructions | 13.8173 G | 4.4376 G |
+| Instructions per frame | 2,725,483 | 873,609 |
 
 CRC-32 `67371a4f` holds only for the XRGB format and is superseded for the `VIDEO=1` build, whose reference becomes `7b28220e` (64,000 indices, no palette).
 
 ## 3. Result on the board
 
-Full timedemo on the DE0-CV, `doom` platform, 76.923 MHz clock, `TARGET=board VIDEO=1 MEASURE=1` build (no vsync wait and no CRC, as the CPI measurement requires), with `cycle`, `instret` and the Zihpm counters read every 100 frames.
+Full timedemo on the DE0-CV, `doom` platform, 76.923 MHz clock, `TARGET=board VIDEO=1 MEASURE=1` build without the `doomgeneric-speed3-*` patches (no vsync wait and no CRC, as the CPI measurement requires), with `cycle`, `instret` and the Zihpm counters read every 100 frames.
 
 | Item | Board |
 | :--- | ---: |
@@ -28,7 +28,7 @@ Full timedemo on the DE0-CV, `doom` platform, 76.923 MHz clock, `TARGET=board VI
 
 ## 4. Before and after
 
-Frame windows 0 to 5000 of the same timedemo and clock. The baseline is the T10 measurement (XRGB, CRC-32 `67371a4f`).
+Frame windows 0 to 5000 of the same timedemo and clock, measured on the board with the build without the `doomgeneric-speed3-*` patches. The baseline is the T10 measurement (XRGB, CRC-32 `67371a4f`).
 
 | Window | Metric | Baseline (XRGB) | Indexed | Change |
 | :--- | :--- | ---: | ---: | ---: |
@@ -50,7 +50,7 @@ The RAM wait is the sum, window by window, of the external-RAM wait counter over
 
 | T11 study prediction | Measured |
 | :--- | :--- |
-| About 1.32 M instructions per frame | 1.71 M (Spike confirms 1.68 M, so the prediction was short, not the board) |
+| About 1.32 M instructions per frame | 1.71 M (Spike, on the build without the `doomgeneric-speed3-*` patches, gives 1.68 M, so the prediction was short, not the board) |
 | About 19 fps by instruction ratio | 10.75 fps |
 
 The game lost 46% of its instructions, but CPI rose from 3.03 to 4.18: what remains is rendering and game logic, which the wait counter shows more tied to SDRAM (58.5% of cycles against 53.3%). The time gain is therefore 25% of the cycles per frame, not 46%, and SDRAM already occupies 58% of the cycles. Lowering CPI takes fewer SDRAM accesses, not fewer instructions.

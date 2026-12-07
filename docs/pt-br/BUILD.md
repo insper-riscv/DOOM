@@ -46,20 +46,20 @@ Para rodar já dentro de um container `dev_tools` com a pasta do projeto em `/w`
 ./run.sh
 ```
 
-A execução leva cerca de 30 segundos, roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `build/spike.out` e `build/spike.err` e termina com erro se o CRC-32 do último quadro diferir do gabarito.
+A execução roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `build/spike.out` e `build/spike.err` e termina com erro se o CRC-32 do último quadro diferir do gabarito.
 
 ## 4. Resultado de referência (gabarito do D1)
 
 | Medida | Valor |
 | :--- | :--- |
-| Término | O `-timedemo` imprime `timed 5026 gametics in 5582 realtics` e encerra |
+| Término | O `-timedemo` imprime `timed 5026 gametics in 4833 realtics` e encerra |
 | Quadros entregues a `DG_DrawFrame` | 5065 |
-| Instruções retiradas | 15994539968 |
-| Instruções por quadro (média entre o primeiro e o último) | 3147534 |
+| Instruções retiradas | 13817333080 |
+| Instruções por quadro (média entre o primeiro e o último) | 2725483 |
 | CRC-32 do último quadro (320x200 XRGB de 32 bits, bytes em ordem de memória) | `67371a4f` |
 | Reprodutibilidade | Duas execuções geram saída idêntica |
 
-O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 instrução por ciclo), por isso o `fps` impresso pelo jogo (31,5) vale só para esse modelo.
+O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 instrução por ciclo), por isso o `fps` impresso pelo jogo (36,4) vale só para esse modelo.
 
 ## 5. Formato do binário e endereços
 
@@ -67,7 +67,7 @@ O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 ins
 | :--- | :--- |
 | Formato | ELF32 RISC-V, carregado pelo Spike |
 | RAM única (código, constantes, WAD, dados, bss, heap e pilha) | origem `RAM_ORIGIN`, comprimento `RAM_LENGTH` (`0x40000000` e 64 MiB) |
-| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 241648 / 102952 / 4196020 / 59796 / 244056 bytes |
+| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
 | Pilha | 64 KiB no topo da RAM |
 | Origem e comprimento | símbolos `RAM_ORIGIN` e `RAM_LENGTH` em `port/link.ld`, definidos só ali |
 
