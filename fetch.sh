@@ -52,6 +52,11 @@ git -C doomgeneric apply ../patches/doomgeneric-speed.patch
 # Segunda rodada (menos ciclos por quadro, imagem identica): o jogo desenha direto no DG_ScreenBuffer (sem a copia
 # do I_FinishUpdate) e R_DrawColumn/R_DrawFuzzColumn mais curtos: patches/doomgeneric-speed2.patch
 git -C doomgeneric apply ../patches/doomgeneric-speed2.patch
+# Terceira rodada (menos instrucoes por quadro, imagem identica): um patch por assunto, patches/doomgeneric-speed3-*.patch,
+# aplicados em ordem alfabetica
+for p in $(LC_ALL=C ls patches/doomgeneric-speed3-*.patch 2> /dev/null); do
+  git -C doomgeneric apply "../$p"
+done
 
 # Runtime da plataforma doom (Apache-2.0) do Insper-RISC-V, em commit fixado: so a pasta
 # src/cyclone-v/doom/runtime, de onde o build copia o doom_clock.c e le o memory_map.h
