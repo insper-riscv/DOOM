@@ -45,7 +45,7 @@ case "$TARGET" in
 esac
 
 # MENU=1: menu de escolha do jogo antes do DOOM (port/doom_menu.c) com varias WADs na SDRAM, as suas, de uma pasta
-# (WAD_DIR, ou a que o `fetch.sh --wad-dir` guardou), no lugar da doom1.wad shareware. scripts/wads.sh junta as WADs em
+# (WAD_DIR, ou a que o `fetch.sh --wad-dir` guardou), no lugar da doom1.wad shareware. scripts/wads.py junta as WADs em
 # $OUT/wads.bin, escreve a tabela $OUT/wad_table.h e o mapa da SDRAM $OUT/wads.env, que passa a valer no lugar do
 # padrao do scripts/layout.sh. WAD_SET escolhe os jogos (padrao "doom doom2 plutonia master"). Pede VIDEO=1 e
 # INTERACTIVE=1, porque o menu usa o video e o teclado e o jogo volta a ele ao reiniciar.
@@ -67,7 +67,7 @@ case "${SD:-}" in
 esac
 # SDFS=raw (padrao, sdcard_direct_mapped): o cartao guarda o wads.bin cru, gravado pelo scripts/sdwrite.py, e o jogo o le
 # por setores. SDFS=fatfs (sdcard_FatFs): o cartao e um FAT32 comum com os arquivos das WADs (DOOM.WAD, DOOM2.WAD,
-# PLUTONIA.WAD, TNT.WAD e a pasta MASTER), lido pelo FatFs (fatfs/, baixado pelo fetch.sh): sem wads.sh nem sdwrite.py.
+# PLUTONIA.WAD, TNT.WAD e a pasta MASTER), lido pelo FatFs (fatfs/, baixado pelo fetch.sh): sem wads.py nem sdwrite.py.
 # Pede SD=demand e MENU=1; as WADs ficam so no cartao (como ONDEMAND=1).
 SDFS=${SDFS:-raw}
 case "$SDFS" in
@@ -99,7 +99,7 @@ if [ "${MENU:-0}" = 1 ]; then
     exit 1
   fi
   mkdir -p "$OUT"
-  # ONDEMAND=1 (com SD=demand): as WADs ficam so no cartao, todas, sem o limite da SDRAM; wads.sh empacota com os
+  # ONDEMAND=1 (com SD=demand): as WADs ficam so no cartao, todas, sem o limite da SDRAM; wads.py empacota com os
   # deslocamentos e nao ha como cair na JTAG. Sem ONDEMAND, o conjunto tem de caber na SDRAM e o fallback vale.
   if [ "${ONDEMAND:-0}" = 1 ] && [ "${SD:-}" != demand ]; then
     echo "ONDEMAND=1 pede SD=demand" >&2
@@ -112,7 +112,7 @@ if [ "${MENU:-0}" = 1 ]; then
     . "$OUT/wads.env"
     WAD_FILE=/dev/null
   else
-    sh scripts/wads.sh "$OUT"
+    uv run scripts/wads.py "$OUT"
     . "$OUT/wads.env"
     WAD_FILE="$OUT/wads.bin"
   fi

@@ -37,7 +37,7 @@ PY="uv run --project $TOOLS python"
 PGM_CABLE=${CABLE:-1}
 mkdir -p "$OUT_DIR"
 
-# Enderecos da SDRAM (scripts/layout.sh e scripts/wads.sh): palavra do dump-ram = endereco / 4
+# Enderecos da SDRAM (scripts/layout.sh e scripts/wads.py): palavra do dump-ram = endereco / 4
 MEASURE_WORD=$((0x43780000 / 4)) # bloco de medicao (instantaneos)
 FRAME_WORD=$((MEASURE_WORD + 2048)) # ciclos de cada quadro (DOOM_MEAS_FRAME_OFF)
 RESULT_WORD=$((0x43BFF000 / 4))      # bloco de resultado

@@ -68,7 +68,7 @@ A SDRAM da placa tem 64 MB, e as WADs dividem o espaço com a imagem do jogo, o 
 | `tnt.wad` | 18,2 MB |
 | Master Levels (as 20 fases juntas) | 3,8 MB |
 
-Os quatro jogos juntos somam 62,6 MB e não cabem. Para colocar três, escreva os três no `WAD_SET` e some os tamanhos: o total tem de ficar abaixo de 49,5 MB. O `scripts/wads.sh` faz essa conta e recusa o conjunto que passa, dizendo o que tirar.
+Os quatro jogos juntos somam 62,6 MB e não cabem. Para colocar três, escreva os três no `WAD_SET` e some os tamanhos: o total tem de ficar abaixo de 49,5 MB. O `scripts/wads.py` faz essa conta e recusa o conjunto que passa, dizendo o que tirar.
 
 | Escolha | Total |
 | :--- | ---: |
@@ -84,7 +84,7 @@ Com `SD=demand ONDEMAND=1` as WADs ficam só no cartão microSD e o jogo as lê 
 
 | `SDFS` | Nome | Cartão | Quem prepara |
 | :--- | :--- | :--- | :--- |
-| `raw` (padrão) | `sdcard_direct_mapped` | O `wads.bin` gravado cru a partir de um setor fixo, sem sistema de arquivos | `scripts/wads.sh` empacota e `scripts/sdwrite.py` grava |
+| `raw` (padrão) | `sdcard_direct_mapped` | O `wads.bin` gravado cru a partir de um setor fixo, sem sistema de arquivos | `scripts/wads.py` empacota e `scripts/sdwrite.py` grava |
 | `fatfs` | `sdcard_FatFs` | Um FAT32 comum, com as WADs como arquivos | O explorador de arquivos do sistema, sem script |
 
 #### 4.2.1. Cartão cru (`SDFS=raw`)
@@ -104,7 +104,7 @@ O `sdwrite.py` apaga a tabela de partições do cartão, então o cartão deixa 
 PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
 ```
 
-Esta forma não pede `WAD_DIR`, `wads.sh` nem `sdwrite.py`. O `fetch.sh` baixa o FatFs R0.15a do site do autor (ChaN) com o SHA-256 conferido, e o `build.sh` o compila junto do jogo. Prepare o cartão assim:
+Esta forma não pede `WAD_DIR`, `wads.py` nem `sdwrite.py`. O `fetch.sh` baixa o FatFs R0.15a do site do autor (ChaN) com o SHA-256 conferido, e o `build.sh` o compila junto do jogo. Prepare o cartão assim:
 
 1. Formate o cartão em FAT32 (com ou sem tabela de partições MBR). Use cluster de 32 KB ou maior, que é o padrão dos cartões de 32 GB em diante e deixa a FAT curta.
 2. Copie para a raiz as WADs que tiver, com estes nomes: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` e `TNT.WAD`.

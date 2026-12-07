@@ -271,7 +271,7 @@ O Master Levels usa o `doom2.wad` como base, então `master` exige `doom2` no `W
 
 ### 13.2. Quanto cabe na SDRAM
 
-As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB, num arquivo único `build-board/wads.bin`. Depois delas vêm o framebuffer e um heap de 7 MB, que têm de acabar antes de `0x43780000`. O `scripts/wads.sh` calcula o mapa e recusa um conjunto que não cabe, dizendo o que tirar.
+As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB, num arquivo único `build-board/wads.bin`. Depois delas vêm o framebuffer e um heap de 7 MB, que têm de acabar antes de `0x43780000`. O `scripts/wads.py` calcula o mapa e recusa um conjunto que não cabe, dizendo o que tirar.
 
 | Conjunto | Tamanho das WADs | Cabe |
 | :--- | ---: | :--- |

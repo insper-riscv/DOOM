@@ -271,7 +271,7 @@ Master Levels uses `doom2.wad` as its base, so `master` needs `doom2` in `WAD_SE
 
 ### 13.2. How much fits in the SDRAM
 
-The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single file `build-board/wads.bin`. The framebuffer and a 7 MB heap follow them and must end before `0x43780000`. `scripts/wads.sh` computes the map and refuses a set that does not fit, saying what to drop.
+The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single file `build-board/wads.bin`. The framebuffer and a 7 MB heap follow them and must end before `0x43780000`. `scripts/wads.py` computes the map and refuses a set that does not fit, saying what to drop.
 
 | Set | Size of the WADs | Fits |
 | :--- | ---: | :--- |

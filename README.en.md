@@ -68,7 +68,7 @@ The board has 64 MB of SDRAM, and the WADs share it with the game image, the fra
 | `tnt.wad` | 18.2 MB |
 | Master Levels (the 20 maps together) | 3.8 MB |
 
-The four games together add up to 62.6 MB and do not fit. To put in three, write the three in `WAD_SET` and add the sizes: the total must stay below 49.5 MB. `scripts/wads.sh` does this sum and refuses a set that goes over, saying what to drop.
+The four games together add up to 62.6 MB and do not fit. To put in three, write the three in `WAD_SET` and add the sizes: the total must stay below 49.5 MB. `scripts/wads.py` does this sum and refuses a set that goes over, saying what to drop.
 
 | Choice | Total |
 | :--- | ---: |
@@ -84,7 +84,7 @@ With `SD=demand ONDEMAND=1` the WADs live only on the microSD card and the game 
 
 | `SDFS` | Name | Card | Prepared by |
 | :--- | :--- | :--- | :--- |
-| `raw` (default) | `sdcard_direct_mapped` | `wads.bin` written raw from a fixed sector, with no file system | `scripts/wads.sh` packs and `scripts/sdwrite.py` writes |
+| `raw` (default) | `sdcard_direct_mapped` | `wads.bin` written raw from a fixed sector, with no file system | `scripts/wads.py` packs and `scripts/sdwrite.py` writes |
 | `fatfs` | `sdcard_FatFs` | A regular FAT32, with the WADs as files | The operating system file manager, no script |
 
 #### 4.2.1. Raw card (`SDFS=raw`)
@@ -104,7 +104,7 @@ uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
 ```
 
-This form needs no `WAD_DIR`, `wads.sh` or `sdwrite.py`. `fetch.sh` downloads FatFs R0.15a from the author site (ChaN) with the SHA-256 checked, and `build.sh` compiles it with the game. Prepare the card like this:
+This form needs no `WAD_DIR`, `wads.py` or `sdwrite.py`. `fetch.sh` downloads FatFs R0.15a from the author site (ChaN) with the SHA-256 checked, and `build.sh` compiles it with the game. Prepare the card like this:
 
 1. Format the card as FAT32 (with or without an MBR partition table). Use a cluster of 32 KB or larger, the default for cards of 32 GB and up, which keeps the FAT short.
 2. Copy the WADs you have to the root, with these names: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` and `TNT.WAD`.

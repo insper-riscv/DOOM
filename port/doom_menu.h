@@ -4,7 +4,7 @@
  * Menu de escolha do jogo, mostrado antes do DOOM (MENU=1 no build.sh).
  *
  * O menu desenha com os graficos da propria WAD (logo, caveira, fonte e fundo) numa tela de 320x200 indexada, e
- * deixa escolher entre os jogos que o scripts/wads.sh colocou na SDRAM e as fases do Master Levels. A tabela de WADs
+ * deixa escolher entre os jogos que o scripts/wads.py colocou na SDRAM e as fases do Master Levels. A tabela de WADs
  * (wad_table.h) e gerada por esse script a partir das WADs da pasta que o usuario indicou.
  */
 

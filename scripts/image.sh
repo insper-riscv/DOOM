@@ -18,7 +18,7 @@ export OPT
 TARGET=board OUT=build-board sh build.sh
 
 if [ "${MENU:-0}" = 1 ]; then
-  # Menu: as WADs do usuario, juntas em $OUT/wads.bin pelo scripts/wads.sh, e o mapa que ele calculou
+  # Menu: as WADs do usuario, juntas em $OUT/wads.bin pelo scripts/wads.py, e o mapa que ele calculou
   . build-board/wads.env
   WAD_FILE=build-board/wads.bin
   WAD_LABEL="wads.bin (menu)"

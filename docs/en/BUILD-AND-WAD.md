@@ -71,7 +71,7 @@ The four IWADs plus the Master Levels add up to 66,428,128 bytes when packed wit
 
 | Mode | Where the WAD lives | How the engine reads |
 | :--- | :--- | :--- |
-| Memory (`load-ram`) | In the SDRAM at `0x40100000`, written over JTAG (`wads.sh` joins the chosen ones into `wads.bin` and generates the address table) | `memcpy` from a SDRAM region |
+| Memory (`load-ram`) | In the SDRAM at `0x40100000`, written over JTAG (`wads.py` joins the chosen ones into `wads.bin` and generates the address table) | `memcpy` from a SDRAM region |
 | `sdcard_direct_mapped` (`SDFS=raw`) | On the SD card, raw, from sector 2056, with the header at sector 2048 (`sdwrite.py`) | 512-byte block reads per lump, in `W_ReadLump` |
 | `sdcard_FatFs` (`SDFS=fatfs`) | Files on a FAT32 card | `f_lseek` and `f_read` of FatFs |
 
