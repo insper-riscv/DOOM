@@ -10,16 +10,18 @@ Só código escrito para este projeto, sob Apache 2.0.
 
 | Item | Função |
 | :--- | :--- |
-| `fetch.py` | Baixa a `doomgeneric` em um commit fixado e o WAD shareware, e confere o SHA-256 de cada um; com `--wad-dir PASTA` usa as suas WADs no lugar da shareware |
+| `fetch.py` | Baixa a `doomgeneric` no commit fixado e aplica os patches de `patches/`, baixa o FatFs R0.15a e o runtime da plataforma `doom` do Insper-RISC-V e, sem `--wad-dir`, baixa a `doom1.wad` shareware, conferindo o SHA-256 e o SHA-1 dela; com `--wad-dir PASTA` usa as suas WADs no lugar da shareware |
 | `build.py` | Compila a porta para `rv32im` com `ilp32` no container `dev_tools`, nos alvos `spike`, `layout` e `board` |
 | `run.sh` | Executa o `-timedemo demo1` no Spike e confere o CRC-32 do último quadro |
+| `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` e os `doomgeneric-speed3-*.patch`, que o `fetch.py` aplica à `doomgeneric` nessa ordem, a terceira série em ordem alfabética |
+| `platform_doom/` | Runtime da plataforma `doom` (relógio, saída do Spike, mapa de memória e `stdio`), que `PLATFORM_DIR=platform_doom` usa |
 | `port/` | Camada de plataforma (`DG_*`), backend de WAD em memória, runtime e linker script |
 | `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
 | `docs/` | Documentação de build e do gabarito, em `pt-br` e `en` |
 
 ## 2. Uso rápido
 
-Requisitos no host: `git`, `curl`, `sha256sum` e `docker`.
+Requisitos no host: `git`, `curl`, `unzip` e `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh

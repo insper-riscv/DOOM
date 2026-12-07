@@ -10,16 +10,18 @@ Only code written for this project, under Apache 2.0.
 
 | Item | Purpose |
 | :--- | :--- |
-| `fetch.py` | Downloads `doomgeneric` at a pinned commit and the shareware WAD, and checks the SHA-256 of each; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
+| `fetch.py` | Downloads `doomgeneric` at the pinned commit and applies the patches of `patches/`, downloads FatFs R0.15a and the `doom` platform runtime of Insper-RISC-V and, without `--wad-dir`, downloads the shareware `doom1.wad`, checking its SHA-256 and SHA-1; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
 | `build.py` | Builds the port for `rv32im` with `ilp32` in the `dev_tools` container, for the `spike`, `layout` and `board` targets |
 | `run.sh` | Runs `-timedemo demo1` on Spike and checks the CRC-32 of the last frame |
+| `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` and the `doomgeneric-speed3-*.patch` files, which `fetch.py` applies to `doomgeneric` in that order, the third series in alphabetical order |
+| `platform_doom/` | Runtime of the `doom` platform (clock, Spike exit, memory map and `stdio`), which `PLATFORM_DIR=platform_doom` uses |
 | `port/` | Platform layer (`DG_*`), in-memory WAD backend, runtime and linker script |
 | `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
 | `docs/` | Build and golden-result documentation, in `pt-br` and `en` |
 
 ## 2. Quick start
 
-Host requirements: `git`, `curl`, `sha256sum` and `docker`.
+Host requirements: `git`, `curl`, `unzip` and `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh

@@ -10,7 +10,12 @@ Port of `doomgeneric` (GPL-2.0) to `-march=rv32im -mabi=ilp32`, with no A, no C 
 uv run fetch.py
 ```
 
-The script clones `github.com/ozkl/doomgeneric` into `doomgeneric/` at commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` and downloads the shareware `doom1.wad` from `github.com/Doom-Utils/shareware-collection` (folder `Doom 1.9`) to `doom1.wad`. It then checks the WAD hashes.
+The script runs these steps on the host, which needs `git`, `curl`, `unzip` and `docker`.
+
+1. It clones `github.com/ozkl/doomgeneric` into `doomgeneric/` at commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` and applies, in order, `patches/doomgeneric-speed.patch`, `patches/doomgeneric-speed2.patch` and every `patches/doomgeneric-speed3-*.patch`, in alphabetical order.
+2. It downloads FatFs R0.15a into `fatfs/`, with the SHA-256 checked.
+3. It downloads the `doom` platform runtime of Insper-RISC-V, at the pinned commit, into `Insper-RISC-V/`.
+4. Without `--wad-dir`, it downloads the shareware `doom1.wad` from `github.com/Doom-Utils/shareware-collection` (folder `Doom 1.9`) to `doom1.wad` and checks its SHA-256 and SHA-1, which follow in the table.
 
 | Item | Value |
 | :--- | :--- |
