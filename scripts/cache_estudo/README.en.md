@@ -1,6 +1,6 @@
 # DOOM cache study over Spike traces
 
-[Português](README.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 ## 1. Purpose
 

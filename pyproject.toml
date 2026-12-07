@@ -18,66 +18,41 @@ dev = [
     "ruff>=0.8",
 ]
 
-
+# Os pacotes de outros repositórios (riscv_tools, cocotb e tests) só existem
+# no ambiente do Tools; os quatro scripts que os importam ficam de fora dos
+# verificadores de tipos e do pylint, que não têm como resolver o import.
 [tool.pyright]
-include = ["build.py", "fetch.py", "scripts"]
-pythonVersion = "3.14"
-typeCheckingMode = "strict"
-reportMissingModuleSource = "none"
-stubPath = "stubs"
-
-[tool.ruff]
-target-version = "py314"
-line-length = 79
-src = [".", "scripts"]
-
-[tool.ruff.lint]
-select = [
-    "E", "W", "F", "S", "BLE", "I", "Q", "D", "UP", "N", "PTH", "TID",
-    "B", "G", "PERF", "C4", "SIM", "RET", "PL", "RUF", "ERA", "ARG",
+extraPaths = [".", "scripts"]
+exclude = [
+    "scripts/benchmark/poke.py",
+    "scripts/load_flash.py",
+    "scripts/sim/doom_image_run.py",
+    "scripts/sim/gen_sim_images.py",
 ]
-extend-select = ["D107", "D402"]
-ignore = ["S603", "S607"]
 
-[tool.ruff.lint.flake8-tidy-imports]
-ban-relative-imports = "all"
+[tool.pyrefly]
+project-includes = ["build.py", "fetch.py", "scripts"]
+project-excludes = [
+    "scripts/benchmark/poke.py",
+    "scripts/load_flash.py",
+    "scripts/sim/doom_image_run.py",
+    "scripts/sim/gen_sim_images.py",
+]
+search-path = [".", "scripts"]
 
-[tool.ruff.lint.pycodestyle]
-max-line-length = 79
-max-doc-length = 72
+[tool.pylint.main]
+ignore = ["poke.py", "load_flash.py", "doom_image_run.py", "gen_sim_images.py"]
 
-[tool.ruff.lint.pydocstyle]
-convention = "numpy"
-
-[tool.ruff.lint.pylint]
-max-args = 5
-max-statements = 50
-max-returns = 6
-max-branches = 12
-max-locals = 15
-max-public-methods = 10
-
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-docstring-code-line-length = 72
+[tool.ruff.lint.per-file-ignores]
+# Os scripts de build rodam ferramentas do sistema por lista de argumentos
+# fixa (nunca por shell nem por entrada de usuário): S603 e S607 não se aplicam.
+"build.py" = ["S603", "S607"]
+"fetch.py" = ["S603", "S607"]
+"scripts/**/*.py" = ["S603", "S607"]
 
 [tool.complexipy]
 paths = ["build.py", "fetch.py", "scripts"]
-max-complexity-allowed = 10
-
-[tool.pyrefly]
-preset = "strict"
-project-includes = ["build.py", "fetch.py", "scripts"]
-search-path = ["stubs", "scripts"]
-
-[tool.pylint.main]
-# Pacotes de outros repositórios, só declarados por stubs em stubs/.
-ignored-modules = ["cocotb", "riscv_tools", "tests"]
-ignore-paths = ["stubs"]
 
 [tool.deptry]
-extend_exclude = ["stubs"]
 # Pacotes de outros repositórios, fornecidos pelo ambiente do Tools.
 known_first_party = ["riscv_tools", "tests", "cocotb", "buildenv", "container"]
-

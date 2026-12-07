@@ -1,6 +1,6 @@
 # Video and keyboard test of the doom platform
 
-[Português](README.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 ## 1. Purpose
 

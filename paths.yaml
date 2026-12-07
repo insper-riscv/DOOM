@@ -1,0 +1,33 @@
+# Configuração do repositório lida pelo riscv-tools check-guides.
+tree:
+  guides:
+    arguments:
+      # O clang-tidy confere o C do alvo RV32 (runtime e porta), com as
+      # pastas baixadas pelo fetch.py (doomgeneric/, fatfs/, Insper-RISC-V/)
+      # e as macros que habilitam o código sob #if.
+      clang-tidy:
+        - --target=riscv32-unknown-elf
+        - -march=rv32im_zicsr_zicntr
+        - -mabi=ilp32
+        - -nostdinc
+        - -isystem
+        - /opt/riscv-foundation/riscv32-elf/lib/gcc/riscv32-unknown-elf/16.1.0/include
+        - -isystem
+        - /opt/riscv-foundation/riscv32-elf/riscv32-unknown-elf/include
+        - -Iport
+        - -Idoomgeneric/doomgeneric
+        - -Iplatform_doom/runtime
+        - -Ifatfs/source
+        - -Iscripts/sd_test
+        - -DDOOM_MENU
+        - -DDOOM_SD_DEMAND
+        - -DDOOM_SD_FATFS
+        - -DDOOM_VIDEO
+        - -DDOOM_INTERACTIVE
+        - -DCMAP256
+        - -DDOOM_WAD_ADDR=0x40100000
+        - -DDOOM_WAD_SIZE=4196020
+        - -DDOOM_FB_ADDR=0x40500000
+        - -DDOOM_RESULT_ADDR=0x43BFF000
+        - -DDOOM_VSTAT_ADDR=0x43BFF100
+        - -DDOOM_DATA_BACKUP_ADDR=0x43800000

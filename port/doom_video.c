@@ -317,7 +317,7 @@ static void HudDraw(uint8_t* fb, uint32_t ms) {
 #ifndef DOOM_VIDEO_NOVSYNC
 
 /* CSR time (1 MHz), so os 32 bits baixos bastam para intervalos curtos */
-static uint32_t time_us(void) {
+static uint32_t TimeUs(void) {
     uint32_t t;
 
     __asm__ volatile("csrr %0, time" : "=r"(t));
@@ -326,12 +326,12 @@ static uint32_t time_us(void) {
 
 /* Espera o contador de quadros do VIDEO mudar (inicio do apagamento), lendo o
  * teclado enquanto isso */
-static void wait_vblank(void) {
+static void WaitVblank(void) {
     uint32_t frames = VID_FRAMES;
-    uint32_t start = time_us();
+    uint32_t start = TimeUs();
 
     while (VID_FRAMES == frames &&
-           (uint32_t)(time_us() - start) < VSYNC_TIMEOUT_US) {
+           (uint32_t)(TimeUs() - start) < VSYNC_TIMEOUT_US) {
         DoomKbdPoll();
     }
 }
@@ -575,7 +575,7 @@ void DoomVideoFrame(uint32_t frame) {
 #ifdef DOOM_VIDEO
     DoomKbdPoll();
 #ifndef DOOM_VIDEO_NOVSYNC
-    wait_vblank();
+    WaitVblank();
 #endif
 #ifdef DOOM_PROFILE
     pc2 = DoomReadCycle();

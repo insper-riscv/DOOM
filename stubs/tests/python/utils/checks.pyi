@@ -1,3 +1,0 @@
-"""Stub mínimo das conferências de teste do Insper-RISC-V."""
-
-def check(condition: bool, message: str) -> None: ...
