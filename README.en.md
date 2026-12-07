@@ -10,11 +10,11 @@ Only code written for this project, under Apache 2.0.
 
 | Item | Purpose |
 | :--- | :--- |
-| `fetch.sh` | Downloads `doomgeneric` at a pinned commit and the shareware WAD, and checks the SHA-256 of each; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
-| `build.sh` | Builds the port for `rv32im` with `ilp32` in the `dev_tools` container, for the `spike`, `layout` and `board` targets |
+| `fetch.py` | Downloads `doomgeneric` at a pinned commit and the shareware WAD, and checks the SHA-256 of each; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
+| `build.py` | Builds the port for `rv32im` with `ilp32` in the `dev_tools` container, for the `spike`, `layout` and `board` targets |
 | `run.sh` | Runs `-timedemo demo1` on Spike and checks the CRC-32 of the last frame |
 | `port/` | Platform layer (`DG_*`), in-memory WAD backend, runtime and linker script |
-| `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.sh`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
+| `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
 | `docs/` | Build and golden-result documentation, in `pt-br` and `en` |
 
 ## 2. Quick start
@@ -22,10 +22,10 @@ Only code written for this project, under Apache 2.0.
 Host requirements: `git`, `curl`, `sha256sum` and `docker`.
 
 ```bash
-./fetch.sh && ./build.sh && ./run.sh
+uv run fetch.py && uv run build.py && ./run.sh
 ```
 
-`build.sh` and `run.sh` run inside the `ghcr.io/insper-riscv/dev_tools:latest` container. The run ends with `CRC-32 confere com o gabarito: 67371a4f`. Details are in [docs/en/BUILD.md](docs/en/BUILD.md).
+`build.py` and `run.sh` run inside the `ghcr.io/insper-riscv/dev_tools:latest` container. The run ends with `CRC-32 confere com o gabarito: 67371a4f`. Details are in [docs/en/BUILD.md](docs/en/BUILD.md).
 
 ## 3. Choosing the games that go into the SDRAM
 
@@ -42,18 +42,18 @@ With the menu (`MENU=1`), the board loads the WADs you choose, and only those ap
 Point to the folder of your WADs once and build the image with the `WAD_SET` you want:
 
 ```bash
-./fetch.sh --wad-dir /path/to/the/wads
-WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 ./scripts/image.sh
+uv run fetch.py --wad-dir /path/to/the/wads
+WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-`image.sh` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.sh` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 13.
+`image.py` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.py` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 13.
 
 ## 4. The board
 
-The `board` target of `build.sh` produces the binary for the Insper-RISC-V `doom` platform. The console goes out over the JTAG UART, the clock comes from the platform `doom_clock.c`, and the WAD is loaded into SDRAM by `riscv-tools load-ram`. `VIDEO=1` turns on the VGA output and `INTERACTIVE=1` turns on the PS/2 keyboard and the full game; without them, the `-timedemo` leaves its result in a fixed SDRAM block that `dump-ram` reads. The SDRAM map, the commands and the comparison with Spike are in [docs/en/BOARD.md](docs/en/BOARD.md). To install the game on the board, from the `.sof` to the menu, follow [docs/en/INSTALL.md](docs/en/INSTALL.md).
+The `board` target of `build.py` produces the binary for the Insper-RISC-V `doom` platform. The console goes out over the JTAG UART, the clock comes from the platform `doom_clock.c`, and the WAD is loaded into SDRAM by `riscv-tools load-ram`. `VIDEO=1` turns on the VGA output and `INTERACTIVE=1` turns on the PS/2 keyboard and the full game; without them, the `-timedemo` leaves its result in a fixed SDRAM block that `dump-ram` reads. The SDRAM map, the commands and the comparison with Spike are in [docs/en/BOARD.md](docs/en/BOARD.md). To install the game on the board, from the `.sof` to the menu, follow [docs/en/INSTALL.md](docs/en/INSTALL.md).
 
 ```bash
-./fetch.sh && ./scripts/image.sh
+uv run fetch.py && uv run scripts/image.py
 ```
 
 ### 4.1. The 64 MB SDRAM and the WADs
@@ -68,7 +68,7 @@ The board has 64 MB of SDRAM, and the WADs share it with the game image, the fra
 | `tnt.wad` | 18.2 MB |
 | Master Levels (the 20 maps together) | 3.8 MB |
 
-The four games together add up to 62.6 MB and do not fit. To put in three, write the three in `WAD_SET` and add the sizes: the total must stay below 49.5 MB. `scripts/wads.sh` does this sum and refuses a set that goes over, saying what to drop.
+The four games together add up to 62.6 MB and do not fit. To put in three, write the three in `WAD_SET` and add the sizes: the total must stay below 49.5 MB. `scripts/wads.py` does this sum and refuses a set that goes over, saying what to drop.
 
 | Choice | Total |
 | :--- | ---: |
@@ -80,18 +80,18 @@ Master Levels uses `doom2.wad` as its base, so `master` only goes in together wi
 
 ### 4.2. The microSD card: two ways to read the WADs
 
-With `SD=demand ONDEMAND=1` the WADs live only on the microSD card and the game reads them lump by lump, without copying them to the SDRAM. The `SDFS` variable chooses how the card is organized, and both forms work from `build.sh` and `scripts/image.sh`.
+With `SD=demand ONDEMAND=1` the WADs live only on the microSD card and the game reads them lump by lump, without copying them to the SDRAM. The `SDFS` variable chooses how the card is organized, and both forms work from `build.py` and `scripts/image.py`.
 
 | `SDFS` | Name | Card | Prepared by |
 | :--- | :--- | :--- | :--- |
-| `raw` (default) | `sdcard_direct_mapped` | `wads.bin` written raw from a fixed sector, with no file system | `scripts/wads.sh` packs and `scripts/sdwrite.py` writes |
+| `raw` (default) | `sdcard_direct_mapped` | `wads.bin` written raw from a fixed sector, with no file system | `scripts/wads.py` packs and `scripts/sdwrite.py` writes |
 | `fatfs` | `sdcard_FatFs` | A regular FAT32, with the WADs as files | The operating system file manager, no script |
 
 #### 4.2.1. Raw card (`SDFS=raw`)
 
 ```bash
 PLATFORM_DIR=platform_doom WAD_DIR=/path/to/wads WAD_SET="doom doom2 plutonia tnt master" \
-  MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
+  MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run scripts/image.py
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 ```
 
@@ -100,11 +100,11 @@ uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 #### 4.2.2. FAT32 card with FatFs (`SDFS=fatfs`)
 
 ```bash
-./fetch.sh
-PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
+uv run fetch.py
+PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run scripts/image.py
 ```
 
-This form needs no `WAD_DIR`, `wads.sh` or `sdwrite.py`. `fetch.sh` downloads FatFs R0.15a from the author site (ChaN) with the SHA-256 checked, and `build.sh` compiles it with the game. Prepare the card like this:
+This form needs no `WAD_DIR`, `wads.py` or `sdwrite.py`. `fetch.py` downloads FatFs R0.15a from the author site (ChaN) with the SHA-256 checked, and `build.py` compiles it with the game. Prepare the card like this:
 
 1. Format the card as FAT32 (with or without an MBR partition table). Use a cluster of 32 KB or larger, the default for cards of 32 GB and up, which keeps the FAT short.
 2. Copy the WADs you have to the root, with these names: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` and `TNT.WAD`.
@@ -125,7 +125,7 @@ The menu shows only what it finds on the card, in the same style as before. Name
 | Opening a WAD | No block | About 4 blocks for a 12 MB WAD with 32 KB clusters |
 | Small reads alternating between distant sectors | 8-sector cache | One sector per open file (may reread more) |
 
-FatFs is by ChaN and has its own permissive license, free for commercial and open projects, which only asks to keep the copyright notice in the source (text in `fatfs/LICENSE.txt` after `fetch.sh`). It is not stored in this repository. The game configuration is `port/ffconf.h`: read-only, FAT32 without exFAT, 8.3 names, one drive, no clock and `FF_USE_FASTSEEK` (the cluster map, which makes `f_lseek` independent of the WAD size).
+FatFs is by ChaN and has its own permissive license, free for commercial and open projects, which only asks to keep the copyright notice in the source (text in `fatfs/LICENSE.txt` after `fetch.py`). It is not stored in this repository. The game configuration is `port/ffconf.h`: read-only, FAT32 without exFAT, 8.3 names, one drive, no clock and `FF_USE_FASTSEEK` (the cluster map, which makes `f_lseek` independent of the WAD size).
 
 ## 5. The keys
 
@@ -169,7 +169,7 @@ Every change enters through a Pull Request to `main`. The general rules of the o
 
 ## 7. Licenses
 
-The code in this repository is Apache 2.0 (`LICENSE` file). `doomgeneric` and the DOOM code are GPL-2.0 and are not kept in this repository. `fetch.sh` downloads them at build time.
+The code in this repository is Apache 2.0 (`LICENSE` file). `doomgeneric` and the DOOM code are GPL-2.0 and are not kept in this repository. `fetch.py` downloads them at build time.
 
 The resulting binary combines the game and the platform layer, so it is GPL-2.0. Anyone distributing it must include the GPL-2.0 text and the offer of the corresponding source code. Changes to `doomgeneric`, if needed, are kept as `.patch` files under GPL-2.0.
 

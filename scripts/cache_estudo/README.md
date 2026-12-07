@@ -15,7 +15,7 @@ Duas ferramentas em C para estimar, sem a placa, o efeito de configurações de 
 
 | Item | Valor |
 | :--- | :--- |
-| Regiões da SDRAM | Os limites de `region_of` e da cópia de paleta estão fixos no código para o `doom.elf` do alvo `layout` de um build específico; outro build exige conferir esses limites com `nm` |
+| Regiões da SDRAM | Os limites de `RegionOf` e da cópia de paleta estão fixos no código para o `doom.elf` do alvo `layout` de um build específico; outro build exige conferir esses limites com `nm` |
 | Modelo | Cada configuração tem cache de instruções e de dados (linha, associatividade LRU, política de escrita), regiões cacheáveis, memória interna fixa e buffer de escrita opcional; o tempo conta em ciclos do núcleo e a SDRAM é um recurso único em ordem |
 | Dados | Os traces (alguns GB) e as tabelas de resultado do estudo original não fazem parte do repositório |
 
@@ -30,7 +30,7 @@ spike --disable-dtb --isa=rv32im_zicsr_zicntr -m0x40000000:0x04000000 --log-comm
 ./sim -c "base" full.bin
 ```
 
-A janela `98:400` conta os quadros pelas entradas de `DG_DrawFrame`, como o contador de eventos da placa. As chaves de configuração estão em `parse_cfg` de `sim.c`.
+A janela `98:400` conta os quadros pelas entradas de `DG_DrawFrame`, como o contador de eventos da placa. As chaves de configuração estão em `ParseCfg` de `sim.c`.
 
 ---
 

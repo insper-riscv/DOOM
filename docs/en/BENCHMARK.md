@@ -33,7 +33,7 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 
 ## 3. How to run
 
-`scripts/benchmark/bench.sh` builds the measurement image of each demo (the chosen game runs the demo and stops at frame 330), zeroes the measurement blocks, writes the image to the board, waits for the end and prints the report. It reprograms the FPGA and writes to the board SDRAM.
+`scripts/benchmark/bench.py` builds the measurement image of each demo (the chosen game runs the demo and stops at frame 330), zeroes the measurement blocks, writes the image to the board, waits for the end and prints the report. It reprograms the FPGA and writes to the board SDRAM.
 
 | Variable | Meaning |
 | :--- | :--- |
@@ -49,7 +49,7 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 ```bash
 INSPER_RISCV=~/Insper-RISC-V TOOLS=~/Tools SOF=doom_100MHz.sof \
 LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
-  sh scripts/benchmark/bench.sh
+  uv run scripts/benchmark/bench.py
 ```
 
 Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh` and `port/doom_platform.h`: measurement at `0x43780000`, per-frame cycles 8 KiB after it, result at `0x43BFF000`.
