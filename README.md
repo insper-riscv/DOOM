@@ -27,6 +27,23 @@ uv run fetch.py && uv run build.py && ./run.sh
 
 O `build.py` e o `run.sh` executam dentro do container `ghcr.io/insper-riscv/dev_tools:latest`. A execução termina com `CRC-32 confere com o gabarito: 67371a4f`. Os detalhes estão em [docs/pt-br/BUILD.md](docs/pt-br/BUILD.md).
 
+### 2.1. Os dois modos
+
+A variável `MODE` escolhe como o jogo é montado. Ela só define padrões, e qualquer outra variável que você escrever vale sobre eles.
+
+| Modo | Para quê | O que liga |
+| :--- | :--- | :--- |
+| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar o `-timedemo` e as demos, medir o tempo por quadro, depurar e otimizar | Nada além do alvo (`TARGET`); `MENU`, `SD`, `SDFS` e `ONDEMAND` dão erro com `MODE=single` escrito |
+| `sd` | Todas as WADs no cartão microSD, com o menu de escolha, na placa | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` e `ONDEMAND=1`; `SDFS=fatfs` escolhe o cartão FAT32 |
+
+```bash
+uv run build.py && ./run.sh                    # single no Spike
+TARGET=layout MEASURE=1 uv run build.py        # single com o tempo por quadro
+MODE=sd SDFS=fatfs uv run scripts/image.py     # sd, para a placa
+```
+
+O `build.py` e o `run.sh` do modo `single` no Spike rodam sem placa. A medição do tempo por quadro (`MEASURE=1`) existe nos alvos `layout` e `board`.
+
 ## 3. Escolher os jogos que vão para a SDRAM
 
 Com o menu (`MENU=1`), a placa carrega as WADs que você escolher, e só elas aparecem no menu. A escolha é a variável `WAD_SET`, uma lista de jogos separados por espaço, na ordem em que aparecem. O padrão é `doom doom2 plutonia master`.

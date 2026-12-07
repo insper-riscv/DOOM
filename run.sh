@@ -19,19 +19,28 @@ source scripts/layout.sh
 
 TARGET=${TARGET:-spike}
 case "${TARGET}" in
-  spike) OUT=${OUT:-build} ;;
-  layout) OUT=${OUT:-build-layout} ;;
+  spike)
+    OUT=${OUT:-build}
+    # FLASH ampliada, para o código e a WAD embutida; a RAM tem o tamanho que o
+    # build.py liga.
+    ROM_LENGTH=0x4FF000
+    RAM_LENGTH=${RAM_LENGTH:-0x04000000}
+    ;;
+  layout)
+    OUT=${OUT:-build-layout}
+    ROM_LENGTH=0x3FF000
+    RAM_LENGTH=${RAM_LENGTH:-0x3C00000}
+    ;;
   *)
     echo "TARGET ${TARGET} nao roda no Spike (use spike ou layout)" >&2
     exit 1
     ;;
 esac
-RAM_LENGTH=${RAM_LENGTH:-0x3C00000}
 # CRC-32 do último quadro do -timedemo demo1 (320x200 XRGB de 32 bits).
 EXPECTED_CRC32=${EXPECTED_CRC32:-67371a4f}
 
 spike --disable-dtb --isa=rv32im_zicsr_zicntr \
-  -m"0x1000:0x3FF000,${RAM_ORIGIN}:${RAM_LENGTH}" "${OUT}/doom.elf" \
+  -m"0x1000:${ROM_LENGTH},${RAM_ORIGIN}:${RAM_LENGTH}" "${OUT}/doom.elf" \
   >"${OUT}/spike.out" 2>"${OUT}/spike.err" || echo "spike rc=$?"
 tail -n 3 "${OUT}/spike.out"
 tail -n 5 "${OUT}/spike.err"
