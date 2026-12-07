@@ -15,7 +15,7 @@ MENU_SCRIPT=${MENU_SCRIPT:-pdpdpdpepdprpe}
 EXPECT=${EXPECT:-"[DOOM] menu: doom2.wad + minos.wad"}
 OUT=build-layout
 
-MENU=1 MENU_SCRIPT="$MENU_SCRIPT" TARGET=layout VIDEO=1 INTERACTIVE=1 OUT="$OUT" sh build.sh > "$OUT.menu.log" 2>&1 || {
+MENU=1 MENU_SCRIPT="$MENU_SCRIPT" TARGET=layout VIDEO=1 INTERACTIVE=1 OUT="$OUT" uv run build.py > "$OUT.menu.log" 2>&1 || {
   tail -n 20 "$OUT.menu.log" >&2
   exit 1
 }

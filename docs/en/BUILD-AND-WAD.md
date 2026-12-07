@@ -9,7 +9,7 @@ Measured on the development workstation, with the GCC of the `dev_tools` contain
 | Processor | Intel Core i7-14700 (20 cores, 28 threads) |
 | Memory | 31 GB |
 | Compiler | `riscv32-unknown-elf-gcc` 16.1.0 (`ghcr.io/insper-riscv/dev_tools:latest`), target `rv32im`, `ilp32`, picolibc |
-| Command | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh build.sh` (the game with menu and SD card, plus packing the user's WADs) |
+| Command | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run build.py` (the game with menu and SD card, plus packing the user's WADs) |
 
 | Optimization | Time | Size of `doom.bin` |
 | :--- | ---: | ---: |

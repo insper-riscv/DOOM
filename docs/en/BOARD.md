@@ -16,7 +16,7 @@ The `layout` and `board` targets compile the same port code with the same addres
 
 ## 2. SDRAM map
 
-Every address comes from `scripts/layout.sh`, which `build.sh`, `run.sh` and `image.sh` read. The SDRAM starts at `0x40000000` and is 64 MiB.
+Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.sh` read. The SDRAM starts at `0x40000000` and is 64 MiB.
 
 | Region | Address | Size | Content |
 | :--- | :--- | ---: | :--- |
@@ -219,7 +219,7 @@ With `INTERACTIVE=1` the program has a clean restart: it restores `.data` from t
 | Program end by error (`I_Error`, `exit`), after 3 s | `[DOOM] fim do programa (codigo N): reiniciando em 3 s` |
 | Inactivity | `[DOOM] Inatividade de 15 min: reiniciando o jogo` |
 
-Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.sh`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
+Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.py`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
 
 On Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` opens the menu at frame 300 and presses a key at frame 900: the game restarts 20 s after the last key (at 16.6 s of clock, it restarts at 36.6 s) and not 20 s after the menu opened.
 

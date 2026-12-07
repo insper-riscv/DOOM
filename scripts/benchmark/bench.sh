@@ -61,7 +61,7 @@ for cfg in $DEMOS; do
   OUT=build-bench/img TARGET=board OPT="-O3 -funroll-loops -flto" HUD="$hud" SDFS="$SDFS" \
     WAD_DIR="$WAD_DIR" WAD_SET="$WAD_SET" PLATFORM_DIR=platform_doom MENU=1 MENU_AUTO=1 \
     MENU_AUTO_GAME="$game" MENU_AUTO_DEMO="$demo" MEASURE=1 MEASURE_STOP="$STOP" VIDEO=1 \
-    INTERACTIVE=1 SD=demand ONDEMAND=1 sh build.sh > "$OUT_DIR/$name.build.log" 2>&1
+    INTERACTIVE=1 SD=demand ONDEMAND=1 uv run build.py > "$OUT_DIR/$name.build.log" 2>&1
 
   # A SDRAM guarda a execucao anterior: zera os blocos antes de gravar
   (cd "$INSPER_RISCV" && $PY "$HERE/scripts/benchmark/poke.py" 0x43780000 $(zeros 3100) > /dev/null)

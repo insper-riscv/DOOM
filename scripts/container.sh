@@ -1,6 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Biblioteca incluida (com ".") por build.sh e run.sh; nao e executada sozinha.
+# Biblioteca incluida (com ".") por run.sh e menu_test.sh; nao e executada sozinha. O build.py usa o
+# scripts/container.py, que faz o mesmo.
 # Define run_in_container, que reexecuta o script chamador dentro do container
 # dev_tools, a menos que ele ja rode la (DOOM_IN_CONTAINER=1).
 # Variaveis: DEV_TOOLS_IMAGE (imagem do container), OPT, OUT, RAM_ORIGIN,

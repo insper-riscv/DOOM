@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Forma sdcard_FatFs (SDFS=fatfs no build.sh): as WADs sao arquivos de um cartao FAT32 comum, lidos com o FatFs de
+ * Forma sdcard_FatFs (SDFS=fatfs no build.py): as WADs sao arquivos de um cartao FAT32 comum, lidos com o FatFs de
  * ChaN (R0.15a, somente leitura, port/ffconf.h) sobre o driver do cartao (port/doom_sd.c, port/doom_diskio.c).
  *
  * Em tempo de execucao este arquivo faz tres coisas:

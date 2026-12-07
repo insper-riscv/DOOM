@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Forma sdcard_FatFs (SDFS=fatfs no build.sh): no lugar do scripts/wads.sh, que empacota as WADs, escreve so o que o
+# Forma sdcard_FatFs (SDFS=fatfs no build.py): no lugar do scripts/wads.sh, que empacota as WADs, escreve so o que o
 # build precisa sem olhar as WADs: uma tabela de WADs vazia (a lista de jogos vem do cartao em tempo de execucao,
 # port/doom_fatfs.c) e o mapa da SDRAM do modo sob demanda, o mesmo que o wads.sh calcula com ONDEMAND=1.
 #
