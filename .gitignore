@@ -30,6 +30,8 @@
 /hudchk*
 /*.sof
 
-# Ambiente do uv
+# Ambiente do uv e caches das ferramentas de verificação
 /.venv/
 __pycache__/
+.ruff_cache/
+.complexipy_cache/
