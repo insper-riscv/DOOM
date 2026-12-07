@@ -203,13 +203,13 @@ fi
   echo "#define DOOM_WAD_TABLE_H"
   echo "#include \"doom_menu.h\""
   echo "#define DOOM_WAD_COUNT $count"
-  echo "static const struct doom_wad_entry doom_wad_table[DOOM_WAD_COUNT] ="
+  echo "static const struct DoomWadEntry kDoomWadTable[DOOM_WAD_COUNT] ="
   echo "{"
   cat "$HDR"
   echo "};"
   # Jogos do menu: titulo, descricao, indice da IWAD
   gcount=0
-  echo "static const struct doom_menu_game doom_menu_games[] ="
+  echo "static const struct DoomMenuGame kDoomMenuGames[] ="
   echo "{"
   for game in $WAD_SET; do
     case "$game" in
@@ -229,7 +229,7 @@ fi
   echo "#define DOOM_MENU_MASTER_IWAD $( [ "$HAS_MASTER" = 1 ] && index_of doom2.wad || echo -1 )"
   # Fases do Master Levels: titulo (o nome do arquivo), indice da WAD e mapa
   mcount=0
-  echo "static const struct doom_menu_master doom_menu_masters[] ="
+  echo "static const struct DoomMenuMaster kDoomMenuMasters[] ="
   echo "{"
   while IFS="$(printf '\t')" read -r kind name path map; do
     if [ "$kind" = pwad ]; then

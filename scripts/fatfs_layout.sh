@@ -23,12 +23,12 @@ cat > "$OUT/wad_table.h" <<'T'
 #define DOOM_WAD_TABLE_H
 #include "doom_menu.h"
 #define DOOM_WAD_COUNT 0
-static const struct doom_wad_entry doom_wad_table[1] = { { "", 0U, 0U } };
-static const struct doom_menu_game doom_menu_games[] = { { "", "", -1 } };
+static const struct DoomWadEntry kDoomWadTable[1] = { { "", 0U, 0U } };
+static const struct DoomMenuGame kDoomMenuGames[] = { { "", "", -1 } };
 #define DOOM_MENU_GAME_COUNT 0
 #define DOOM_MENU_MASTER_INDEX -1
 #define DOOM_MENU_MASTER_IWAD -1
-static const struct doom_menu_master doom_menu_masters[] = { { "", -1, 0 } };
+static const struct DoomMenuMaster kDoomMenuMasters[] = { { "", -1, 0 } };
 #define DOOM_MENU_MASTER_COUNT 0
 #endif
 T
