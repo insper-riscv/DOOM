@@ -7,7 +7,7 @@ Port of `doomgeneric` (GPL-2.0) to `-march=rv32im -mabi=ilp32`, with no A, no C 
 ## 1. Getting the sources and the WAD
 
 ```bash
-./fetch.sh
+uv run fetch.py
 ```
 
 The script clones `github.com/ozkl/doomgeneric` into `doomgeneric/` at commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` and downloads the shareware `doom1.wad` from `github.com/Doom-Utils/shareware-collection` (folder `Doom 1.9`) to `doom1.wad`. It then checks the WAD hashes.
@@ -23,7 +23,7 @@ The WAD and doomgeneric are not versioned. The v1.8 WAD from `libsdl.org` does n
 ## 2. Building
 
 ```bash
-./build.sh
+uv run build.py
 ```
 
 The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and produces `build/doom.elf`.

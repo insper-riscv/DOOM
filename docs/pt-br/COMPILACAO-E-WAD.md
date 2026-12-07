@@ -9,14 +9,14 @@ Medido na workstation de desenvolvimento, com o GCC do contêiner `dev_tools`, s
 | Processador | Intel Core i7-14700 (20 núcleos, 28 threads) |
 | Memória | 31 GB |
 | Compilador | `riscv32-unknown-elf-gcc` 16.1.0 (`ghcr.io/insper-riscv/dev_tools:latest`), alvo `rv32im`, `ilp32`, picolibc |
-| Comando | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh build.sh` (jogo com menu e cartão SD, mais a empacotação das WADs do usuário) |
+| Comando | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run build.py` (jogo com menu e cartão SD, mais a empacotação das WADs do usuário) |
 
 | Otimização | Tempo | Tamanho de `doom.bin` |
 | :--- | ---: | ---: |
-| `-O3 -funroll-loops -flto` (padrão do `image.sh`) | 16,0 s | 592.636 bytes |
+| `-O3 -funroll-loops -flto` (padrão do `image.py`) | 16,0 s | 592.636 bytes |
 | `-O2` | 11,2 s | 425.540 bytes |
 
-O tempo inclui a partida do contêiner, a compilação da `doomgeneric`, da porta e do runtime da plataforma, a ligação e a geração do binário. O `-flto` compila em modo serial (o GCC avisa `using serial compilation of 6 LTRANS jobs`), o que contribui para ele levar uns 5 s a mais que o `-O2`. A primeira execução num computador novo soma o `fetch.sh`, que baixa a `doomgeneric` num commit fixo e o runtime da plataforma, e a baixada da imagem do contêiner.
+O tempo inclui a partida do contêiner, a compilação da `doomgeneric`, da porta e do runtime da plataforma, a ligação e a geração do binário. O `-flto` compila em modo serial (o GCC avisa `using serial compilation of 6 LTRANS jobs`), o que contribui para ele levar uns 5 s a mais que o `-O2`. A primeira execução num computador novo soma o `fetch.py`, que baixa a `doomgeneric` num commit fixo e o runtime da plataforma, e a baixada da imagem do contêiner.
 
 ## 2. O que é um WAD
 
@@ -54,7 +54,7 @@ Quando há vários arquivos, o motor monta uma lista só e, para um nome repetid
 
 ### 2.3. Os arquivos deste projeto
 
-As WADs comerciais não vêm no repositório: o usuário aponta a pasta onde as tem (`fetch.sh --wad-dir`).
+As WADs comerciais não vêm no repositório: o usuário aponta a pasta onde as tem (`fetch.py --wad-dir`).
 
 | Arquivo | Tamanho (bytes) | Conteúdo |
 | :--- | ---: | :--- |
@@ -71,7 +71,7 @@ As quatro IWADs mais o Master Levels somam 66.428.128 bytes quando empacotadas c
 
 | Modo | Onde fica a WAD | Como o motor lê |
 | :--- | :--- | :--- |
-| Memória (`load-ram`) | Na SDRAM, em `0x40100000`, gravada pelo JTAG (o `wads.sh` junta as escolhidas em `wads.bin` e gera a tabela de endereços) | `memcpy` de uma região da SDRAM |
+| Memória (`load-ram`) | Na SDRAM, em `0x40100000`, gravada pelo JTAG (o `wads.py` junta as escolhidas em `wads.bin` e gera a tabela de endereços) | `memcpy` de uma região da SDRAM |
 | `sdcard_direct_mapped` (`SDFS=raw`) | No cartão SD, cru, a partir do setor 2056, com o cabeçalho no setor 2048 (`sdwrite.py`) | Leitura de blocos de 512 bytes por lump, no `W_ReadLump` |
 | `sdcard_FatFs` (`SDFS=fatfs`) | Arquivos num cartão FAT32 | `f_lseek` e `f_read` do FatFs |
 
