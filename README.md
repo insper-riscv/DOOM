@@ -35,7 +35,7 @@ A variável `MODE` escolhe como o jogo é montado. Ela só define padrões, e qu
 
 | Modo | Para quê | O que liga |
 | :--- | :--- | :--- |
-| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar o `-timedemo` e as demos, medir o tempo por quadro, depurar e otimizar | Nada além do alvo (`TARGET`); `MENU`, `SD`, `SDFS` e `ONDEMAND` dão erro com `MODE=single` escrito |
+| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar o `-timedemo` e as demos, medir o tempo por quadro, depurar e otimizar | Nada além do alvo (`TARGET`); `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` e `MENU_SCRIPT` dão erro com `MODE=single` escrito |
 | `sd` | Todas as WADs no cartão microSD, com o menu de escolha, na placa | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` e `ONDEMAND=1`; `SDFS=fatfs` escolhe o cartão FAT32 |
 
 ```bash

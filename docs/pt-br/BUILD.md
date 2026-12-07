@@ -35,10 +35,16 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 
 | Variável | Padrão | Significado |
 | :--- | :--- | :--- |
+| `MODE` | `single` | `single` (uma WAD, sem menu nem cartão) ou `sd` (menu e WADs no cartão, para a placa); ver a seção 2.1 do [README.md](../../README.md) |
 | `OPT` | `-O2` | Nível de otimização |
 | `TARGET` | `spike` | `spike`, `layout` ou `board` (ver [PLACA.md](PLACA.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Pasta da plataforma `doom`, só no alvo `board` |
 | `OUT` | `build` (`build-$TARGET` nos outros alvos) | Pasta de saída |
+| `HUD` | o valor de `INTERACTIVE` | `1` desenha o contador de fps no canto da tela, só com `VIDEO=1` e nunca com `MEASURE=1`; `force` desenha também com `MEASURE=1` |
+| `WAD_SET` | `doom doom2 plutonia master` | Jogos do menu, com `MENU=1`; o `bench.py` usa outro padrão (ver [BENCHMARK.md](BENCHMARK.md)) |
+| `MENU_AUTO` | 0 | `1`, com `MENU=1`, escolhe o jogo `MENU_AUTO_GAME` sem teclado e roda o `-timedemo` de `MENU_AUTO_DEMO` |
+| `MENU_AUTO_GAME` | 0 | Posição do jogo no menu (0 é o primeiro) |
+| `MENU_AUTO_DEMO` | `demo1` | Demo do `-timedemo`, `demo1` a `demo3` |
 | `RAM_ORIGIN` | `0x40000000` | Origem da RAM |
 | `RAM_LENGTH` | `0x04000000` | Comprimento da RAM (64 MiB) |
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Imagem do container |
@@ -52,6 +58,12 @@ Para rodar já dentro de um container `dev_tools` com a pasta do projeto em `/w`
 ```
 
 A execução roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `build/spike.out` e `build/spike.err` e termina com erro se o CRC-32 do último quadro diferir do gabarito.
+
+| Variável | Padrão | Significado |
+| :--- | :--- | :--- |
+| `TARGET` | `spike` | `spike` ou `layout`; o `board` não roda no Spike |
+| `OUT` | `build` (`build-$TARGET` no `layout`) | Pasta do `doom.elf` e da saída |
+| `EXPECTED_CRC32` | `67371a4f` | CRC-32 do último quadro que a execução tem de imprimir; um build com `VIDEO=1` pede `7b28220e` |
 
 ## 4. Resultado de referência (gabarito do D1)
 

@@ -41,9 +41,12 @@ O `scripts/benchmark/bench.py` monta a imagem de medição de cada demo (o jogo 
 | `TOOLS` | Clone do Tools (roda o `riscv-tools` com `uv run --project`) |
 | `SOF` | `.sof` do SoC DOOM a 100 MHz |
 | `LOAD_FLASH` | `load_flash_nohold.py` da plataforma |
-| `WAD_DIR` e `WAD_SET` | WADs e jogos do menu, iguais aos do cartão que está na placa |
+| `WAD_DIR` e `WAD_SET` | WADs e jogos do menu, iguais aos do cartão que está na placa; o padrão de `WAD_SET` aqui é `doom doom2 plutonia tnt master`, o do `build.py` e do README é `doom doom2 plutonia master` |
 | `SDFS` | `raw` (padrão) ou `fatfs`, igual ao cartão na placa |
-| `DEMOS` | Lista `jogo:demo:nome:hud` (padrão: as medidas da seção 4) |
+| `DEMOS` | Lista `jogo:demo:nome:hud`, em que `jogo` é a posição no menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` vai de `demo1` a `demo3` e `hud` é `0` ou `force` (padrão: as medidas da seção 4) |
+| `STOP` | Quadro em que o jogo encerra a medida (padrão 330) |
+| `MAX_WAIT` | Máximo de esperas de 30 s por medida (padrão 16) |
+| `OUT_DIR` | Pasta dos dumps e do relatório (padrão `build-bench/resultado`) |
 | `CABLE` | Cabo JTAG, se houver mais de uma placa |
 
 ```bash

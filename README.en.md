@@ -35,7 +35,7 @@ The `MODE` variable chooses how the game is assembled. It only sets defaults, an
 
 | Mode | Purpose | What it turns on |
 | :--- | :--- | :--- |
-| `single` (default) | One WAD only, the shareware `doom1.wad`, to run the `-timedemo` and the demos, measure the time per frame, debug and optimize | Nothing besides the target (`TARGET`); `MENU`, `SD`, `SDFS` and `ONDEMAND` are errors when `MODE=single` is written |
+| `single` (default) | One WAD only, the shareware `doom1.wad`, to run the `-timedemo` and the demos, measure the time per frame, debug and optimize | Nothing besides the target (`TARGET`); `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` and `MENU_SCRIPT` are errors when `MODE=single` is written |
 | `sd` | All the WADs on the microSD card, with the choice menu, on the board | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` and `ONDEMAND=1`; `SDFS=fatfs` picks the FAT32 card |
 
 ```bash

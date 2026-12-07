@@ -41,9 +41,12 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 | `TOOLS` | Tools clone (runs `riscv-tools` with `uv run --project`) |
 | `SOF` | `.sof` of the DOOM SoC at 100 MHz |
 | `LOAD_FLASH` | The platform `load_flash_nohold.py` |
-| `WAD_DIR` and `WAD_SET` | WADs and menu games, equal to those on the card in the board |
+| `WAD_DIR` and `WAD_SET` | WADs and menu games, equal to those on the card in the board; the default of `WAD_SET` here is `doom doom2 plutonia tnt master`, that of `build.py` and the README is `doom doom2 plutonia master` |
 | `SDFS` | `raw` (default) or `fatfs`, equal to the card in the board |
-| `DEMOS` | List `game:demo:name:hud` (default: the measurements of section 4) |
+| `DEMOS` | List `game:demo:name:hud`, where `game` is the position in the menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` goes from `demo1` to `demo3` and `hud` is `0` or `force` (default: the measurements of section 4) |
+| `STOP` | Frame at which the game ends the measurement (default 330) |
+| `MAX_WAIT` | Maximum number of 30 s waits per measurement (default 16) |
+| `OUT_DIR` | Folder of the dumps and the report (default `build-bench/resultado`) |
 | `CABLE` | JTAG cable, if there is more than one board |
 
 ```bash

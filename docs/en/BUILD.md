@@ -35,10 +35,16 @@ The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and pro
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
+| `MODE` | `single` | `single` (one WAD, no menu or card) or `sd` (menu and WADs on the card, for the board); see section 2.1 of [README.en.md](../../README.en.md) |
 | `OPT` | `-O2` | Optimization level |
 | `TARGET` | `spike` | `spike`, `layout` or `board` (see [BOARD.md](BOARD.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Folder of the `doom` platform, `board` target only |
 | `OUT` | `build` (`build-$TARGET` for the other targets) | Output folder |
+| `HUD` | the value of `INTERACTIVE` | `1` draws the fps counter in the screen corner, only with `VIDEO=1` and never with `MEASURE=1`; `force` draws it with `MEASURE=1` too |
+| `WAD_SET` | `doom doom2 plutonia master` | Menu games, with `MENU=1`; `bench.py` uses another default (see [BENCHMARK.md](BENCHMARK.md)) |
+| `MENU_AUTO` | 0 | `1`, with `MENU=1`, picks the game `MENU_AUTO_GAME` without a keyboard and runs the `-timedemo` of `MENU_AUTO_DEMO` |
+| `MENU_AUTO_GAME` | 0 | Position of the game in the menu (0 is the first) |
+| `MENU_AUTO_DEMO` | `demo1` | Demo of the `-timedemo`, `demo1` to `demo3` |
 | `RAM_ORIGIN` | `0x40000000` | RAM origin |
 | `RAM_LENGTH` | `0x04000000` | RAM length (64 MiB) |
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Container image |
@@ -52,6 +58,12 @@ To run already inside a `dev_tools` container with the project folder at `/w`, s
 ```
 
 The run executes `doom -iwad doom1.wad -timedemo demo1`, writes the output to `build/spike.out` and `build/spike.err`, and fails if the CRC-32 of the last frame differs from the golden value.
+
+| Variable | Default | Meaning |
+| :--- | :--- | :--- |
+| `TARGET` | `spike` | `spike` or `layout`; the `board` target does not run on Spike |
+| `OUT` | `build` (`build-$TARGET` on `layout`) | Folder of `doom.elf` and of the output |
+| `EXPECTED_CRC32` | `67371a4f` | CRC-32 of the last frame the run has to print; a `VIDEO=1` build asks for `7b28220e` |
 
 ## 4. Reference result (D1 golden)
 
