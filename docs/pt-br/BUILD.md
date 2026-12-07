@@ -65,7 +65,7 @@ A execução roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `bui
 | `OUT` | `build` (`build-$TARGET` no `layout`) | Pasta do `doom.elf` e da saída |
 | `EXPECTED_CRC32` | `67371a4f` | CRC-32 do último quadro que a execução tem de imprimir; um build com `VIDEO=1` pede `7b28220e` |
 
-## 4. Resultado de referência (gabarito do D1)
+## 4. Resultado de referência
 
 | Medida | Valor |
 | :--- | :--- |

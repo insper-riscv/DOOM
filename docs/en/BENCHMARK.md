@@ -2,7 +2,7 @@
 
 🌐 [Português](../pt-br/BENCHMARK.md) · [English](BENCHMARK.md)
 
-This document defines how DOOM performance is measured on the board and records the results of the current state: fps, CPI and frequency. The numbers were measured on the DE0-CV with the SoC of the Insper-RISC-V `doom` platform, reading the WADs from the SD card.
+This document defines how DOOM performance is measured on the board and records the results: fps, CPI and frequency. The numbers were measured on the DE0-CV with the SoC of the Insper-RISC-V `doom` platform, reading the WADs from the SD card.
 
 ## 1. Frequency and relation between the quantities
 
@@ -59,7 +59,7 @@ LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
 
 Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh`, `scripts/wads.py` and `port/doom_platform.h`. The benchmark build uses the menu, so the measurement block sits at `0x43780000` (the value `wads.py` writes to `wads.env`), with the per-frame cycles 8 KiB after it and the result at `0x43BFF000`. In a build without the menu, the `MEASURE_ADDR` of `scripts/layout.sh` is `0x43000000`.
 
-## 4. Results of the current state
+## 4. Results
 
 Measured at 100 MHz, with the raw SD card, the HUD off and the final image (`-O3 -funroll-loops -flto`). The "window" columns are the fps of the 100-frame windows, and the others use the cycles of each frame, from 101 to 329.
 
@@ -86,7 +86,7 @@ The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in t
 | Plutonia `demo1` | 36.1 | 19.2 | 31.4 | 122 of 229 (53 %) |
 | DOOM II `demo3` | 31.8 | 24.8 | 29.3 | 194 of 229 (85 %) |
 
-Ultimate DOOM `demo1` and DOOM II `demo1` were measured by window only, before the per-frame measurement existed.
+Ultimate DOOM `demo1` and DOOM II `demo1` were measured by 100-frame window only.
 
 ### 4.3. Reading the results
 

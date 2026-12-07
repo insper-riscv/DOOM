@@ -65,7 +65,7 @@ uv run fetch.py --wad-dir /caminho/das/wads
 WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-O `image.py` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.py` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 13.
+O `image.py` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.py` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 11.
 
 ## 4. A placa
 
@@ -129,7 +129,7 @@ Esta forma não pede `WAD_DIR`, `wads.py` nem `sdwrite.py`. O `fetch.py` baixa o
 2. Copie para a raiz as WADs que tiver, com estes nomes: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` e `TNT.WAD`.
 3. Para o Master Levels, crie a pasta `MASTER` (ou `MASTER/WADS`), copie as fases (`ATTACK.WAD`, `CANYON.WAD` e as outras) e, se quiser, o `DOOM2.MAP` do pacote. O Master Levels só aparece no menu junto do `DOOM2.WAD`.
 
-O menu mostra só o que achar no cartão, no mesmo estilo de hoje. Nomes são 8.3 e sem diferenciar maiúsculas de minúsculas. O mapa em que cada fase do Master Levels entra no DOOM II vem do `DOOM2.MAP` do cartão; sem o arquivo, vale a tabela embutida no jogo, que é a do `DOOM2.MAP` do pacote original.
+O menu mostra só o que achar no cartão. Nomes são 8.3 e sem diferenciar maiúsculas de minúsculas. O mapa em que cada fase do Master Levels entra no DOOM II vem do `DOOM2.MAP` do cartão; sem o arquivo, vale a tabela embutida no jogo, que é a do `DOOM2.MAP` do pacote original.
 
 #### 4.2.3. Vantagens e custo
 

@@ -130,7 +130,7 @@ On the DE2-115 the `doom.bin` is the same, and the command of step 4 takes `de2-
 
 5. Program the `.sof` again, with the same command as step 3. The second programming resets the core, and the BOOT jumps to `0x1000`, where the game is already written.
 
-The DOOM menu shows on the monitor. Pick the game with the arrows or with `W` and `S`, and confirm with `Enter`, `E` or space. The keys are in [BOARD.md](BOARD.md), section 12.2.
+The DOOM menu shows on the monitor. Pick the game with the arrows or with `W` and `S`, and confirm with `Enter`, `E` or space. The keys are in [BOARD.md](BOARD.md), section 10.2.
 
 ## 7. Checking that the board is alive
 

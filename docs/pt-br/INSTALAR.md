@@ -130,7 +130,7 @@ Na DE2-115 o `doom.bin` é o mesmo, e o comando do passo 4 recebe `de2-115` depo
 
 5. Programar o `.sof` de novo, com o mesmo comando do passo 3. A segunda programação zera o núcleo, e a BOOT salta para `0x1000`, onde o jogo já está gravado.
 
-O menu do DOOM aparece no monitor. Escolher o jogo com as setas ou com `W` e `S`, e confirmar com `Enter`, `E` ou espaço. As teclas estão em [PLACA.md](PLACA.md), seção 12.2.
+O menu do DOOM aparece no monitor. Escolher o jogo com as setas ou com `W` e `S`, e confirmar com `Enter`, `E` ou espaço. As teclas estão em [PLACA.md](PLACA.md), seção 10.2.
 
 ## 7. Conferir que a placa está viva
 

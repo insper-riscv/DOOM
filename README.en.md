@@ -65,7 +65,7 @@ uv run fetch.py --wad-dir /path/to/the/wads
 WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-`image.py` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.py` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 13.
+`image.py` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.py` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 11.
 
 ## 4. The board
 
@@ -129,7 +129,7 @@ This form needs no `WAD_DIR`, `wads.py` or `sdwrite.py`. `fetch.py` downloads Fa
 2. Copy the WADs you have to the root, with these names: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` and `TNT.WAD`.
 3. For Master Levels, create the `MASTER` folder (or `MASTER/WADS`), copy the levels (`ATTACK.WAD`, `CANYON.WAD` and the others) and, if you like, the `DOOM2.MAP` of the package. Master Levels shows in the menu only together with `DOOM2.WAD`.
 
-The menu shows only what it finds on the card, in the same style as before. Names are 8.3 and case-insensitive. The map each Master Levels level opens in DOOM II comes from the `DOOM2.MAP` on the card; without the file, the table built into the game applies, which is the one from the original package `DOOM2.MAP`.
+The menu shows only what it finds on the card. Names are 8.3 and case-insensitive. The map each Master Levels level opens in DOOM II comes from the `DOOM2.MAP` on the card; without the file, the table built into the game applies, which is the one from the original package `DOOM2.MAP`.
 
 #### 4.2.3. Advantages and cost
 

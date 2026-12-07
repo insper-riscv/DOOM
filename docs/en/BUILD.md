@@ -65,7 +65,7 @@ The run executes `doom -iwad doom1.wad -timedemo demo1`, writes the output to `b
 | `OUT` | `build` (`build-$TARGET` on `layout`) | Folder of `doom.elf` and of the output |
 | `EXPECTED_CRC32` | `67371a4f` | CRC-32 of the last frame the run has to print; a `VIDEO=1` build asks for `7b28220e` |
 
-## 4. Reference result (D1 golden)
+## 4. Reference result
 
 | Measure | Value |
 | :--- | :--- |

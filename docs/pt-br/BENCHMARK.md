@@ -2,7 +2,7 @@
 
 🌐 [Português](BENCHMARK.md) · [English](../en/BENCHMARK.md)
 
-Este documento define como o desempenho do DOOM é medido na placa e registra os resultados do estado atual: fps, CPI e frequência. Os números foram medidos na DE0-CV com o SoC da plataforma `doom` do Insper-RISC-V, lendo as WADs do cartão SD.
+Este documento define como o desempenho do DOOM é medido na placa e registra os resultados: fps, CPI e frequência. Os números foram medidos na DE0-CV com o SoC da plataforma `doom` do Insper-RISC-V, lendo as WADs do cartão SD.
 
 ## 1. Frequência e relação entre as grandezas
 
@@ -59,7 +59,7 @@ LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
 
 Cada medida leva uns 15 minutos (a carga do primeiro quadro pelo cartão leva uns 40 segundos). Os dumps e os relatórios ficam em `build-bench/resultado/`. O `scripts/benchmark/analyze.py` também roda sozinho sobre os dumps. Os endereços da SDRAM são os de `scripts/layout.sh`, `scripts/wads.py` e `port/doom_platform.h`. O build do benchmark usa o menu, então o bloco de medição fica em `0x43780000` (o valor que o `wads.py` grava no `wads.env`), com os ciclos por quadro 8 KiB depois e o resultado em `0x43BFF000`. No build sem menu, o `MEASURE_ADDR` do `scripts/layout.sh` é `0x43000000`.
 
-## 4. Resultados do estado atual
+## 4. Resultados
 
 Medidos a 100 MHz, com o cartão SD cru, o HUD desligado e a imagem final (`-O3 -funroll-loops -flto`). A coluna "janela" é o fps das janelas de 100 quadros, e as demais usam os ciclos de cada quadro, do 101 ao 329.
 
@@ -86,7 +86,7 @@ O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio ness
 | Plutonia `demo1` | 36,1 | 19,2 | 31,4 | 122 de 229 (53 %) |
 | DOOM II `demo3` | 31,8 | 24,8 | 29,3 | 194 de 229 (85 %) |
 
-O Ultimate DOOM `demo1` e o DOOM II `demo1` foram medidos só por janela, antes de a medição por quadro existir.
+O Ultimate DOOM `demo1` e o DOOM II `demo1` foram medidos só por janela de 100 quadros.
 
 ### 4.3. Leitura dos resultados
 

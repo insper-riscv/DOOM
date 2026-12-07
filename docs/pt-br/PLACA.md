@@ -1,14 +1,14 @@
-# DOOM na placa (etapa D1)
+# DOOM na placa
 
 🌐 [Português](PLACA.md) · [English](../en/BOARD.md)
 
-A etapa D1 executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` do [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V), na DE0-CV, sem tela. O jogo roda da SDRAM, o console sai pela JTAG UART e o último quadro é lido de volta com `dump-ram` e comparado com o CRC-32 `67371a4f` do Spike.
+O alvo `board` executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` do [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V), na DE0-CV, sem tela. O jogo roda da SDRAM, o console sai pela JTAG UART e o último quadro é lido de volta com `dump-ram` e comparado com o CRC-32 `67371a4f` do Spike.
 
 ## 1. Alvos do build
 
 | Alvo | Console | Relógio | WAD | Uso |
 | :--- | :--- | :--- | :--- | :--- |
-| `spike` (padrão) | HTIF | Virtual, por `instret` | Embutida no ELF | Gabarito da etapa D0 |
+| `spike` (padrão) | HTIF | Virtual, por `instret` | Embutida no ELF | Gabarito do `-timedemo` |
 | `layout` | HTIF | Virtual, por `instret` | No ELF, em `WAD_ADDR` | Valida no Spike o código e o mapa de memória da placa |
 | `board` | JTAG UART | `doom_clock.c` da plataforma | Fora do binário, por `load-ram --wad` | O binário da placa |
 
@@ -46,8 +46,8 @@ No fim do `-timedemo` o jogo grava 11 palavras de 32 bits a partir de `0x43BFF00
 | ---: | :--- | :--- |
 | 0 | `magic` | `0x53455244` (bytes `DRES`) quando o bloco está completo |
 | 1 | `exit` | Código de saída do jogo (`-1` no fim do `-timedemo`) |
-| 2 | `crc32` | CRC-32 (IEEE) do framebuffer, o gabarito `67371a4f` |
-| 3 | `frames` | Quadros entregues (5065 no Spike) |
+| 2 | `crc32` | CRC-32 (IEEE) do framebuffer, o gabarito `67371a4f`; é ele, e não `frames`, que se compara com o Spike |
+| 3 | `frames` | Quadros entregues (5065 no Spike; na placa a tela de abertura depende do relógio e o valor pode diferir) |
 | 4 e 5 | `instret` | Instruções retiradas, parte baixa e alta |
 | 6 | `per_frame` | Instruções por quadro (2.725.483 no Spike) |
 | 7 | `fb_addr` | Endereço do framebuffer |
@@ -78,14 +78,14 @@ O `load-ram` zera `launch`, escreve o binário e a WAD pela porta de depuração
 
 O `--start-word` do `dump-ram` é a distância à base da SDRAM em palavras, `(endereço - 0x40000000) / 4`, em decimal: 15727616 para o resultado e 1441792 para o framebuffer, de 64.000 palavras. A leitura do framebuffer pelo JTAG leva alguns minutos.
 
-## 7. O que foi verificado sem a placa
+## 7. Conferência sem a placa
 
-| Verificação | Resultado |
+| Conferência | Resultado |
 | :--- | :--- |
-| Alvo `spike` | CRC-32 `67371a4f`, 5065 quadros, igual ao gabarito |
+| Alvo `spike` | CRC-32 `67371a4f`, 5065 quadros |
 | Alvo `layout` no Spike | Mesmo código e mapa da placa (WAD em `0x40100000`, framebuffer em `0x40580000`, heap em `0x405C0000`, pilha até `0x43BFF000`): CRC-32 `67371a4f`, 5065 quadros |
 | Alvo `board` | Compila com `-Wall -Wextra -Werror` no `dev_tools` (GCC 16.1, picolibc), 548.808 bytes, sem `div` no relógio |
-| Simulação GHDL da plataforma `doom` | Ver a seção 8 |
+| Simulação GHDL da plataforma `doom` | Seção 8 |
 
 ## 8. Simulação GHDL
 
@@ -96,7 +96,7 @@ O topo `doom_sim_test` roda o binário `board` com a BOOT_MEMORY e o carregador 
 | Imagens (BOOT_MEMORY, FLASH com o carregador, SDRAM com o binário e a campainha em `0x40080000`) | `PYTHONPATH=. uv run --no-project --python /opt/riscv-tools/riscv-tools/bin/python ../DOOM/scripts/sim/gen_sim_images.py ../DOOM/build-board/doom.bin ../sim/nowad` |
 | Teste | Copiar `doom_image_run.py` para `tests/python/unittests/rtl/`, criar a entrada `DoomImageRun` no `tests.json` (`cases` igual a `tests.python.unittests.rtl.doom_image_run:cases`, os três arquivos acima como `BOOT_MEMORY_FILE`, `ROM_FILE` e `SDRAM_FILE`) e rodar `uv run python tests/python/runner.py DoomImageRun`, com `DOOM_RUN_CYCLES` e `DOOM_EXPECT` no ambiente |
 
-Resultado obtido, com os submódulos do Insper-RISC-V em `main` e o `doom_sim_top.vhd` portado para o formato novo (ver a seção 9):
+Resultado da simulação:
 
 | Medida | Valor |
 | :--- | :--- |
@@ -108,25 +108,9 @@ Resultado obtido, com os submódulos do Insper-RISC-V em `main` e o `doom_sim_to
 
 A simulação prova então a cadeia BOOT_MEMORY, carregador, salto e início da imagem do binário real, mas não chega ao console nem ao fim do `-timedemo`, que são provas da placa. Na placa a limpeza do bss leva cerca de 0,1 s.
 
-## 9. Propostas ao Insper-RISC-V
+## 9. Medição de CPI por janelas de quadros
 
-1. Reservar o bloco de resultado no `platform.yaml` (`reserved.result: {base: 0x43BFF000, size: 64}`) e gerá-lo no `memory_map.h` (`RV32_DOOM_RESULT_ADDR`), em vez de um endereço fixo em `scripts/layout.sh`.
-2. Atualizar o `doom_sim_top.vhd` ao formato novo de configuração (o do PR #152 ainda usa `ROM_EXTERNAL`, `RAM_EXTERNAL` e `PERIPH_SLOTS`, que o pacote gerado já não tem) e a lista `sim.vhdl_sources` da plataforma e do `DoomSimTop` (falta o `Peripherals/src/GPIO/soc/gpio_pkg.vhd`). Os ponteiros de submódulo de `main` também estão atrás dos submódulos (o `core` de `main` do Insper-RISC-V não tem `i_ext_error`, que o topo de simulação usa).
-3. Opcional, para a medição da etapa D4, uma opção `--no-launch` no fluxo da documentação e um comando que espera a magia do resultado (`wait-ram`), para dispensar o console aberto durante a execução.
-
-## 10. Riscos da primeira execução
-
-| # | Risco | Efeito | Como reconhecer |
-| :--- | :--- | :--- | :--- |
-| 1 | Duração: cerca de 13,8 bilhões de instruções | Com CPI entre 2 e 4 a 77 MHz, de 6 a 12 minutos ou mais | Progresso a cada 100 quadros no console |
-| 2 | Número de quadros diferente do Spike | A tela de abertura (melt) depende do relógio, então `frames` pode diferir de 5065 sem que o CRC-32 do último quadro mude | Comparar só o `crc32` |
-| 3 | Imagem corrompida na SDRAM ou na leitura | CRC-32 diferente | `load-ram` confere a leitura de volta; um CRC diferente com a leitura correta indica bug do núcleo |
-| 4 | Console sem varredura | Nenhum texto na tela | O bloco de resultado continua valendo |
-| 5 | Cache de instruções | O carregador executa `fence.i` antes do salto | Travamento logo no início, sem texto |
-
-## 11. Medicao de CPI por janelas de quadros
-
-Com `MEASURE=1` no build (alvos `layout` e `board`), `DG_DrawFrame` grava, a cada 100 quadros entregues, um instantaneo de `cycle`, `instret` e, na placa, dos nove contadores de evento do Zihpm (indices 3 a 11: parada de mul/div, espera por RAM externa, desvio tomado, acesso desalinhado, falha da cache de instrucoes, falha da cache de dados, espera por FLASH, parada por load-use e operacao fundida) no bloco de `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B de cabecalho e 64 instantaneos de 64 B). Com o menu (`MENU=1`), o `scripts/wads.py` calcula o mapa das WADs e o `wads.env` que ele grava passa a valer no build, com o bloco em 0x43780000, logo acima do fim da area das WADs, do framebuffer e do heap. `MEASURE_STOP=N` encerra o jogo ao entregar o quadro N. O build sem `MEASURE` e identico ao anterior.
+Com `MEASURE=1` no build (alvos `layout` e `board`), `DG_DrawFrame` grava, a cada 100 quadros entregues, um instantâneo de `cycle`, `instret` e, na placa, dos nove contadores de evento do Zihpm (índices 3 a 11: parada de mul/div, espera por RAM externa, desvio tomado, acesso desalinhado, falha da cache de instruções, falha da cache de dados, espera por FLASH, parada por load-use e operação fundida) no bloco de `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B de cabeçalho e 64 instantâneos de 64 B). Com o menu (`MENU=1`), o `scripts/wads.py` calcula o mapa das WADs e o `wads.env` que ele grava passa a valer no build, com o bloco em 0x43780000, logo acima do fim da área das WADs, do framebuffer e do heap. `MEASURE_STOP=N` encerra o jogo ao entregar o quadro N. Sem `MEASURE` o build não contém o código de medição.
 
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
@@ -137,9 +121,9 @@ uv run --no-project scripts/measure_report.py build-board/meas.mif
 
 O `--start-word` de 12582912 é o de `0x43000000`, o build sem menu. Com `MENU=1` o bloco está em `0x43780000`, e o `--start-word` é 14548992.
 
-No Spike (`TARGET=layout MEASURE=1`) o CRC-32 do ultimo quadro continua `67371a4f` e as instrucoes por quadro sao 2.725.513 (2.725.483 sem `MEASURE`).
+No Spike (`TARGET=layout MEASURE=1`) o CRC-32 do último quadro continua `67371a4f` e as instruções por quadro são 2.725.513 (2.725.483 sem `MEASURE`).
 
-## 12. Vídeo indexado e teclado PS/2
+## 10. Vídeo indexado e teclado PS/2
 
 Com `VIDEO=1` no build (alvos `layout` e `board`), a doomgeneric é compilada com `CMAP256`: o jogo entrega 320x200 bytes de índice de paleta, o formato nativo do DOOM, em vez do XRGB de 32 bits. O alvo `board` liga então o periférico `VIDEO` (janela em `0x80100000`) e o `KBD` (`0x80007000`) da plataforma `doom`, e o alvo `layout` só calcula o CRC-32 dos quadros, para o Spike servir de gabarito.
 
@@ -149,19 +133,19 @@ Com `VIDEO=1` no build (alvos `layout` e `board`), a doomgeneric é compilada co
 | `INTERACTIVE` | 0 | 1 executa `doom -iwad doom1.wad` (título, menu, jogo e demo de atração) em vez do `-timedemo demo1` |
 | `VSYNC` | 1 | 0 tira a espera pelo início do apagamento vertical antes de escrever o quadro (com `MEASURE=1` o padrão é 0) |
 | `VCRC_FRAMES` | 32 | Quantos quadros iniciais guardam o CRC-32 dos índices e da paleta (com `MEASURE=1` o padrão é 0) |
-| `FB_SCRATCH` | 0 | 1 põe o quadro indexado na janela scratch da cache de dados (seção 12.6) |
+| `FB_SCRATCH` | 0 | 1 põe o quadro indexado na janela scratch da cache de dados (seção 10.6) |
 | `PROFILE` | 0 | 1 acrescenta à linha de 5 s uma linha `[PERFIL]` com os kciclos e as kinstruções por quadro de cada região do `DG_DrawFrame` (cópia, preparo, vsync, escrita e o resto) |
 
-### 12.1. Vídeo
+### 10.1. Vídeo
 
 | Item | Valor |
 | :--- | :--- |
 | Quadro | `DG_DrawFrame` copia as 16.000 palavras de `DG_ScreenBuffer` para `0x80120000` com stores de palavra, quatro pixels cada, sem leitura antes da escrita |
-| Paleta | 256 palavras em `0x80100400`, escritas quando o DOOM chama `I_SetPalette` (`palette_changed`) e a cada tela do menu. O formato depende da placa (seção 12.1.1) |
+| Paleta | 256 palavras em `0x80100400`, escritas quando o DOOM chama `I_SetPalette` (`palette_changed`) e a cada tela do menu. O formato depende da placa (seção 10.1.1) |
 | Sincronismo | O quadro só é escrito depois que o contador de quadros do VIDEO (`+8`) muda, isto é, no início do apagamento vertical; a escrita anda mais rápido que a varredura e não rasga a imagem |
 | Ligar | O registrador de controle (`+0`) recebe 1 depois do primeiro quadro |
 
-#### 12.1.1. Largura do canal de cor
+#### 10.1.1. Largura do canal de cor
 
 Os bits 23:16 do registrador de formato do VIDEO (`+16`) dizem quantos bits cada canal de cor tem na placa, e o jogo monta a palavra da paleta com essa largura. A mesma imagem `doom.bin` serve nas duas placas.
 
@@ -176,7 +160,7 @@ Um campo zerado ou acima de 10 vale 4 bits. O bloco de estatísticas, o `MENUDUM
 gcc -std=gnu17 -Wall -Wextra -Werror -Iport scripts/test_palette.c -o test_palette && ./test_palette
 ```
 
-### 12.2. Teclado
+### 10.2. Teclado
 
 O decodificador do conjunto 2 (`port/doom_kbd.c`) trata o prefixo `E0`, o `F0` de soltura, a repetição automática (uma tecla já pressionada não gera novo evento) e descarta `00`, `FA`, `AA`, `FE` e `FF`. Os eventos entram numa fila de 64 posições e `DG_GetKey` lê o KBD por sondagem a cada chamada. Um estouro da fila de 16 bytes do KBD solta todas as teclas.
 
@@ -191,7 +175,7 @@ O decodificador do conjunto 2 (`port/doom_kbd.c`) trata o prefixo `E0`, o `F0` d
 | Shift | Correr |
 | Alt (com as setas esquerda e direita) | Deslizar de lado |
 | Nos menus: W, S, A, D e E | Cima, baixo, esquerda (diminui o controle deslizante), direita (aumenta) e confirmar (como o Enter) |
-| Nos menus: as quatro setas, Enter, Esc | Navegar e escolher, como sempre |
+| Nos menus: as quatro setas, Enter, Esc | Navegar e escolher |
 | Nos menus: Y, N e as demais letras | Confirmações e atalhos do DOOM (N, O, L, Q...) sem mudança |
 | Digitando o nome de um save | Todas as letras, WASD e E inclusive |
 | Tab, Backspace, F1 a F12 | Mapa, apagar, as teclas do DOOM |
@@ -201,17 +185,17 @@ As letras do movimento e do uso, e o espaço do tiro, são o ASCII que o decodif
 
 O teste do decodificador roda no computador: `gcc -std=gnu17 -Wall -Wextra -Werror -DDOOM_KBD_HOST_TEST -Idoomgeneric/doomgeneric -Iport scripts/test_kbd.c port/doom_kbd.c -o test_kbd && ./test_kbd`.
 
-### 12.3. Acompanhamento pela JTAG UART
+### 10.3. Acompanhamento pela JTAG UART
 
 A cada 5 s o jogo imprime uma linha com os quadros por segundo da janela, o total de quadros, quantas vezes a paleta foi escrita, as teclas pressionadas e soltas e o registro dos eventos recebidos (`+75e` é a seta para cima pressionada, `-75e` solta, `e` marca o prefixo estendido), e uma segunda com o CRC-32 dos índices dos quadros 1, 2, 4, 8, 16 e 32 e o da paleta.
 
 O mesmo conteúdo fica na SDRAM, no bloco de estatísticas de `scripts/layout.sh` (`VSTAT_ADDR`, `0x43BFF100`, palavra 15727680 do `dump-ram`, com o cabeçalho e os pares de CRC descritos em `port/doom_video.h`), para quem lê sem console aberto.
 
-### 12.4. Gabarito do Spike
+### 10.4. Gabarito do Spike
 
 No Spike (`TARGET=layout VIDEO=1`), o CRC-32 do último quadro do `-timedemo demo1` com os 64.000 índices é `7b28220e`, com 5065 quadros e 873.609 instruções por quadro (contra 2.725.483 do XRGB). Com `INTERACTIVE=1` os 32 primeiros quadros são a tela de título, de CRC-32 `b6290c41` e paleta `bc869b57`, e a placa deve imprimir os mesmos valores.
 
-### 12.5. Reinício do jogo
+### 10.5. Reinício do jogo
 
 Com `INTERACTIVE=1` o programa tem um reinício limpo: restaura o `.data` a partir da cópia tirada no início do `main` (`DOOM_DATA_BACKUP_ADDR`, `0x43800000`) e salta para o `_start`, que zera o bss e chama o `main` de novo. A WAD e o binário já estão na SDRAM e nada é recarregado. Três caminhos levam a ele.
 
@@ -225,9 +209,9 @@ A inatividade conta pelo relógio do jogo (`DG_GetTicksMs`) o tempo sem nenhum b
 
 No Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` abre o menu no quadro 300 e aperta uma tecla no quadro 900: o jogo reinicia 20 s depois da última tecla (a 16,6 s de relógio, reinicia a 36,6 s) e não 20 s depois da abertura do menu.
 
-### 12.6. Quadro na memória scratch da cache de dados
+### 10.6. Quadro na memória scratch da cache de dados
 
-Com `FB_SCRATCH=1` (padrão 0), o quadro indexado de 320x200 (`DG_ScreenBuffer`, 64.000 B) deixa a SDRAM e passa a ficar na janela `scratch` da cache de dados, em `FB_SCRATCH_ADDR` (`0x43BD0000`, em `scripts/layout.sh`). As cerca de 100 mil escritas de 1 B por pixel de `R_DrawColumn` e `R_DrawSpan` ficam dentro da cache e não vão à SDRAM. O build só muda o endereço que já entra por `-DDOOM_FB_ADDR`; nenhum arquivo de `port/` muda, e sem `FB_SCRATCH` o build é idêntico ao anterior.
+Com `FB_SCRATCH=1` (padrão 0), o quadro indexado de 320x200 (`DG_ScreenBuffer`, 64.000 B) deixa a SDRAM e passa a ficar na janela `scratch` da cache de dados, em `FB_SCRATCH_ADDR` (`0x43BD0000`, em `scripts/layout.sh`). As cerca de 100 mil escritas de 1 B por pixel de `R_DrawColumn` e `R_DrawSpan` ficam dentro da cache e não vão à SDRAM. O build só muda o endereço que já entra por `-DDOOM_FB_ADDR`; nenhum arquivo de `port/` muda, e sem `FB_SCRATCH` o build não muda.
 
 | Item | Valor |
 | :--- | :--- |
@@ -241,27 +225,27 @@ A plataforma `doom` precisa ser sintetizada com o scratch de 64 KiB; sem ele o e
 
 Medição na DE2-115, núcleo a 100 MHz, SDRAM a 133,333 MHz com CL2, DOOM II `demo3` até o quadro 2400, sem vsync, imagem com o amostrador de PC ligado nas duas (custo de cerca de 2,5% em ambas):
 
-| | Antes (quadro na SDRAM) | Depois (`FB_SCRATCH=1`) |
+| | Quadro na SDRAM | `FB_SCRATCH=1` |
 | :--- | ---: | ---: |
 | Tempo do bloco de resultado | 73.331 ms | 69.218 ms (-5,6%) |
 | CRC-32 dos quadros (bloco de resultado) | 3901344716 | 3901344716 |
 | Elementos lógicos (LEs) | 26.479 | 26.018 |
 | Bits de memória | 1,41 M | 1,67 M |
-| Timing a 100 MHz | | 5 de 6 sementes fecham (1, 2, 3, 6, 11); a 13 está em andamento |
+| Timing a 100 MHz | | Fecha nas sementes 1, 2, 3, 6 e 11 |
 
-O perfil que motivou a mudança dá `R_DrawColumn` 36,8%, `R_StoreWallRange` 18,6% e `R_DrawSpan` 10,9% do tempo. A DE0-CV não foi medida.
+O perfil do amostrador de PC dá `R_DrawColumn` 36,8%, `R_StoreWallRange` 18,6% e `R_DrawSpan` 10,9% do tempo. A tabela é da DE2-115.
 
-## 13. Menu de escolha do jogo e as suas WADs
+## 11. Menu de escolha do jogo e as suas WADs
 
 Com `MENU=1` (que pede `VIDEO=1` e `INTERACTIVE=1`) a placa mostra, antes do DOOM, um menu no estilo do jogo para escolher entre as WADs que o usuário forneceu. O build usa as WADs de uma pasta indicada pelo usuário, no lugar da `doom1.wad` shareware.
 
-### 13.1. Indicar as WADs
+### 11.1. Indicar as WADs
 
 ```bash
 uv run fetch.py --wad-dir /caminho/das/wads
 ```
 
-O `fetch.py` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o que achou. A busca vai até quatro níveis abaixo, sem diferenciar maiúsculas de minúsculas, e procura `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` e as WADs do Master Levels (as de uma pasta `master`, com o `DOOM2.MAP` que diz o mapa de cada uma). Sem `--wad-dir`, o `fetch.py` baixa a shareware como antes. A variável `WAD_DIR` tem o mesmo efeito para um build avulso.
+O `fetch.py` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o que achou. A busca vai até quatro níveis abaixo, sem diferenciar maiúsculas de minúsculas, e procura `doom.wad`, `doom2.wad`, `plutonia.wad`, `tnt.wad` e as WADs do Master Levels (as de uma pasta `master`, com o `DOOM2.MAP` que diz o mapa de cada uma). Sem `--wad-dir`, o `fetch.py` baixa a shareware. A variável `WAD_DIR` tem o mesmo efeito para um build avulso.
 
 | Variável | Padrão | Significado |
 | :--- | :--- | :--- |
@@ -271,7 +255,7 @@ O `fetch.py` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o qu
 
 O Master Levels usa o `doom2.wad` como base, então `master` exige `doom2` no `WAD_SET`.
 
-### 13.2. Quanto cabe na SDRAM
+### 11.2. Quanto cabe na SDRAM
 
 As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB, num arquivo único `build-board/wads.bin`. Depois delas vêm o framebuffer e um heap de 7 MB, que têm de acabar antes de `0x43780000`. O `scripts/wads.py` calcula o mapa e recusa um conjunto que não cabe, dizendo o que tirar.
 
@@ -281,7 +265,7 @@ As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB,
 | `doom doom2 tnt master` | 49,0 MB | Sim |
 | `doom doom2 plutonia tnt` | 62,6 MB | Não |
 
-### 13.3. Carregar e usar
+### 11.3. Carregar e usar
 
 ```bash
 MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
@@ -291,7 +275,7 @@ A imagem da placa sai com `-O3 -funroll-loops -flto` por padrão (a variável `O
 
 O menu usa a arte da primeira WAD (fundo, caveira e fonte). Setas ou W e S movem, Enter, E ou espaço escolhem, e Esc volta. A escolha de um jogo abre o DOOM com `-iwad` dele. A escolha de uma fase do Master Levels abre o DOOM II com a WAD da fase e `-warp` no mapa certo, como o programa de carga do pacote faz. Ao sair do jogo (Quit Game, fim por erro ou inatividade), o programa reinicia e volta ao menu de escolha do jogo. O End Game do menu do DOOM (Esc) não reinicia o programa: leva à tela de título do jogo atual.
 
-### 13.4. Conferir o menu no Spike
+### 11.4. Conferir o menu no Spike
 
 ```bash
 ./scripts/menu_test.sh
