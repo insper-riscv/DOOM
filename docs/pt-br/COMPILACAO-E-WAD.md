@@ -9,11 +9,11 @@ Medido na workstation de desenvolvimento, com o GCC do contêiner `dev_tools`, s
 | Processador | Intel Core i7-14700 (20 núcleos, 28 threads) |
 | Memória | 31 GB |
 | Compilador | `riscv32-unknown-elf-gcc` 16.1.0 (`ghcr.io/insper-riscv/dev_tools:latest`), alvo `rv32im`, `ilp32`, picolibc |
-| Comando | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh build.sh` (jogo com menu e cartão SD, mais a empacotação das WADs do usuário) |
+| Comando | `TARGET=board MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run build.py` (jogo com menu e cartão SD, mais a empacotação das WADs do usuário) |
 
 | Otimização | Tempo | Tamanho de `doom.bin` |
 | :--- | ---: | ---: |
-| `-O3 -funroll-loops -flto` (padrão do `image.sh`) | 16,0 s | 592.636 bytes |
+| `-O3 -funroll-loops -flto` (padrão do `image.py`) | 16,0 s | 592.636 bytes |
 | `-O2` | 11,2 s | 425.540 bytes |
 
 O tempo inclui a partida do contêiner, a compilação da `doomgeneric`, da porta e do runtime da plataforma, a ligação e a geração do binário. O `-flto` compila em modo serial (o GCC avisa `using serial compilation of 6 LTRANS jobs`), o que contribui para ele levar uns 5 s a mais que o `-O2`. A primeira execução num computador novo soma o `fetch.sh`, que baixa a `doomgeneric` num commit fixo e o runtime da plataforma, e a baixada da imagem do contêiner.

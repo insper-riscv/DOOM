@@ -16,7 +16,7 @@ The `layout` and `board` targets compile the same port code with the same addres
 
 ## 2. SDRAM map
 
-Every address comes from `scripts/layout.sh`, which `build.sh`, `run.sh` and `image.sh` read. The SDRAM starts at `0x40000000` and is 64 MiB.
+Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM starts at `0x40000000` and is 64 MiB.
 
 | Region | Address | Size | Content |
 | :--- | :--- | ---: | :--- |
@@ -60,11 +60,11 @@ The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL
 
 ## 6. Commands
 
-`scripts/image.sh` builds the `board` target, checks that the binary fits before the WAD, and prints the commands with the values of this map. The full run is as follows, with `INSPER_RISC_V` pointing to an Insper-RISC-V clone.
+`scripts/image.py` builds the `board` target, checks that the binary fits before the WAD, and prints the commands with the values of this map. The full run is as follows, with `INSPER_RISC_V` pointing to an Insper-RISC-V clone.
 
 ```bash
 ./fetch.sh
-./scripts/image.sh
+uv run scripts/image.py
 RT="riscv-tools --root $INSPER_RISC_V --config src/cyclone-v/doom/config.yaml"
 
 $RT load-ram build-board/doom.bin --wad doom1.wad --wad-address 0x40100000
@@ -129,7 +129,7 @@ The simulation thus proves the chain BOOT_MEMORY, loader, jump and start of the 
 With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external RAM wait, taken branch, misaligned access, instruction cache miss, data cache miss, FLASH wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). `MEASURE_STOP=N` ends the game when frame N is delivered. A build without `MEASURE` is identical to the previous one.
 
 ```bash
-MEASURE=1 MEASURE_STOP=400 sh scripts/image.sh
+MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
 # after load-ram and the run:
 riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-ram build-board/meas.mif --start-word 12582912 --words 1040
 uv run --no-project scripts/measure_report.py build-board/meas.mif
@@ -219,7 +219,7 @@ With `INTERACTIVE=1` the program has a clean restart: it restores `.data` from t
 | Program end by error (`I_Error`, `exit`), after 3 s | `[DOOM] fim do programa (codigo N): reiniciando em 3 s` |
 | Inactivity | `[DOOM] Inatividade de 15 min: reiniciando o jogo` |
 
-Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.sh`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
+Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.py`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
 
 On Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` opens the menu at frame 300 and presses a key at frame 900: the game restarts 20 s after the last key (at 16.6 s of clock, it restarts at 36.6 s) and not 20 s after the menu opened.
 
@@ -282,10 +282,10 @@ The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single f
 ### 13.3. Loading and using it
 
 ```bash
-MENU=1 VIDEO=1 INTERACTIVE=1 ./scripts/image.sh
+MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-The board image is built with `-O3 -funroll-loops` by default (the `OPT` variable picks another level). On the Spike timedemo this cuts the instructions per frame from 1,722,158 to 1,612,385 (6.4 %), with the same frame CRC-32. `image.sh` prints the usual commands, with `--wad build-board/wads.bin --wad-address 0x40100000`: the load is a single one, and the game finds each WAD by name in a table the build embeds.
+The board image is built with `-O3 -funroll-loops` by default (the `OPT` variable picks another level). On the Spike timedemo this cuts the instructions per frame from 1,722,158 to 1,612,385 (6.4 %), with the same frame CRC-32. `image.py` prints the usual commands, with `--wad build-board/wads.bin --wad-address 0x40100000`: the load is a single one, and the game finds each WAD by name in a table the build embeds.
 
 The menu uses the art of the first WAD (background, skull and font). The arrows or W and S move, Enter, E or space choose, and Esc goes back. Choosing a game opens DOOM with its `-iwad`. Choosing a Master Levels map opens DOOM II with that map's WAD and `-warp` to the right map, as the package's loader does. When the game exits (Quit Game, end by error or inactivity), the program restarts and returns to the game choice menu. The End Game of the DOOM menu (Esc) does not restart the program: it leads to the title screen of the current game.
 

@@ -1,6 +1,7 @@
 #!/bin/sh
 # SPDX-License-Identifier: Apache-2.0
-# Biblioteca incluida (com ".") por build.sh, run.sh e image.sh; nao e executada sozinha.
+# Biblioteca incluida (com ".") por run.sh e lida pelo build.py e pelo image.py, que levam so as linhas NOME=valor
+# (com readonly ou export na frente, ou ${NOME:-padrao}); nao e executada sozinha.
 # Fonte unica do mapa da SDRAM da plataforma doom que a porta usa. Todos os enderecos
 # sao de byte, na SDRAM (a RAM: base 0x40000000, 60 MiB; os 4 MiB do topo do chip sao a FLASH das instrucoes, ligada
 # a partir de 0x1000, port/link.ld). Ver docs/pt-br/PLACA.md.
@@ -26,7 +27,7 @@ FB_SCRATCH_BYTES=65536
 FB_INDEXED_BYTES=64000
 HEAP_START=0x405C0000
 RESULT_ADDR=0x43BFF000
-# Bloco de medicao de CPI (MEASURE=1 no build.sh): 64 B de cabecalho e 64 instantaneos de 64 B,
+# Bloco de medicao de CPI (MEASURE=1 no build.py): 64 B de cabecalho e 64 instantaneos de 64 B,
 # de 0x43000000 a 0x43001040 (SDRAM comum, atras da cache de dados de escrita direta; cabe os 64 instantaneos)
 MEASURE_ADDR=0x43000000
 # Bloco de estatisticas do video indexado (VIDEO=1): 16 palavras de cabecalho e, de 0x43BFF140, o par
