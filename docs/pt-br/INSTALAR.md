@@ -170,3 +170,7 @@ exec 9>/tmp/de0cv-laptop.lock && flock -w 60 9
 
 2. Não rodar `quartus_pgm` nem `quartus_stp` de outra pessoa ao mesmo tempo.
 3. Um serviço que reprograma o FPGA sozinho precisa estar parado, ou com o cabo desconectado dele, antes de usar o cabo em outro computador.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).

@@ -58,3 +58,7 @@ O jogo perdeu 46% das instruções, mas o CPI subiu de 3,03 para 4,18: o que res
 ## 6. Como foi medido
 
 A medição na placa foi feita em 2026-11-18, com o binário `build-board-vm` (build `board` com `VIDEO=1 MEASURE=1`, a partir do PR #4 mais o relatório de 5 s e o reinício de inatividade, que ficam desligados no timedemo), e lida com `scripts/measure_report.py` sobre o `dump-ram` do bloco em `0x43000000`. O gabarito do Spike foi reconstruído e executado de novo para este documento.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).

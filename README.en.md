@@ -174,3 +174,7 @@ The code in this repository is Apache 2.0 (`LICENSE` file). `doomgeneric` and th
 The resulting binary combines the game and the platform layer, so it is GPL-2.0. Anyone distributing it must include the GPL-2.0 text and the offer of the corresponding source code. Changes to `doomgeneric`, if needed, are kept as `.patch` files under GPL-2.0.
 
 The shareware `doom1.wad` has its own license, which allows redistributing only the original unmodified package. It is not kept in this repository either.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](LICENSE).

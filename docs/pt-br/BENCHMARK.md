@@ -92,3 +92,7 @@ O Ultimate DOOM `demo1` e o DOOM II `demo1` foram medidos só por janela, antes 
 5. Os números do Spike para as instruções por quadro e o CRC do último quadro batem com os da placa, o que confirma que a imagem é a original.
 
 As medidas foram feitas com os `.sof` de 100 MHz da plataforma `doom` (o do núcleo com folga de +0,514 ns e o final de +0,090 ns, que difere só nas bordas do vídeo), e o RTL do núcleo é o mesmo.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).

@@ -296,3 +296,7 @@ O menu usa a arte da primeira WAD (fundo, caveira e fonte). Setas ou W e S movem
 ```
 
 O script compila o alvo `layout` com um roteiro de teclas (`MENU_SCRIPT`: `u` e `d` sobem e descem, `l` e `r` mudam de coluna, `e` escolhe, `b` volta, `p` guarda a tela), roda no Spike, confere a escolha devolvida e grava as telas em `build-layout/menu-png/`. Com `MENU_STOP=0` o jogo segue depois da escolha e abre a WAD escolhida.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).

@@ -58,3 +58,7 @@ The game lost 46% of its instructions, but CPI rose from 3.03 to 4.18: what rema
 ## 6. How it was measured
 
 The board measurement was taken on 2026-11-18 with the `build-board-vm` binary (a `board` build with `VIDEO=1 MEASURE=1`, from PR #4 plus the 5 s report and the idle restart, both inactive in the timedemo), read with `scripts/measure_report.py` over the `dump-ram` of the block at `0x43000000`. The Spike reference was rebuilt and rerun for this document.
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

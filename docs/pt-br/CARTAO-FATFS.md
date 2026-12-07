@@ -49,3 +49,7 @@ Cluster de 32 KB ou maior deixa a tabela FAT curta, o que ajuda a velocidade de 
 ## 5. Na placa
 
 O cartão vai no slot da DE0-CV, com a placa desligada ou com cuidado. A imagem do jogo para FatFs é gravada pelo computador que está ligado à placa por JTAG (não por este cartão). Se o menu não mostrar um jogo, a causa mais provável é um nome de arquivo fora do formato 8.3 ou uma pasta `MASTER` no lugar errado.
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).
