@@ -147,6 +147,7 @@ With `VIDEO=1` at build time (`layout` and `board` targets), doomgeneric is buil
 | `INTERACTIVE` | 0 | 1 runs `doom -iwad doom1.wad` (title, menu, game and attract demo) instead of `-timedemo demo1` |
 | `VSYNC` | 1 | 0 removes the wait for the start of the vertical blanking before writing the frame (with `MEASURE=1` the default is 0) |
 | `VCRC_FRAMES` | 32 | How many initial frames keep the CRC-32 of the indexes and of the palette (with `MEASURE=1` the default is 0) |
+| `FB_SCRATCH` | 0 | 1 puts the indexed frame in the data cache scratch window (section 12.6) |
 | `PROFILE` | 0 | 1 adds to the 5 s line a `[PERFIL]` line with the kcycles and kinstructions per frame of each region of `DG_DrawFrame` (copy, preparation, vsync, write and the rest) |
 
 ### 12.1. Video
@@ -221,6 +222,32 @@ With `INTERACTIVE=1` the program has a clean restart: it restores `.data` from t
 Inactivity counts, by the game clock (`DG_GetTicksMs`), the time without any keyboard byte (key pressed, released or repeated). After `DOOM_IDLE_RESET_MS` (15 min, or `IDLE_MS=N` in ms on `build.sh`), the game restarts if it is in a game, an open menu, an intermission or the finale. On the title screen and in the attract demo, with the menu closed, it does nothing. The count starts at the first frame of each boot, so it never fires during boot.
 
 On Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` opens the menu at frame 300 and presses a key at frame 900: the game restarts 20 s after the last key (at 16.6 s of clock, it restarts at 36.6 s) and not 20 s after the menu opened.
+
+### 12.6. Frame in the data cache scratch memory
+
+With `FB_SCRATCH=1` (default 0), the indexed 320x200 frame (`DG_ScreenBuffer`, 64,000 B) leaves the SDRAM and lives in the data cache `scratch` window, at `FB_SCRATCH_ADDR` (`0x43BD0000`, in `scripts/layout.sh`). The roughly 100 thousand 1-byte per-pixel writes of `R_DrawColumn` and `R_DrawSpan` stay inside the cache and do not reach the SDRAM. The build only changes the address that already goes in through `-DDOOM_FB_ADDR`; no file under `port/` changes, and without `FB_SCRATCH` the build is identical to the previous one.
+
+| Item | Value |
+| :--- | :--- |
+| Targets | `layout` and `board`, with `VIDEO=1` (the 256,000 B XRGB frame does not fit) |
+| Window | `0x43BD0000` to `0x43BDFFFF`, 64 KiB, of which the frame uses 64,000 B |
+| `platform.yaml` | `scratch_kib: 64` and `scratch_base: 0x43BD0000` |
+| Platform rules | The base is a multiple of the size (`dcache.vhd` rule) and the window does not cover the result block (`0x43BFF000`); the stack (`0x43BEF000` to `0x43BFF000`) stays outside it |
+| Effect on `dump-ram` | The frame is no longer in the SDRAM, so a framebuffer `dump-ram` does not read it; the frame CRC-32 is still in the result block and on the JTAG UART |
+
+The `doom` platform must be synthesized with the 64 KiB scratch; without it the address falls in plain SDRAM and the game runs, but without the gain. The `platform.yaml` change lives in the Insper-RISC-V repository.
+
+Measurement on the DE2-115, 100 MHz core, SDRAM at 133.333 MHz with CL2, DOOM II `demo3` up to frame 2400, no vsync, image with the PC sampler on in both (cost of about 2.5% in each):
+
+| | Before (frame in SDRAM) | After (`FB_SCRATCH=1`) |
+| :--- | ---: | ---: |
+| Result block time | 73,331 ms | 69,218 ms (-5.6%) |
+| Frame CRC-32 (result block) | 3901344716 | 3901344716 |
+| Logic elements (LEs) | 26,479 | 26,018 |
+| Memory bits | 1.41 M | 1.67 M |
+| Timing at 100 MHz | | 5 of 6 seeds close (1, 2, 3, 6, 11); seed 13 in progress |
+
+The profile that motivated the change gives `R_DrawColumn` 36.8%, `R_StoreWallRange` 18.6% and `R_DrawSpan` 10.9% of the time. The DE0-CV was not measured.
 
 ## 13. Game menu and your own WADs
 

@@ -147,6 +147,7 @@ Com `VIDEO=1` no build (alvos `layout` e `board`), a doomgeneric é compilada co
 | `INTERACTIVE` | 0 | 1 executa `doom -iwad doom1.wad` (título, menu, jogo e demo de atração) em vez do `-timedemo demo1` |
 | `VSYNC` | 1 | 0 tira a espera pelo início do apagamento vertical antes de escrever o quadro (com `MEASURE=1` o padrão é 0) |
 | `VCRC_FRAMES` | 32 | Quantos quadros iniciais guardam o CRC-32 dos índices e da paleta (com `MEASURE=1` o padrão é 0) |
+| `FB_SCRATCH` | 0 | 1 põe o quadro indexado na janela scratch da cache de dados (seção 12.6) |
 | `PROFILE` | 0 | 1 acrescenta à linha de 5 s uma linha `[PERFIL]` com os kciclos e as kinstruções por quadro de cada região do `DG_DrawFrame` (cópia, preparo, vsync, escrita e o resto) |
 
 ### 12.1. Vídeo
@@ -221,6 +222,32 @@ Com `INTERACTIVE=1` o programa tem um reinício limpo: restaura o `.data` a part
 A inatividade conta pelo relógio do jogo (`DG_GetTicksMs`) o tempo sem nenhum byte do teclado (tecla pressionada, solta ou repetida). Passado `DOOM_IDLE_RESET_MS` (15 min, ou `IDLE_MS=N` em ms no `build.sh`), o jogo reinicia se estiver numa partida, no menu aberto, num intervalo entre fases ou no final. No título e no demo de atração, com o menu fechado, não faz nada. A contagem começa no primeiro quadro de cada boot, então não dispara durante o boot.
 
 No Spike, `IDLE_MS=20000 TESTKEYS=3 VIDEO=1 INTERACTIVE=1 TARGET=layout` abre o menu no quadro 300 e aperta uma tecla no quadro 900: o jogo reinicia 20 s depois da última tecla (a 16,6 s de relógio, reinicia a 36,6 s) e não 20 s depois da abertura do menu.
+
+### 12.6. Quadro na memória scratch da cache de dados
+
+Com `FB_SCRATCH=1` (padrão 0), o quadro indexado de 320x200 (`DG_ScreenBuffer`, 64.000 B) deixa a SDRAM e passa a ficar na janela `scratch` da cache de dados, em `FB_SCRATCH_ADDR` (`0x43BD0000`, em `scripts/layout.sh`). As cerca de 100 mil escritas de 1 B por pixel de `R_DrawColumn` e `R_DrawSpan` ficam dentro da cache e não vão à SDRAM. O build só muda o endereço que já entra por `-DDOOM_FB_ADDR`; nenhum arquivo de `port/` muda, e sem `FB_SCRATCH` o build é idêntico ao anterior.
+
+| Item | Valor |
+| :--- | :--- |
+| Alvos | `layout` e `board`, com `VIDEO=1` (o quadro XRGB de 256.000 B não cabe) |
+| Janela | `0x43BD0000` a `0x43BDFFFF`, 64 KiB, dos quais o quadro usa 64.000 B |
+| `platform.yaml` | `scratch_kib: 64` e `scratch_base: 0x43BD0000` |
+| Regras da plataforma | A base é múltipla do tamanho (regra do `dcache.vhd`) e a janela não cobre o bloco de resultado (`0x43BFF000`); a pilha (`0x43BEF000` a `0x43BFF000`) fica fora dela |
+| Efeito no `dump-ram` | O quadro não está mais na SDRAM, então o `dump-ram` do framebuffer não o lê; o CRC-32 dos quadros segue no bloco de resultado e na JTAG UART |
+
+A plataforma `doom` precisa ser sintetizada com o scratch de 64 KiB; sem ele o endereço cai na SDRAM comum e o jogo roda, mas sem o ganho. A mudança do `platform.yaml` fica no repositório Insper-RISC-V.
+
+Medição na DE2-115, núcleo a 100 MHz, SDRAM a 133,333 MHz com CL2, DOOM II `demo3` até o quadro 2400, sem vsync, imagem com o amostrador de PC ligado nas duas (custo de cerca de 2,5% em ambas):
+
+| | Antes (quadro na SDRAM) | Depois (`FB_SCRATCH=1`) |
+| :--- | ---: | ---: |
+| Tempo do bloco de resultado | 73.331 ms | 69.218 ms (-5,6%) |
+| CRC-32 dos quadros (bloco de resultado) | 3901344716 | 3901344716 |
+| Elementos lógicos (LEs) | 26.479 | 26.018 |
+| Bits de memória | 1,41 M | 1,67 M |
+| Timing a 100 MHz | | 5 de 6 sementes fecham (1, 2, 3, 6, 11); a 13 está em andamento |
+
+O perfil que motivou a mudança dá `R_DrawColumn` 36,8%, `R_StoreWallRange` 18,6% e `R_DrawSpan` 10,9% do tempo. A DE0-CV não foi medida.
 
 ## 13. Menu de escolha do jogo e as suas WADs
 
