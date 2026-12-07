@@ -37,7 +37,7 @@
 #define NAME_BYTES 16
 #define PATH_BYTES 28
 
-/* Jogos do menu, na ordem do menu: arquivo na raiz, titulo e descricao (os mesmos do scripts/wads.sh) */
+/* Jogos do menu, na ordem do menu: arquivo na raiz, titulo e descricao (os mesmos do scripts/wads.py) */
 static const struct
 {
     const char *file;

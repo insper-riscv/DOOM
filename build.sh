@@ -13,7 +13,7 @@
 #
 # Variaveis: TARGET, OPT (padrao -O2), OUT (padrao build, ou build-$TARGET),
 # RAM_ORIGIN e RAM_LENGTH (ver port/link.ld), PLATFORM_DIR (pasta da plataforma doom, padrao
-# Insper-RISC-V/src/cyclone-v/doom, baixada pelo fetch.py; tem de ficar dentro desta pasta,
+# Insper-RISC-V/src/cyclone-v/doom, baixada pelo fetch.sh; tem de ficar dentro desta pasta,
 # que o container monta). O mapa da SDRAM esta em scripts/layout.sh.
 set -eu
 cd "$(dirname "$0")"
@@ -45,7 +45,7 @@ case "$TARGET" in
 esac
 
 # MENU=1: menu de escolha do jogo antes do DOOM (port/doom_menu.c) com varias WADs na SDRAM, as suas, de uma pasta
-# (WAD_DIR, ou a que o `fetch.py --wad-dir` guardou), no lugar da doom1.wad shareware. scripts/wads.sh junta as WADs em
+# (WAD_DIR, ou a que o `fetch.sh --wad-dir` guardou), no lugar da doom1.wad shareware. scripts/wads.py junta as WADs em
 # $OUT/wads.bin, escreve a tabela $OUT/wad_table.h e o mapa da SDRAM $OUT/wads.env, que passa a valer no lugar do
 # padrao do scripts/layout.sh. WAD_SET escolhe os jogos (padrao "doom doom2 plutonia master"). Pede VIDEO=1 e
 # INTERACTIVE=1, porque o menu usa o video e o teclado e o jogo volta a ele ao reiniciar.
@@ -67,7 +67,7 @@ case "${SD:-}" in
 esac
 # SDFS=raw (padrao, sdcard_direct_mapped): o cartao guarda o wads.bin cru, gravado pelo scripts/sdwrite.py, e o jogo o le
 # por setores. SDFS=fatfs (sdcard_FatFs): o cartao e um FAT32 comum com os arquivos das WADs (DOOM.WAD, DOOM2.WAD,
-# PLUTONIA.WAD, TNT.WAD e a pasta MASTER), lido pelo FatFs (fatfs/, baixado pelo fetch.py): sem wads.sh nem sdwrite.py.
+# PLUTONIA.WAD, TNT.WAD e a pasta MASTER), lido pelo FatFs (fatfs/, baixado pelo fetch.sh): sem wads.py nem sdwrite.py.
 # Pede SD=demand e MENU=1; as WADs ficam so no cartao (como ONDEMAND=1).
 SDFS=${SDFS:-raw}
 case "$SDFS" in
@@ -99,7 +99,7 @@ if [ "${MENU:-0}" = 1 ]; then
     exit 1
   fi
   mkdir -p "$OUT"
-  # ONDEMAND=1 (com SD=demand): as WADs ficam so no cartao, todas, sem o limite da SDRAM; wads.sh empacota com os
+  # ONDEMAND=1 (com SD=demand): as WADs ficam so no cartao, todas, sem o limite da SDRAM; wads.py empacota com os
   # deslocamentos e nao ha como cair na JTAG. Sem ONDEMAND, o conjunto tem de caber na SDRAM e o fallback vale.
   if [ "${ONDEMAND:-0}" = 1 ] && [ "${SD:-}" != demand ]; then
     echo "ONDEMAND=1 pede SD=demand" >&2
@@ -112,18 +112,18 @@ if [ "${MENU:-0}" = 1 ]; then
     . "$OUT/wads.env"
     WAD_FILE=/dev/null
   else
-    sh scripts/wads.sh "$OUT"
+    uv run scripts/wads.py "$OUT"
     . "$OUT/wads.env"
     WAD_FILE="$OUT/wads.bin"
   fi
 fi
 
 if [ ! -f "$DG/Makefile" ] || [ ! -e "$WAD_FILE" ]; then
-  echo "doomgeneric/ ou $WAD_FILE ausente: rode fetch.py" >&2
+  echo "doomgeneric/ ou $WAD_FILE ausente: rode fetch.sh" >&2
   exit 1
 fi
 if [ "$TARGET" = board ] && [ ! -f "$RT/doom_clock.c" ]; then
-  echo "$RT/doom_clock.c ausente: rode fetch.py (ou defina PLATFORM_DIR)" >&2
+  echo "$RT/doom_clock.c ausente: rode fetch.sh (ou defina PLATFORM_DIR)" >&2
   exit 1
 fi
 
@@ -292,11 +292,11 @@ for f in $DOOM_SRC_PORT; do
     -I"$DG" -Iport -c "port/$f.c" -o "$OUT/obj/$f.o"
 done
 
-# FatFs (SDFS=fatfs): so o ff.c; o ffconf.h e o da porta (port/ffconf.h) e o fetch.py nao copia o do FatFs. Codigo de
+# FatFs (SDFS=fatfs): so o ff.c; o ffconf.h e o da porta (port/ffconf.h) e o fetch.sh nao copia o do FatFs. Codigo de
 # terceiros: sem os avisos do projeto
 if [ "$SDFS" = fatfs ]; then
   if [ ! -f fatfs/source/ff.c ]; then
-    echo "fatfs/source/ff.c ausente: rode fetch.py" >&2
+    echo "fatfs/source/ff.c ausente: rode fetch.sh" >&2
     exit 1
   fi
   $CC --specs=picolibc.specs $ARCH $OPT -std=gnu99 -w -ffunction-sections -Iport -Ifatfs/source \
