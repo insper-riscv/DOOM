@@ -6,7 +6,7 @@
 # ///
 """Monta o conjunto de WADs do menu a partir de uma pasta de WADs.
 
-Usado pelo build com MENU=1 (build.sh ou build.py).
+Usado pelo build com MENU=1 (build.py ou build.py).
 
 Uso: uv run scripts/wads.py PASTA_DE_SAIDA
 
@@ -87,7 +87,7 @@ MASTER_LINE = '    { "MASTER LEVELS", "20 EXTRA LEVELS FOR DOOM II", -1 },'
 MASTER_NAME = "master"
 MAP_RE = re.compile(r"^.*MAP([0-9][0-9]*).*$", re.IGNORECASE)
 LEADING_ZEROS_RE = re.compile(r"^0*([0-9])")
-HEADER_COMMENT = "Gerado por scripts/wads.sh: nao edite."
+HEADER_COMMENT = "Gerado por scripts/wads.py: nao edite."
 # Código de saída de erro de uso na linha de comando.
 EXIT_USAGE = 2
 
@@ -621,19 +621,19 @@ def render_table(entries: list[Entry], wad_set: list[str], body: str) -> str:
         "#define DOOM_WAD_TABLE_H",
         '#include "doom_menu.h"',
         f"#define DOOM_WAD_COUNT {len(entries)}",
-        "static const struct doom_wad_entry doom_wad_table[DOOM_WAD_COUNT] =",
+        "static const struct DoomWadEntry kDoomWadTable[DOOM_WAD_COUNT] =",
         "{",
     ]
     mid = [
         "};",
-        "static const struct doom_menu_game doom_menu_games[] =",
+        "static const struct DoomMenuGame kDoomMenuGames[] =",
         "{",
         *games,
         "};",
         f"#define DOOM_MENU_GAME_COUNT {len(games)}",
         f"#define DOOM_MENU_MASTER_INDEX {master_index}",
         f"#define DOOM_MENU_MASTER_IWAD {master_iwad}",
-        "static const struct doom_menu_master doom_menu_masters[] =",
+        "static const struct DoomMenuMaster kDoomMenuMasters[] =",
         "{",
         *masters,
         "};",

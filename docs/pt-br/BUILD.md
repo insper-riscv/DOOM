@@ -23,7 +23,7 @@ A WAD e a doomgeneric não são versionadas. A WAD v1.8 do `libsdl.org` não ser
 ## 2. Como compilar
 
 ```bash
-./build.sh
+uv run build.py
 ```
 
 O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `build/doom.elf`.

@@ -2,7 +2,7 @@
  * Configuracao do FatFs R0.15a (ChaN, http://elm-chan.org/fsw/ff/) para o DOOM
  * do Insper-RISC-V (SDFS=fatfs). Mesmos nomes e revisao do ffconf.h da
  * distribuicao; so os valores mudam. O build usa este arquivo no lugar do
- * original (o fetch.sh nao copia o ffconf.h do FatFs). O FatFs tem licenca
+ * original (o fetch.py nao copia o ffconf.h do FatFs). O FatFs tem licenca
  * permissiva (ver README, secao do FatFs).
  *
  * Somente leitura, FAT32, nomes 8.3, uma unidade, sem relogio, com o mapa de

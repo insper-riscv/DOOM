@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Biblioteca incluída (com `source`) por build.sh e run.sh; não é executada
+# Biblioteca incluída (com `source`) por run.sh e menu_test.sh; não é executada
 # sozinha. Define run_in_container, que reexecuta o script chamador dentro do
 # container dev_tools, a menos que ele já rode lá (DOOM_IN_CONTAINER=1).
 #
@@ -41,7 +41,7 @@ run_in_container() {
       "DOOM_IN_CONTAINER=1" >&2
     exit 1
   fi
-  # As WADs do usuário (fetch.sh --wad-dir) ficam fora da pasta do projeto:
+  # As WADs do usuário (fetch.py --wad-dir) ficam fora da pasta do projeto:
   # monta a pasta delas, só para leitura.
   local wad_dir=${WAD_DIR:-}
   if [[ -z $wad_dir && -f .wad-dir ]]; then

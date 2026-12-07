@@ -156,7 +156,7 @@ static void PaletteConvert(void) {
 #ifdef DOOM_FPS_HUD
 /*
  * Indicador de FPS em amarelo no canto superior direito, como o do Fraps (HUD=1
- * no build.sh; a imagem da placa o liga por padrao). Mostra os quadros por
+ * no build.py; a imagem da placa o liga por padrao). Mostra os quadros por
  * segundo do ultimo segundo. O desenho entra depois do CRC dos quadros, que nao
  * o enxerga. No jogo normal o numero nunca passa dos 35 tics por segundo do
  * DOOM.
@@ -375,7 +375,7 @@ static void FrameWrite(const uint32_t* src) {
 
 #ifdef DOOM_PROFILE
 /*
- * Perfil por regiao (PROFILE=1 no build.sh), em ciclos do CSR cycle, somados
+ * Perfil por regiao (PROFILE=1 no build.py), em ciclos do CSR cycle, somados
  * por janela de DOOM_REPORT_MS e impressos como media por quadro. periodo:
  * entre duas entradas de DoomVideoFrame (o quadro todo); copia: o memcpy do
  * I_FinishUpdate (da entrada do I_FinishUpdate, envolvido por --wrap, ate a

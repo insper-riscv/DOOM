@@ -11,10 +11,10 @@ Só código escrito para este projeto, sob Apache 2.0.
 | Item | Função |
 | :--- | :--- |
 | `fetch.py` | Baixa a `doomgeneric` em um commit fixado e o WAD shareware, e confere o SHA-256 de cada um; com `--wad-dir PASTA` usa as suas WADs no lugar da shareware |
-| `build.sh` | Compila a porta para `rv32im` com `ilp32` no container `dev_tools`, nos alvos `spike`, `layout` e `board` |
+| `build.py` | Compila a porta para `rv32im` com `ilp32` no container `dev_tools`, nos alvos `spike`, `layout` e `board` |
 | `run.sh` | Executa o `-timedemo demo1` no Spike e confere o CRC-32 do último quadro |
 | `port/` | Camada de plataforma (`DG_*`), backend de WAD em memória, runtime e linker script |
-| `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.sh`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
+| `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
 | `docs/` | Documentação de build e do gabarito, em `pt-br` e `en` |
 
 ## 2. Uso rápido
@@ -22,10 +22,10 @@ Só código escrito para este projeto, sob Apache 2.0.
 Requisitos no host: `git`, `curl`, `sha256sum` e `docker`.
 
 ```bash
-uv run fetch.py && ./build.sh && ./run.sh
+uv run fetch.py && uv run build.py && ./run.sh
 ```
 
-O `build.sh` e o `run.sh` executam dentro do container `ghcr.io/insper-riscv/dev_tools:latest`. A execução termina com `CRC-32 confere com o gabarito: 67371a4f`. Os detalhes estão em [docs/pt-br/BUILD.md](docs/pt-br/BUILD.md).
+O `build.py` e o `run.sh` executam dentro do container `ghcr.io/insper-riscv/dev_tools:latest`. A execução termina com `CRC-32 confere com o gabarito: 67371a4f`. Os detalhes estão em [docs/pt-br/BUILD.md](docs/pt-br/BUILD.md).
 
 ## 3. Escolher os jogos que vão para a SDRAM
 
@@ -43,17 +43,17 @@ Aponte a pasta das suas WADs uma vez e monte a imagem com o `WAD_SET` desejado:
 
 ```bash
 uv run fetch.py --wad-dir /caminho/das/wads
-WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 ./scripts/image.sh
+WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-O `image.sh` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.sh` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 13.
+O `image.py` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.py` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 13.
 
 ## 4. A placa
 
-O alvo `board` do `build.sh` gera o binário da plataforma `doom` do Insper-RISC-V. O console sai pela JTAG UART, o relógio vem do `doom_clock.c` da plataforma e a WAD é carregada na SDRAM por `riscv-tools load-ram`. `VIDEO=1` liga a saída VGA e `INTERACTIVE=1` liga o teclado PS/2 e o jogo completo; sem eles, o `-timedemo` deixa o resultado num bloco fixo da SDRAM, que o `dump-ram` lê. O mapa da SDRAM, os comandos e a conferência com o Spike estão em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md). Para instalar o jogo na placa, do `.sof` ao menu, siga [docs/pt-br/INSTALAR.md](docs/pt-br/INSTALAR.md).
+O alvo `board` do `build.py` gera o binário da plataforma `doom` do Insper-RISC-V. O console sai pela JTAG UART, o relógio vem do `doom_clock.c` da plataforma e a WAD é carregada na SDRAM por `riscv-tools load-ram`. `VIDEO=1` liga a saída VGA e `INTERACTIVE=1` liga o teclado PS/2 e o jogo completo; sem eles, o `-timedemo` deixa o resultado num bloco fixo da SDRAM, que o `dump-ram` lê. O mapa da SDRAM, os comandos e a conferência com o Spike estão em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md). Para instalar o jogo na placa, do `.sof` ao menu, siga [docs/pt-br/INSTALAR.md](docs/pt-br/INSTALAR.md).
 
 ```bash
-uv run fetch.py && ./scripts/image.sh
+uv run fetch.py && uv run scripts/image.py
 ```
 
 ### 4.1. A SDRAM de 64 MB e as WADs
@@ -68,7 +68,7 @@ A SDRAM da placa tem 64 MB, e as WADs dividem o espaço com a imagem do jogo, o 
 | `tnt.wad` | 18,2 MB |
 | Master Levels (as 20 fases juntas) | 3,8 MB |
 
-Os quatro jogos juntos somam 62,6 MB e não cabem. Para colocar três, escreva os três no `WAD_SET` e some os tamanhos: o total tem de ficar abaixo de 49,5 MB. O `scripts/wads.sh` faz essa conta e recusa o conjunto que passa, dizendo o que tirar.
+Os quatro jogos juntos somam 62,6 MB e não cabem. Para colocar três, escreva os três no `WAD_SET` e some os tamanhos: o total tem de ficar abaixo de 49,5 MB. O `scripts/wads.py` faz essa conta e recusa o conjunto que passa, dizendo o que tirar.
 
 | Escolha | Total |
 | :--- | ---: |
@@ -80,18 +80,18 @@ O Master Levels usa o `doom2.wad` como base, então o `master` só entra junto d
 
 ### 4.2. O cartão microSD: duas formas de ler as WADs
 
-Com `SD=demand ONDEMAND=1` as WADs ficam só no cartão microSD e o jogo as lê a cada lump, sem copiá-las para a SDRAM. A variável `SDFS` escolhe como o cartão está organizado, e as duas formas funcionam em `build.sh` e em `scripts/image.sh`.
+Com `SD=demand ONDEMAND=1` as WADs ficam só no cartão microSD e o jogo as lê a cada lump, sem copiá-las para a SDRAM. A variável `SDFS` escolhe como o cartão está organizado, e as duas formas funcionam em `build.py` e em `scripts/image.py`.
 
 | `SDFS` | Nome | Cartão | Quem prepara |
 | :--- | :--- | :--- | :--- |
-| `raw` (padrão) | `sdcard_direct_mapped` | O `wads.bin` gravado cru a partir de um setor fixo, sem sistema de arquivos | `scripts/wads.sh` empacota e `scripts/sdwrite.py` grava |
+| `raw` (padrão) | `sdcard_direct_mapped` | O `wads.bin` gravado cru a partir de um setor fixo, sem sistema de arquivos | `scripts/wads.py` empacota e `scripts/sdwrite.py` grava |
 | `fatfs` | `sdcard_FatFs` | Um FAT32 comum, com as WADs como arquivos | O explorador de arquivos do sistema, sem script |
 
 #### 4.2.1. Cartão cru (`SDFS=raw`)
 
 ```bash
 PLATFORM_DIR=platform_doom WAD_DIR=/caminho/das/wads WAD_SET="doom doom2 plutonia tnt master" \
-  MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
+  MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run scripts/image.py
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 ```
 
@@ -101,10 +101,10 @@ O `sdwrite.py` apaga a tabela de partições do cartão, então o cartão deixa 
 
 ```bash
 uv run fetch.py
-PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 sh scripts/image.sh
+PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand ONDEMAND=1 uv run scripts/image.py
 ```
 
-Esta forma não pede `WAD_DIR`, `wads.sh` nem `sdwrite.py`. O `fetch.py` baixa o FatFs R0.15a do site do autor (ChaN) com o SHA-256 conferido, e o `build.sh` o compila junto do jogo. Prepare o cartão assim:
+Esta forma não pede `WAD_DIR`, `wads.py` nem `sdwrite.py`. O `fetch.py` baixa o FatFs R0.15a do site do autor (ChaN) com o SHA-256 conferido, e o `build.py` o compila junto do jogo. Prepare o cartão assim:
 
 1. Formate o cartão em FAT32 (com ou sem tabela de partições MBR). Use cluster de 32 KB ou maior, que é o padrão dos cartões de 32 GB em diante e deixa a FAT curta.
 2. Copie para a raiz as WADs que tiver, com estes nomes: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` e `TNT.WAD`.

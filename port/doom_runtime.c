@@ -52,7 +52,7 @@
 /* Argumentos do DOOM; -timedemo roda a demo sem relogio de parede */
 #ifndef DOOM_ARGS
 #ifdef DOOM_INTERACTIVE
-/* Modo interativo (INTERACTIVE=1 no build.sh): titulo, menu e jogo, com o demo
+/* Modo interativo (INTERACTIVE=1 no build.py): titulo, menu e jogo, com o demo
  * de atracao */
 #define DOOM_ARGS "doom", "-iwad", "doom1.wad"
 #else
@@ -511,7 +511,7 @@ static void SdBoot(void) {
 #ifdef DOOM_MENU
 
 /*
- * Com o menu (MENU=1 no build.sh): mostra a escolha do jogo e monta os
+ * Com o menu (MENU=1 no build.py): mostra a escolha do jogo e monta os
  * argumentos do DOOM a partir dela. Um jogo sai como `doom -iwad doom2.wad`;
  * uma fase do Master Levels, como `doom -iwad doom2.wad -file attack.wad -warp
  * 1`, que e o que o DMLOAD do pacote faz. A escolha vale ate o jogo reiniciar

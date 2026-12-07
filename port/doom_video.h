@@ -4,7 +4,7 @@
  * Saida de video indexada (VIDEO da plataforma doom) e estatisticas de
  * execucao.
  *
- * Existe so no build com framebuffer indexado (CMAP256, VIDEO=1 no build.sh): o
+ * Existe so no build com framebuffer indexado (CMAP256, VIDEO=1 no build.py): o
  * DOOM ja entrega 320x200 bytes de indice (DG_ScreenBuffer) e a paleta
  * (colors[], palette_changed). Com DOOM_VIDEO (placa) o quadro vai para a
  * janela do VIDEO; sem ele (Spike, alvo layout) so ficam as estatisticas e o

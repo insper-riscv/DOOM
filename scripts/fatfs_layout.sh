@@ -1,11 +1,11 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Forma sdcard_FatFs (SDFS=fatfs no build.sh): no lugar do scripts/wads.sh, que
+# Forma sdcard_FatFs (SDFS=fatfs no build.py): no lugar do scripts/wads.py, que
 # empacota as WADs, escreve só o que o build precisa sem olhar as WADs: uma
 # tabela de WADs vazia (a lista de jogos vem do cartão em tempo de execução,
 # port/doom_fatfs.c) e o mapa da SDRAM do modo sob demanda, o mesmo que o
-# wads.sh calcula com ONDEMAND=1.
+# wads.py calcula com ONDEMAND=1.
 #
 # Uso: scripts/fatfs_layout.sh PASTA_DE_SAIDA
 # Escreve em PASTA_DE_SAIDA: wad_table.h (tabelas vazias) e wads.env (WAD_ADDR,
@@ -30,12 +30,12 @@ cat >"${OUT}/wad_table.h" <<'T'
 #define DOOM_WAD_TABLE_H
 #include "doom_menu.h"
 #define DOOM_WAD_COUNT 0
-static const struct doom_wad_entry doom_wad_table[1] = { { "", 0U, 0U } };
-static const struct doom_menu_game doom_menu_games[] = { { "", "", -1 } };
+static const struct DoomWadEntry kDoomWadTable[1] = { { "", 0U, 0U } };
+static const struct DoomMenuGame kDoomMenuGames[] = { { "", "", -1 } };
 #define DOOM_MENU_GAME_COUNT 0
 #define DOOM_MENU_MASTER_INDEX -1
 #define DOOM_MENU_MASTER_IWAD -1
-static const struct doom_menu_master doom_menu_masters[] = { { "", -1, 0 } };
+static const struct DoomMenuMaster kDoomMenuMasters[] = { { "", -1, 0 } };
 #define DOOM_MENU_MASTER_COUNT 0
 #endif
 T

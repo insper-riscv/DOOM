@@ -16,7 +16,7 @@
  * inicial da WAD no cartao e cada leitura vira leitura de blocos do cartao, sem
  * copia previa para a SDRAM; sem cartao vale a tabela fixa, como acima;
  *  - menu (DOOM_MENU): varias WADs na SDRAM, cada uma no endereco da tabela
- * wad_table.h que scripts/wads.sh gera; o jogo as abre pelo nome (doom2.wad,
+ * wad_table.h que scripts/wads.py gera; o jogo as abre pelo nome (doom2.wad,
  * plutonia.wad, attack.wad, ...), sem diferenciar maiusculas de minusculas e
  * sem olhar a pasta.
  */

@@ -1,11 +1,11 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Menu de escolha do jogo, mostrado antes do DOOM (MENU=1 no build.sh).
+ * Menu de escolha do jogo, mostrado antes do DOOM (MENU=1 no build.py).
  *
  * O menu desenha com os graficos da propria WAD (logo, caveira, fonte e fundo)
  * numa tela de 320x200 indexada, e deixa escolher entre os jogos que o
- * scripts/wads.sh colocou na SDRAM e as fases do Master Levels. A tabela de
+ * scripts/wads.py colocou na SDRAM e as fases do Master Levels. A tabela de
  * WADs (wad_table.h) e gerada por esse script a partir das WADs da pasta que o
  * usuario indicou.
  */

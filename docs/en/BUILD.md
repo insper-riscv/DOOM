@@ -23,7 +23,7 @@ The WAD and doomgeneric are not versioned. The v1.8 WAD from `libsdl.org` does n
 ## 2. Building
 
 ```bash
-./build.sh
+uv run build.py
 ```
 
 The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and produces `build/doom.elf`.

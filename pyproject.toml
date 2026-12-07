@@ -20,7 +20,7 @@ dev = [
 
 
 [tool.pyright]
-include = ["scripts"]
+include = ["build.py", "fetch.py", "scripts"]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
 reportMissingModuleSource = "none"
@@ -29,7 +29,7 @@ stubPath = "stubs"
 [tool.ruff]
 target-version = "py314"
 line-length = 79
-src = ["scripts"]
+src = [".", "scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -63,12 +63,12 @@ indent-style = "space"
 docstring-code-line-length = 72
 
 [tool.complexipy]
-paths = ["scripts"]
+paths = ["build.py", "fetch.py", "scripts"]
 max-complexity-allowed = 10
 
 [tool.pyrefly]
 preset = "strict"
-project-includes = ["scripts"]
+project-includes = ["build.py", "fetch.py", "scripts"]
 search-path = ["stubs", "scripts"]
 
 [tool.pylint.main]
@@ -79,5 +79,5 @@ ignore-paths = ["stubs"]
 [tool.deptry]
 extend_exclude = ["stubs"]
 # Pacotes de outros repositórios, fornecidos pelo ambiente do Tools.
-known_first_party = ["riscv_tools", "tests", "cocotb"]
+known_first_party = ["riscv_tools", "tests", "cocotb", "buildenv", "container"]
 

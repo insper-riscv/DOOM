@@ -4,7 +4,7 @@
  * Cartao microSD da DE0-CV (periferico SD nativo, 4 bits) para carregar as WADs
  * sem a JTAG.
  *
- * Duas formas de uso, escolhidas no build (SD=load ou SD=demand no build.sh):
+ * Duas formas de uso, escolhidas no build (SD=load ou SD=demand no build.py):
  *  - DOOM_SD_LOAD:   no inicio do main, DoomSdLoadImage copia o payload do
  * cartao para a SDRAM (o `wads.bin` no endereco do cabecalho) e confere o
  * CRC-32; se nao ha cartao ou imagem, o jogo segue pelo caminho da JTAG (a WAD

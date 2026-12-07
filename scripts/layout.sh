@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Biblioteca incluída (com `source`) por build.sh, run.sh e image.sh; não é
+# Biblioteca incluída (com `source`) por build.py, run.sh e image.py; não é
 # executada sozinha. Fonte única do mapa da SDRAM da plataforma doom que a porta
 # usa. Todos os endereços são de byte, na SDRAM (a RAM: base 0x40000000, 60 MiB;
 # os 4 MiB do topo do chip são a FLASH das instruções, ligada a partir de
@@ -35,7 +35,7 @@ export FB_SCRATCH_BYTES=65536
 export FB_INDEXED_BYTES=64000
 export HEAP_START=0x405C0000
 export RESULT_ADDR=0x43BFF000
-# Bloco de medição de CPI (MEASURE=1 no build.sh): 64 B de cabeçalho e 64
+# Bloco de medição de CPI (MEASURE=1 no build.py): 64 B de cabeçalho e 64
 # instantâneos de 64 B, de 0x43000000 a 0x43001040 (SDRAM comum, atrás da cache
 # de dados de escrita direta; cabem os 64 instantâneos).
 export MEASURE_ADDR=0x43000000
