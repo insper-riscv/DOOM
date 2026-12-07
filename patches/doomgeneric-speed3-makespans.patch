@@ -1,0 +1,32 @@
+diff --git a/doomgeneric/r_plane.c b/doomgeneric/r_plane.c
+index ea1611c..193ebb7 100644
+--- a/doomgeneric/r_plane.c
++++ b/doomgeneric/r_plane.c
+@@ -433,12 +478,22 @@ void R_DrawPlanes (void)
+ 		
+ 	stop = pl->maxx + 1;
+ 
+-	for (x=pl->minx ; x<= stop ; x++)
+ 	{
+-	    R_MakeSpans(x,pl->top[x-1],
+-			pl->bottom[x-1],
+-			pl->top[x],
+-			pl->bottom[x]);
++	    // R_MakeSpans so faz algo quando o topo ou a base da coluna mudam
++	    //  em relacao a anterior; os valores da anterior ficam em locais
++	    int t1 = pl->top[pl->minx-1];
++	    int b1 = pl->bottom[pl->minx-1];
++
++	    for (x=pl->minx ; x<= stop ; x++)
++	    {
++		int t2 = pl->top[x];
++		int b2 = pl->bottom[x];
++
++		if (t1 != t2 || b1 != b2)
++		    R_MakeSpans(x, t1, b1, t2, b2);
++		t1 = t2;
++		b1 = b2;
++	    }
+ 	}
+ 	
+         W_ReleaseLumpNum(lumpnum);
