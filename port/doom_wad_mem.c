@@ -94,15 +94,7 @@ static wad_file_t* MemWadOpen(char* path) {
     }
     result = Z_Malloc(sizeof(MemWad), PU_STATIC, 0);
     result->base.file_class = &stdc_wad_file;
-#ifdef DOOM_SD_DEMAND
-    /* WAD no cartao: sem mapa, cada leitura vai ao cartao */
-    result->base.mapped =
-        DoomSdWadsOnCard() ? NULL : (byte*)(uintptr_t)entry->addr;
-#else
-    /* WAD ja na SDRAM: o w_wad.c devolve mapped + position, sem copiar o lump
-     * para a zona */
-    result->base.mapped = (byte*)(uintptr_t)entry->addr;
-#endif
+    result->base.mapped = NULL;
     result->base.length = entry->size;
     result->entry = entry;
     return &result->base;
@@ -183,9 +175,7 @@ static wad_file_t* MemWadOpen(char* path) {
 
     result = Z_Malloc(sizeof(wad_file_t), PU_STATIC, 0);
     result->file_class = &stdc_wad_file;
-    /* WAD ja na RAM: o w_wad.c devolve mapped + position, sem copiar o lump
-     * para a zona */
-    result->mapped = (byte*)WadImage();
+    result->mapped = NULL;
     result->length = (unsigned int)WadImageSize();
     return result;
 }
