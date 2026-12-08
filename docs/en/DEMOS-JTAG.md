@@ -73,3 +73,7 @@ The card weighs on the level load and almost nothing during play.
 | :--- | :--- | :--- |
 | Plutonia DEMO1 | 19,082 blocks, 7.49 s | 465 blocks in 48 calls, 0.14 s |
 | DOOM II DEMO3 | 16,894 blocks, 6.59 s | 484 blocks in 37 calls, 0.14 s |
+
+---
+
+Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](../../LICENSE).

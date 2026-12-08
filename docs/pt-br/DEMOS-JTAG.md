@@ -73,3 +73,7 @@ O cartão pesa na carga da fase e quase nada durante o jogo.
 | :--- | :--- | :--- |
 | Plutonia DEMO1 | 19.082 blocos, 7,49 s | 465 blocos em 48 chamadas, 0,14 s |
 | DOOM II DEMO3 | 16.894 blocos, 6,59 s | 484 blocos em 37 chamadas, 0,14 s |
+
+---
+
+Copyright 2026 Insper. Licenciado sob a [Apache License, Version 2.0](../../LICENSE).
