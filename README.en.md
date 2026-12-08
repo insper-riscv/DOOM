@@ -17,7 +17,7 @@ Only code written for this project, under Apache 2.0.
 | `platform_doom/` | Runtime of the `doom` platform (clock, Spike exit, memory map and `stdio`), which `PLATFORM_DIR=platform_doom` uses |
 | `port/` | Platform layer (`DG_*`), in-memory WAD backend, runtime and linker script |
 | `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
-| `docs/` | Build and golden-result documentation, in `pt-br` and `en` |
+| `docs/` | Build, golden-result and menu demos with keys over JTAG (`DEMOS-JTAG.md`) documentation, in `pt-br` and `en` |
 
 ## 2. Quick start
 
@@ -154,10 +154,10 @@ FatFs is by ChaN and has its own permissive license, free for commercial and ope
 | :--- | :--- |
 | Up arrow or W | Previous item |
 | Down arrow or S | Next item |
-| Left arrow or A | In the Master Levels list, goes to the left column |
-| Right arrow or D | In the Master Levels list, goes to the right column |
-| Enter, E or space | Chooses the game; on "Master Levels", opens the list; in the list, opens the map |
-| Esc or Backspace | In the Master Levels list, goes back to the game choice |
+| Left arrow or A | In the Master Levels and demo lists, goes to the left column |
+| Right arrow or D | In the Master Levels and demo lists, goes to the right column |
+| Enter, E or space | Chooses the game; on "Master Levels", opens the list; in the list, opens the map; on "DEMOS", opens the demo list and runs the chosen one |
+| Esc or Backspace | In the Master Levels and demo lists, goes back to the game choice |
 
 ### 5.2. Keys of the game
 

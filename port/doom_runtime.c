@@ -284,6 +284,49 @@ int rename(const char* from, const char* to) {
  */
 static void ResultClear(void) { RESULT[kDoomResMagic] = 0; }
 
+#ifdef DOOM_SD_DEMAND
+/* Estatisticas do cartao no fim da execucao: palavras 11 a 16 do bloco de
+ * resultado (as 11 primeiras sao do bloco de doom_platform.h). */
+enum {
+    kResSdBlocks = 11,
+    kResSdCacheHits = 12,
+    kResSdReadCalls = 13,
+    kResSdWaitUs = 14,
+    kResSdMaxReadUs = 15,
+    kResSdRetries = 16,
+    /* Copia das primeiras palavras do bloco, que o computador le depois do
+     * reinicio: o reinicio que volta ao menu zera a magia do bloco. */
+    kResCopyWords = 24
+};
+
+/* Endereco da copia do bloco de resultado, na ultima pagina da RAM. */
+#define DOOM_RESULT_COPY_ADDR 0x43BFF600u
+
+/* Grava no bloco as estatisticas do cartao (antes da magia, que marca o bloco
+ * completo). */
+static void ResultWriteSd(void) {
+    const struct DoomSdStats* st = DoomSdStats();
+
+    RESULT[kResSdBlocks] = st->blocks;
+    RESULT[kResSdCacheHits] = st->cache_hits;
+    RESULT[kResSdReadCalls] = st->read_calls;
+    RESULT[kResSdWaitUs] = st->wait_us;
+    RESULT[kResSdMaxReadUs] = st->max_read_us;
+    RESULT[kResSdRetries] = st->retries;
+}
+
+/* Copia o bloco de resultado, ja com a magia, para o computador ler depois do
+ * reinicio. */
+static void ResultCopy(void) {
+    volatile uint32_t* copy =
+        (volatile uint32_t*)(uintptr_t)DOOM_RESULT_COPY_ADDR;
+
+    for (int i = 0; i < kResCopyWords; i++) {
+        copy[i] = RESULT[i];
+    }
+}
+#endif
+
 /* Grava o bloco de resultado; a magia vai por ultimo, e marca o bloco completo
  */
 static void ResultWrite(int code, uint32_t crc, uint32_t frames,
@@ -300,8 +343,14 @@ static void ResultWrite(int code, uint32_t crc, uint32_t frames,
     RESULT[kDoomResMs] = DG_GetTicksMs();
     RESULT[kDoomResCycleLo] = (uint32_t)cycles;
     RESULT[kDoomResCycleHi] = (uint32_t)(cycles >> 32);
+#ifdef DOOM_SD_DEMAND
+    ResultWriteSd();
+#endif
     __sync_synchronize();
     RESULT[kDoomResMagic] = DOOM_RESULT_MAGIC;
+#ifdef DOOM_SD_DEMAND
+    ResultCopy();
+#endif
 }
 
 /* Linha de resumo que serve de gabarito (D0 e D1) */
@@ -543,6 +592,7 @@ int main(void) {
     choice.iwad = DOOM_ACTIVE_MENU_GAMES[DOOM_MENU_AUTO_GAME].iwad;
     choice.pwad = -1;
     choice.map = 0;
+    choice.demo = DOOM_MENU_AUTO_DEMO;
 #else
     DoomMenuRun(&choice);
 #endif
@@ -556,13 +606,21 @@ int main(void) {
         args[argc++] = (char*)"-warp";
         args[argc++] = warp_text;
     }
-#ifdef DOOM_MENU_AUTO
-    args[argc++] = (char*)"-timedemo";
-    args[argc++] = (char*)DOOM_MENU_AUTO_DEMO;
-#endif
-    printf("[DOOM] menu: %s%s%s\n", DOOM_ACTIVE_WAD_TABLE[choice.iwad].name,
+    if (choice.demo != NULL) {
+        /* Demo do submenu (ou do MENU_AUTO): -timedemo roda sem esperar o
+         * relogio e a lump DEMOn vem da propria WAD */
+        args[argc++] = (char*)"-timedemo";
+        args[argc++] = (char*)choice.demo;
+    }
+    printf("[DOOM] menu: %s%s%s%s%s\n", DOOM_ACTIVE_WAD_TABLE[choice.iwad].name,
            choice.pwad >= 0 ? " + " : "",
-           choice.pwad >= 0 ? DOOM_ACTIVE_WAD_TABLE[choice.pwad].name : "");
+           choice.pwad >= 0 ? DOOM_ACTIVE_WAD_TABLE[choice.pwad].name : "",
+           choice.demo != NULL ? " demo " : "",
+           choice.demo != NULL ? choice.demo : "");
+    /* Registro da escolha para o computador (caixa de teclas, palavra 6) */
+    ((volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR)[6] =
+        0xD0000000u | ((uint32_t)choice.iwad << 8) |
+        (uint32_t)(choice.demo != NULL ? choice.demo[4] - '0' : 0);
     ConsoleFlush();
 #ifdef DOOM_MENU_STOP
     /* Teste no Spike: termina logo depois da escolha, para conferir o menu sem
