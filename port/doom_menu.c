@@ -423,10 +423,91 @@ static void DrawGames(int selected, int blink) {
         DrawText(DOOM_ACTIVE_MENU_GAMES[i].title, item_x, item_y + line * i, 2,
                  NULL);
     }
+    DrawText("DEMOS", item_x, item_y + line * DOOM_ACTIVE_MENU_GAME_COUNT, 2,
+             NULL);
     DrawSkull(item_x - 32, item_y + line * selected - 5, blink);
-    DrawTextCentered(DOOM_ACTIVE_MENU_GAMES[selected].subtitle, SCREEN_H - 26,
-                     1, map_gray);
+    DrawTextCentered(selected < DOOM_ACTIVE_MENU_GAME_COUNT
+                         ? DOOM_ACTIVE_MENU_GAMES[selected].subtitle
+                         : "PLAY ANY DEMO OF THE WADS ON THE CARD",
+                     SCREEN_H - 26, 1, map_gray);
     DrawHelp("UP DOWN OR W S MOVE   ENTER CHOOSES");
+}
+
+/* Demos de cada jogo: o DOOM traz 4 (DEMO1 a DEMO4) e os demais 3; o Master
+ * Levels nao tem demo. Cada item e um par (jogo, demo), montado uma vez a
+ * partir da tabela de jogos. */
+#define DEMO_MAX 24
+#define DEMO_ROWS 7
+#define DEMO_COL_X 62
+#define DEMO_COL_WIDTH 128
+
+struct DemoItem {
+    int game;
+    int number;
+    char label[24];
+};
+
+static struct DemoItem demo_items[DEMO_MAX];
+static int demo_count;
+
+/* Quantos demos tem a IWAD: 4 no DOOM, 3 nos outros. */
+static int DemosOfWad(const char* wad) {
+    return (strncmp(wad, "doom.", 5) == 0 || strncmp(wad, "doom1", 5) == 0) ? 4
+                                                                            : 3;
+}
+
+/* Monta a lista de demos uma vez. */
+static void DemoItemsBuild(void) {
+    if (demo_count != 0) {
+        return;
+    }
+    for (int g = 0; g < DOOM_ACTIVE_MENU_GAME_COUNT && demo_count < DEMO_MAX;
+         g++) {
+        const char* wad;
+        int total;
+
+        if (DOOM_ACTIVE_MENU_GAMES[g].iwad < 0) {
+            continue;
+        }
+        wad = DOOM_ACTIVE_WAD_TABLE[DOOM_ACTIVE_MENU_GAMES[g].iwad].name;
+        total = DemosOfWad(wad);
+        for (int n = 1; n <= total && demo_count < DEMO_MAX; n++) {
+            struct DemoItem* it = &demo_items[demo_count++];
+            char base[16];
+            size_t k = 0;
+
+            for (; wad[k] != '\0' && wad[k] != '.' && k < sizeof(base) - 1;
+                 k++) {
+                base[k] = (char)((wad[k] >= 'a' && wad[k] <= 'z') ? wad[k] - 32
+                                                                  : wad[k]);
+            }
+            base[k] = '\0';
+            it->game = g;
+            it->number = n;
+            snprintf(it->label, sizeof(it->label), "%s DEMO%d", base, n);
+        }
+    }
+}
+
+/* Pagina dos demos: colunas de DEMO_ROWS itens; a caveira fica a 34 px do item,
+ * entre as colunas, sem cobrir o texto da coluna anterior. */
+static void DrawDemos(int selected, int blink) {
+    DrawBackground();
+    DrawLogo();
+    DrawInsperLogo();
+    ShadeRect(28, 44, SCREEN_W - 28, SCREEN_H - 18, MAP_PANEL);
+    DrawTextCentered("DEMOS", 46, 2, NULL);
+    for (int i = 0; i < demo_count; i++) {
+        int x = DEMO_COL_X + (i / DEMO_ROWS) * DEMO_COL_WIDTH;
+        int y = 70 + (i % DEMO_ROWS) * 14;
+
+        DrawText(demo_items[i].label, x, y, 1,
+                 (i == selected) ? NULL : map_gray);
+        if (i == selected) {
+            DrawSkull(x - 34, y - 12, blink);
+        }
+    }
+    DrawHelp("MOVE   ENTER RUNS   ESC BACK");
 }
 
 /* Pagina do Master Levels: duas colunas de dez fases */
@@ -655,6 +736,7 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
     int page = 0;
     int game = 0;
     int master = 0;
+    int demo = 0;
     int last_blink = -1;
     int redraw = 1;
     int have_assets =
@@ -670,8 +752,10 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
         choice->iwad = DOOM_ACTIVE_MENU_GAMES[0].iwad;
         choice->pwad = -1;
         choice->map = 0;
+        choice->demo = NULL;
         return;
     }
+    DemoItemsBuild();
 
     for (;;) {
         int blink = (int)((DG_GetTicksMs() / SKULL_BLINK_MS) & 1u);
@@ -682,8 +766,10 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
         if (redraw || blink != last_blink) {
             if (page == 0) {
                 DrawGames(game, blink);
-            } else {
+            } else if (page == 1) {
                 DrawMasters(master, blink);
+            } else {
+                DrawDemos(demo, blink);
             }
             Present();
             last_blink = blink;
@@ -702,18 +788,46 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
             if (action == kActUp && game > 0) {
                 game--;
             } else if (action == kActDown &&
-                       game < DOOM_ACTIVE_MENU_GAME_COUNT - 1) {
+                       game < DOOM_ACTIVE_MENU_GAME_COUNT) {
                 game++;
             } else if (action == kActSelect || action == kActEnd) {
-                if (game == DOOM_ACTIVE_MENU_MASTER_INDEX) {
+                if (game == DOOM_ACTIVE_MENU_GAME_COUNT) {
+                    page = 2;
+                } else if (game == DOOM_ACTIVE_MENU_MASTER_INDEX) {
                     page = 1;
                 } else {
                     choice->iwad = DOOM_ACTIVE_MENU_GAMES[game].iwad;
                     choice->pwad = -1;
                     choice->map = 0;
+                    choice->demo = NULL;
                     LoadingBegin(DOOM_ACTIVE_MENU_GAMES[game].title);
                     return;
                 }
+            }
+        } else if (page == 2) {
+            if (action == kActUp && demo % DEMO_ROWS > 0) {
+                demo--;
+            } else if (action == kActDown && demo % DEMO_ROWS < DEMO_ROWS - 1 &&
+                       demo < demo_count - 1) {
+                demo++;
+            } else if (action == kActLeft && demo >= DEMO_ROWS) {
+                demo -= DEMO_ROWS;
+            } else if (action == kActRight && demo + DEMO_ROWS < demo_count) {
+                demo += DEMO_ROWS;
+            } else if (action == kActBack) {
+                page = 0;
+            } else if (action == kActSelect || action == kActEnd) {
+                static char demo_name[8];
+
+                choice->iwad =
+                    DOOM_ACTIVE_MENU_GAMES[demo_items[demo].game].iwad;
+                choice->pwad = -1;
+                choice->map = 0;
+                snprintf(demo_name, sizeof(demo_name), "demo%d",
+                         demo_items[demo].number);
+                choice->demo = demo_name;
+                LoadingBegin(demo_items[demo].label);
+                return;
             }
         } else {
             if (action == kActUp && master % MASTER_ROWS > 0) {
@@ -733,6 +847,7 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
                 choice->iwad = DOOM_ACTIVE_MENU_MASTER_IWAD;
                 choice->pwad = DOOM_ACTIVE_MENU_MASTERS[master].wad;
                 choice->map = DOOM_ACTIVE_MENU_MASTERS[master].map;
+                choice->demo = NULL;
                 {
                     char name[48];
 

@@ -543,6 +543,7 @@ int main(void) {
     choice.iwad = DOOM_ACTIVE_MENU_GAMES[DOOM_MENU_AUTO_GAME].iwad;
     choice.pwad = -1;
     choice.map = 0;
+    choice.demo = DOOM_MENU_AUTO_DEMO;
 #else
     DoomMenuRun(&choice);
 #endif
@@ -556,13 +557,17 @@ int main(void) {
         args[argc++] = (char*)"-warp";
         args[argc++] = warp_text;
     }
-#ifdef DOOM_MENU_AUTO
-    args[argc++] = (char*)"-timedemo";
-    args[argc++] = (char*)DOOM_MENU_AUTO_DEMO;
-#endif
-    printf("[DOOM] menu: %s%s%s\n", DOOM_ACTIVE_WAD_TABLE[choice.iwad].name,
+    if (choice.demo != NULL) {
+        /* Demo do submenu (ou do MENU_AUTO): -timedemo roda sem esperar o
+         * relogio e a lump DEMOn vem da propria WAD */
+        args[argc++] = (char*)"-timedemo";
+        args[argc++] = (char*)choice.demo;
+    }
+    printf("[DOOM] menu: %s%s%s%s%s\n", DOOM_ACTIVE_WAD_TABLE[choice.iwad].name,
            choice.pwad >= 0 ? " + " : "",
-           choice.pwad >= 0 ? DOOM_ACTIVE_WAD_TABLE[choice.pwad].name : "");
+           choice.pwad >= 0 ? DOOM_ACTIVE_WAD_TABLE[choice.pwad].name : "",
+           choice.demo != NULL ? " demo " : "",
+           choice.demo != NULL ? choice.demo : "");
     ConsoleFlush();
 #ifdef DOOM_MENU_STOP
     /* Teste no Spike: termina logo depois da escolha, para conferir o menu sem

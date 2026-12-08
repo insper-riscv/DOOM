@@ -38,12 +38,14 @@ struct DoomMenuMaster {
     int map;
 };
 
-/* A escolha: indice da IWAD, indice da PWAD (-1 sem PWAD) e mapa a abrir (0
- * para a tela de titulo) */
+/* A escolha: indice da IWAD, indice da PWAD (-1 sem PWAD), mapa a abrir (0
+ * para a tela de titulo) e o demo a rodar ("demo1", "demo2"...; NULL para jogar
+ * normalmente) */
 struct DoomMenuChoice {
     int iwad;
     int pwad;
     int map;
+    const char* demo;
 };
 
 /* Termina a tela de carga: chamado quando o jogo entrega o primeiro quadro */
