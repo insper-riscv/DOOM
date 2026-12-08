@@ -571,6 +571,51 @@ static int ScriptedKey(int* snapshot) {
 }
 #endif
 
+#ifndef DOOM_MENU_SCRIPT
+/* Tecla vinda do computador pela caixa de teclas (JTAG): a tecla unica da
+ * palavra 0 ou a proxima da fila; 0 se nao ha. */
+static int BoxKey(void) {
+    static uint32_t last_batch;
+    static uint32_t queue_next;
+    static uint32_t queue_len;
+    volatile uint32_t* box =
+        (volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR;
+    uint32_t code = box[0];
+
+    /* Um numero de lote novo reinicia a leitura da fila */
+    if (box[41] != last_batch) {
+        last_batch = box[41];
+        queue_next = 0u;
+        queue_len = box[40] > 32u ? 32u : box[40];
+    }
+    if (code == 0u && queue_next < queue_len) {
+        code = box[8u + queue_next++];
+    } else if (code != 0u) {
+        box[0] = 0u;
+    }
+    if (code == 0u) {
+        return 0;
+    }
+    box[1] = box[1] + 1u;
+    switch ((char)code) {
+        case 'u':
+            return KEY_UPARROW;
+        case 'd':
+            return KEY_DOWNARROW;
+        case 'l':
+            return KEY_LEFTARROW;
+        case 'r':
+            return KEY_RIGHTARROW;
+        case 'e':
+            return KEY_ENTER;
+        case 'b':
+            return KEY_ESCAPE;
+        default:
+            return 0;
+    }
+}
+#endif
+
 /* Proxima tecla pressionada do teclado (ou do roteiro de teste); 0 se nao ha */
 static int NextKey(int* snapshot) {
     *snapshot = 0;
@@ -579,7 +624,11 @@ static int NextKey(int* snapshot) {
 #else
     int pressed;
     unsigned char key;
+    int box_key = BoxKey();
 
+    if (box_key != 0) {
+        return box_key;
+    }
     DoomKbdPoll();
     while (DoomKbdPop(&pressed, &key)) {
         if (pressed) {
@@ -731,6 +780,19 @@ void DoomMenuLoadingEnd(void) {
 #endif
 }
 
+/* A SDRAM guarda o que a imagem anterior deixou: zera a caixa de teclas antes
+ * do primeiro uso. */
+static void BoxReset(void) {
+    volatile uint32_t* box =
+        (volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR;
+
+    box[0] = 0u;
+    box[1] = 0u;
+    box[3] = 0u;
+    box[40] = 0u;
+    box[41] = 0u;
+}
+
 /* Mostra o menu, espera a escolha e a devolve em choice. */
 void DoomMenuRun(struct DoomMenuChoice* choice) {
     int page = 0;
@@ -756,6 +818,7 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
         return;
     }
     DemoItemsBuild();
+    BoxReset();
 
     for (;;) {
         int blink = (int)((DG_GetTicksMs() / SKULL_BLINK_MS) & 1u);
@@ -764,6 +827,9 @@ void DoomMenuRun(struct DoomMenuChoice* choice) {
         enum MenuAction action;
 
         if (redraw || blink != last_blink) {
+            ((volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR)[2] =
+                ((uint32_t)page << 8) |
+                (uint32_t)(page == 0 ? game : (page == 1 ? master : demo));
             if (page == 0) {
                 DrawGames(game, blink);
             } else if (page == 1) {

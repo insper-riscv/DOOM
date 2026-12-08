@@ -568,6 +568,10 @@ int main(void) {
            choice.pwad >= 0 ? DOOM_ACTIVE_WAD_TABLE[choice.pwad].name : "",
            choice.demo != NULL ? " demo " : "",
            choice.demo != NULL ? choice.demo : "");
+    /* Registro da escolha para o computador (caixa de teclas, palavra 6) */
+    ((volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR)[6] =
+        0xD0000000u | ((uint32_t)choice.iwad << 8) |
+        (uint32_t)(choice.demo != NULL ? choice.demo[4] - '0' : 0);
     ConsoleFlush();
 #ifdef DOOM_MENU_STOP
     /* Teste no Spike: termina logo depois da escolha, para conferir o menu sem

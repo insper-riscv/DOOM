@@ -48,6 +48,22 @@ struct DoomMenuChoice {
     const char* demo;
 };
 
+/* Caixa de teclas pelo JTAG, na ultima pagina da RAM (livre: acima do bloco de
+ * resultado, em 0x43BFF000, e das estatisticas do video, e abaixo do stdout da
+ * plataforma, em 0x43BFFBE0). Palavras, a partir do endereco:
+ *   0   tecla unica a entregar ao menu (u d l r e b);
+ *   1   quantas teclas o menu ja consumiu;
+ *   2   estado do menu: pagina << 8 | item escolhido;
+ *   3   comando para o jogo ('q' volta ao menu, 'x' envia F10 e Y);
+ *   6   escolha feita: 0xD0000000 | indice da IWAD << 8 | numero do demo;
+ *   8   a 39: fila de ate 32 teclas;
+ *   40  quantidade de teclas da fila;
+ *   41  numero do lote da fila, gravado por ultimo (um numero novo reinicia a
+ *       leitura da fila). */
+#ifndef DOOM_MENU_KEYBOX_ADDR
+#define DOOM_MENU_KEYBOX_ADDR 0x43BFF400u
+#endif
+
 /* Termina a tela de carga: chamado quando o jogo entrega o primeiro quadro */
 void DoomMenuLoadingEnd(void);
 
