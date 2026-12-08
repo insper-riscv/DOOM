@@ -10,16 +10,18 @@ Only code written for this project, under Apache 2.0.
 
 | Item | Purpose |
 | :--- | :--- |
-| `fetch.py` | Downloads `doomgeneric` at a pinned commit and the shareware WAD, and checks the SHA-256 of each; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
+| `fetch.py` | Downloads `doomgeneric` at the pinned commit and applies the patches of `patches/`, downloads FatFs R0.15a and the `doom` platform runtime of Insper-RISC-V and, without `--wad-dir`, downloads the shareware `doom1.wad`, checking its SHA-256 and SHA-1; with `--wad-dir FOLDER` it uses your own WADs in place of the shareware |
 | `build.py` | Builds the port for `rv32im` with `ilp32` in the `dev_tools` container, for the `spike`, `layout` and `board` targets |
 | `run.sh` | Runs `-timedemo demo1` on Spike and checks the CRC-32 of the last frame |
+| `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` and the `doomgeneric-speed3-*.patch` files, which `fetch.py` applies to `doomgeneric` in that order, the third series in alphabetical order |
+| `platform_doom/` | Runtime of the `doom` platform (clock, Spike exit, memory map and `stdio`), which `PLATFORM_DIR=platform_doom` uses |
 | `port/` | Platform layer (`DG_*`), in-memory WAD backend, runtime and linker script |
 | `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
 | `docs/` | Build and golden-result documentation, in `pt-br` and `en` |
 
 ## 2. Quick start
 
-Host requirements: `git`, `curl`, `sha256sum` and `docker`.
+Host requirements: `git`, `curl`, `unzip` and `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh
@@ -33,7 +35,7 @@ The `MODE` variable chooses how the game is assembled. It only sets defaults, an
 
 | Mode | Purpose | What it turns on |
 | :--- | :--- | :--- |
-| `single` (default) | One WAD only, the shareware `doom1.wad`, to run the `-timedemo` and the demos, measure the time per frame, debug and optimize | Nothing besides the target (`TARGET`); `MENU`, `SD`, `SDFS` and `ONDEMAND` are errors when `MODE=single` is written |
+| `single` (default) | One WAD only, the shareware `doom1.wad`, to run the `-timedemo` and the demos, measure the time per frame, debug and optimize | Nothing besides the target (`TARGET`); `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` and `MENU_SCRIPT` are errors when `MODE=single` is written |
 | `sd` | All the WADs on the microSD card, with the choice menu, on the board | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` and `ONDEMAND=1`; `SDFS=fatfs` picks the FAT32 card |
 
 ```bash
@@ -63,7 +65,7 @@ uv run fetch.py --wad-dir /path/to/the/wads
 WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-`image.py` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.py` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 13.
+`image.py` joins the chosen WADs into `build-board/wads.bin`, lists each one with its address and SHA-256, and prints the `load-ram` that takes them to the SDRAM in one go. To change the set, run `image.py` again with another `WAD_SET` and load the new image. Not every set fits on the board, as section 4 explains. The full use of the menu is in [docs/en/BOARD.md](docs/en/BOARD.md), section 11.
 
 ## 4. The board
 
@@ -127,7 +129,7 @@ This form needs no `WAD_DIR`, `wads.py` or `sdwrite.py`. `fetch.py` downloads Fa
 2. Copy the WADs you have to the root, with these names: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` and `TNT.WAD`.
 3. For Master Levels, create the `MASTER` folder (or `MASTER/WADS`), copy the levels (`ATTACK.WAD`, `CANYON.WAD` and the others) and, if you like, the `DOOM2.MAP` of the package. Master Levels shows in the menu only together with `DOOM2.WAD`.
 
-The menu shows only what it finds on the card, in the same style as before. Names are 8.3 and case-insensitive. The map each Master Levels level opens in DOOM II comes from the `DOOM2.MAP` on the card; without the file, the table built into the game applies, which is the one from the original package `DOOM2.MAP`.
+The menu shows only what it finds on the card. Names are 8.3 and case-insensitive. The map each Master Levels level opens in DOOM II comes from the `DOOM2.MAP` on the card; without the file, the table built into the game applies, which is the one from the original package `DOOM2.MAP`.
 
 #### 4.2.3. Advantages and cost
 

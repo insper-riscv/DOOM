@@ -1,6 +1,8 @@
 # Benchmark do DOOM na DE0-CV
 
-Este documento define como o desempenho do DOOM é medido na placa e registra os resultados do estado atual: fps, CPI e frequência. Os números foram medidos na DE0-CV com o SoC da plataforma `doom` do Insper-RISC-V, lendo as WADs do cartão SD.
+🌐 [Português](BENCHMARK.md) · [English](../en/BENCHMARK.md)
+
+Este documento define como o desempenho do DOOM é medido na placa e registra os resultados: fps, CPI e frequência. Os números foram medidos na DE0-CV com o SoC da plataforma `doom` do Insper-RISC-V, lendo as WADs do cartão SD.
 
 ## 1. Frequência e relação entre as grandezas
 
@@ -41,9 +43,12 @@ O `scripts/benchmark/bench.py` monta a imagem de medição de cada demo (o jogo 
 | `TOOLS` | Clone do Tools (roda o `riscv-tools` com `uv run --project`) |
 | `SOF` | `.sof` do SoC DOOM a 100 MHz |
 | `LOAD_FLASH` | `load_flash_nohold.py` da plataforma |
-| `WAD_DIR` e `WAD_SET` | WADs e jogos do menu, iguais aos do cartão que está na placa |
+| `WAD_DIR` e `WAD_SET` | WADs e jogos do menu, iguais aos do cartão que está na placa; o padrão de `WAD_SET` aqui é `doom doom2 plutonia tnt master`, o do `build.py` e do README é `doom doom2 plutonia master` |
 | `SDFS` | `raw` (padrão) ou `fatfs`, igual ao cartão na placa |
-| `DEMOS` | Lista `jogo:demo:nome:hud` (padrão: as medidas da seção 4) |
+| `DEMOS` | Lista `jogo:demo:nome:hud`, em que `jogo` é a posição no menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` vai de `demo1` a `demo3` e `hud` é `0` ou `force` (padrão: as medidas da seção 4) |
+| `STOP` | Quadro em que o jogo encerra a medida (padrão 330) |
+| `MAX_WAIT` | Máximo de esperas de 30 s por medida (padrão 16) |
+| `OUT_DIR` | Pasta dos dumps e do relatório (padrão `build-bench/resultado`) |
 | `CABLE` | Cabo JTAG, se houver mais de uma placa |
 
 ```bash
@@ -52,9 +57,9 @@ LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
   uv run scripts/benchmark/bench.py
 ```
 
-Cada medida leva uns 15 minutos (a carga do primeiro quadro pelo cartão leva uns 40 segundos). Os dumps e os relatórios ficam em `build-bench/resultado/`. O `scripts/benchmark/analyze.py` também roda sozinho sobre os dumps. Os endereços da SDRAM são os de `scripts/layout.sh` e `port/doom_platform.h`: medição em `0x43780000`, ciclos por quadro 8 KiB depois, resultado em `0x43BFF000`.
+Cada medida leva uns 15 minutos (a carga do primeiro quadro pelo cartão leva uns 40 segundos). Os dumps e os relatórios ficam em `build-bench/resultado/`. O `scripts/benchmark/analyze.py` também roda sozinho sobre os dumps. Os endereços da SDRAM são os de `scripts/layout.sh`, `scripts/wads.py` e `port/doom_platform.h`. O build do benchmark usa o menu, então o bloco de medição fica em `0x43780000` (o valor que o `wads.py` grava no `wads.env`), com os ciclos por quadro 8 KiB depois e o resultado em `0x43BFF000`. No build sem menu, o `MEASURE_ADDR` do `scripts/layout.sh` é `0x43000000`.
 
-## 4. Resultados do estado atual
+## 4. Resultados
 
 Medidos a 100 MHz, com o cartão SD cru, o HUD desligado e a imagem final (`-O3 -funroll-loops -flto`). A coluna "janela" é o fps das janelas de 100 quadros, e as demais usam os ciclos de cada quadro, do 101 ao 329.
 
@@ -69,7 +74,7 @@ Medidos a 100 MHz, com o cartão SD cru, o HUD desligado e a imagem final (`-O3 
 | TNT `demo1` | 38,4 | 39,4 | 2,77 | 2,81 |
 | DOOM II `demo3` | sem dado (bloco vazio) | sem dado | | |
 
-O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio nessa execução). Pelo Spike, o `demo3` executa 1.053.737 instruções por quadro, o que, com os 3,15 milhões de ciclos por quadro da placa, dá um CPI de cerca de 2,98.
+O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio nessa execução). Pelo Spike, com o build medido na placa, o `demo3` executa 1.053.737 instruções por quadro, o que, com os 3,15 milhões de ciclos por quadro da placa, dá um CPI de cerca de 2,98.
 
 ### 4.2. fps por quadro
 
@@ -81,7 +86,7 @@ O CPI do DOOM II `demo3` não foi lido (o bloco de instantâneos veio vazio ness
 | Plutonia `demo1` | 36,1 | 19,2 | 31,4 | 122 de 229 (53 %) |
 | DOOM II `demo3` | 31,8 | 24,8 | 29,3 | 194 de 229 (85 %) |
 
-O Ultimate DOOM `demo1` e o DOOM II `demo1` foram medidos só por janela, antes de a medição por quadro existir.
+O Ultimate DOOM `demo1` e o DOOM II `demo1` foram medidos só por janela de 100 quadros.
 
 ### 4.3. Leitura dos resultados
 

@@ -10,16 +10,18 @@ Só código escrito para este projeto, sob Apache 2.0.
 
 | Item | Função |
 | :--- | :--- |
-| `fetch.py` | Baixa a `doomgeneric` em um commit fixado e o WAD shareware, e confere o SHA-256 de cada um; com `--wad-dir PASTA` usa as suas WADs no lugar da shareware |
+| `fetch.py` | Baixa a `doomgeneric` no commit fixado e aplica os patches de `patches/`, baixa o FatFs R0.15a e o runtime da plataforma `doom` do Insper-RISC-V e, sem `--wad-dir`, baixa a `doom1.wad` shareware, conferindo o SHA-256 e o SHA-1 dela; com `--wad-dir PASTA` usa as suas WADs no lugar da shareware |
 | `build.py` | Compila a porta para `rv32im` com `ilp32` no container `dev_tools`, nos alvos `spike`, `layout` e `board` |
 | `run.sh` | Executa o `-timedemo demo1` no Spike e confere o CRC-32 do último quadro |
+| `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` e os `doomgeneric-speed3-*.patch`, que o `fetch.py` aplica à `doomgeneric` nessa ordem, a terceira série em ordem alfabética |
+| `platform_doom/` | Runtime da plataforma `doom` (relógio, saída do Spike, mapa de memória e `stdio`), que `PLATFORM_DIR=platform_doom` usa |
 | `port/` | Camada de plataforma (`DG_*`), backend de WAD em memória, runtime e linker script |
 | `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
 | `docs/` | Documentação de build e do gabarito, em `pt-br` e `en` |
 
 ## 2. Uso rápido
 
-Requisitos no host: `git`, `curl`, `sha256sum` e `docker`.
+Requisitos no host: `git`, `curl`, `unzip` e `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh
@@ -33,7 +35,7 @@ A variável `MODE` escolhe como o jogo é montado. Ela só define padrões, e qu
 
 | Modo | Para quê | O que liga |
 | :--- | :--- | :--- |
-| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar o `-timedemo` e as demos, medir o tempo por quadro, depurar e otimizar | Nada além do alvo (`TARGET`); `MENU`, `SD`, `SDFS` e `ONDEMAND` dão erro com `MODE=single` escrito |
+| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar o `-timedemo` e as demos, medir o tempo por quadro, depurar e otimizar | Nada além do alvo (`TARGET`); `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` e `MENU_SCRIPT` dão erro com `MODE=single` escrito |
 | `sd` | Todas as WADs no cartão microSD, com o menu de escolha, na placa | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` e `ONDEMAND=1`; `SDFS=fatfs` escolhe o cartão FAT32 |
 
 ```bash
@@ -63,7 +65,7 @@ uv run fetch.py --wad-dir /caminho/das/wads
 WAD_SET="doom doom2 tnt master" MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-O `image.py` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.py` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 13.
+O `image.py` junta as WADs escolhidas em `build-board/wads.bin`, lista cada uma com o endereço e o SHA-256 e imprime o `load-ram` que as leva à SDRAM de uma vez. Para trocar de conjunto, rode o `image.py` de novo com outro `WAD_SET` e carregue a nova imagem. Nem todo conjunto cabe na placa, como explica a seção 4. O uso completo do menu está em [docs/pt-br/PLACA.md](docs/pt-br/PLACA.md), seção 11.
 
 ## 4. A placa
 
@@ -127,7 +129,7 @@ Esta forma não pede `WAD_DIR`, `wads.py` nem `sdwrite.py`. O `fetch.py` baixa o
 2. Copie para a raiz as WADs que tiver, com estes nomes: `DOOM.WAD`, `DOOM2.WAD`, `PLUTONIA.WAD` e `TNT.WAD`.
 3. Para o Master Levels, crie a pasta `MASTER` (ou `MASTER/WADS`), copie as fases (`ATTACK.WAD`, `CANYON.WAD` e as outras) e, se quiser, o `DOOM2.MAP` do pacote. O Master Levels só aparece no menu junto do `DOOM2.WAD`.
 
-O menu mostra só o que achar no cartão, no mesmo estilo de hoje. Nomes são 8.3 e sem diferenciar maiúsculas de minúsculas. O mapa em que cada fase do Master Levels entra no DOOM II vem do `DOOM2.MAP` do cartão; sem o arquivo, vale a tabela embutida no jogo, que é a do `DOOM2.MAP` do pacote original.
+O menu mostra só o que achar no cartão. Nomes são 8.3 e sem diferenciar maiúsculas de minúsculas. O mapa em que cada fase do Master Levels entra no DOOM II vem do `DOOM2.MAP` do cartão; sem o arquivo, vale a tabela embutida no jogo, que é a do `DOOM2.MAP` do pacote original.
 
 #### 4.2.3. Vantagens e custo
 

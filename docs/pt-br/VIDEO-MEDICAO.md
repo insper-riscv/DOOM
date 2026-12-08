@@ -1,34 +1,36 @@
 # Medição do vídeo indexado na DE0-CV
 
+🌐 [Português](VIDEO-MEDICAO.md) · [English](../en/VIDEO-MEASUREMENT.md)
+
 ## 1. O que muda no custo de um quadro
 
-Na `main` (alvo `spike` e `layout` sem `VIDEO`), a doomgeneric converte cada quadro de 320x200 bytes de índice de paleta para XRGB de 32 bits com `cmap_to_fb`, rotina que responde por 60% das instruções do `-timedemo demo1`. Com `VIDEO=1` o build define `CMAP256`, a conversão deixa de existir e o quadro de índices segue direto para a janela do periférico `VIDEO` (paleta de 256 entradas RGB444 escrita só quando o DOOM a muda, framebuffer somente escrita). O código que faz isso é o do PR #4 e a medição por janelas é a do PR #3; esta página só traz os números.
+No alvo `spike` e no `layout` sem `VIDEO`, a doomgeneric converte cada quadro de 320x200 bytes de índice de paleta para XRGB de 32 bits com `cmap_to_fb`, rotina que responde por 60% das instruções do `-timedemo demo1`. Com `VIDEO=1` o build define `CMAP256`, a conversão deixa de existir e o quadro de índices segue direto para a janela do periférico `VIDEO` (paleta de 256 entradas RGB444 escrita só quando o DOOM a muda, framebuffer somente escrita). Esta página traz os números dessa mudança.
 
 ## 2. Gabarito do Spike
 
-Build `TARGET=layout VIDEO=1`, executado no Spike (`rv32im_zicsr_zicntr`), reconstruído a partir do commit do PR #4.
+Builds `TARGET=layout` sem e com `VIDEO=1`, com todos os patches `doomgeneric-speed*`, executados no Spike (`rv32im_zicsr_zicntr`).
 
 | Item | XRGB (sem `VIDEO`) | Indexado (`VIDEO=1`) |
 | :--- | ---: | ---: |
 | CRC-32 do último quadro | `67371a4f` | `7b28220e` |
 | Quadros do timedemo | 5065 | 5065 |
-| Instruções | 15,94 G | 8,5729 G |
-| Instruções por quadro | 3.147.534 | 1.682.257 |
+| Instruções | 13,8173 G | 4,4376 G |
+| Instruções por quadro | 2.725.483 | 873.609 |
 
-O CRC-32 `67371a4f` vale só para o formato XRGB e fica superado para o build com `VIDEO=1`, cujo gabarito passa a ser `7b28220e` (64.000 índices, sem a paleta).
+O CRC-32 `67371a4f` vale só para o formato XRGB; o build com `VIDEO=1` tem o gabarito `7b28220e` (64.000 índices, sem a paleta).
 
 ## 3. Resultado na placa
 
-Timedemo completo na DE0-CV, plataforma `doom`, relógio de 76,923 MHz, build `TARGET=board VIDEO=1 MEASURE=1` (sem espera de vsync e sem CRC, como manda a medição de CPI), contadores `cycle`, `instret` e Zihpm lidos a cada 100 quadros.
+Timedemo completo na DE0-CV, plataforma `doom`, relógio de 76,923 MHz, build `TARGET=board VIDEO=1 MEASURE=1` sem os patches `doomgeneric-speed3-*` (sem espera de vsync e sem CRC, como manda a medição de CPI), contadores `cycle`, `instret` e Zihpm lidos a cada 100 quadros.
 
 | Item | Placa |
 | :--- | ---: |
 | CRC-32 do último quadro | `7b28220e`, igual ao do Spike |
-| Quadros do timedemo | 5057 (o Spike faz 5065 e a medição anterior 5041; a abertura depende do relógio) |
+| Quadros do timedemo | 5057 (o Spike faz 5065; a abertura depende do relógio) |
 
 ## 4. Antes e depois
 
-Janelas de quadros 0 a 5000, do mesmo timedemo e do mesmo relógio. A base é a medição T10 (XRGB, CRC-32 `67371a4f`).
+Janelas de quadros 0 a 5000, do mesmo timedemo e do mesmo relógio, medidas na placa com o build sem os patches `doomgeneric-speed3-*`. A base é a medição do build XRGB (CRC-32 `67371a4f`) nas mesmas condições.
 
 | Janela | Medida | Base (XRGB) | Indexado | Variação |
 | :--- | :--- | ---: | ---: | ---: |
@@ -48,16 +50,17 @@ A espera da RAM é a soma, janela a janela, do contador de espera por RAM extern
 
 ## 5. Leitura
 
-| Previsão do estudo T11 | Medido |
+| Medida | Valor |
 | :--- | :--- |
-| Cerca de 1,32 M de instruções por quadro | 1,71 M (o Spike confirma 1,68 M, então a previsão ficou curta, não a placa) |
-| Cerca de 19 fps por proporção das instruções | 10,75 fps |
+| Instruções por quadro na placa, com `VIDEO=1` | 1,71 M |
+| Instruções por quadro no Spike, no build sem os patches `doomgeneric-speed3-*` | 1.682.257 |
+| fps médio na placa, com `VIDEO=1` | 10,75 |
 
-O jogo perdeu 46% das instruções, mas o CPI subiu de 3,03 para 4,18: o que restou é o trabalho de renderização e de jogo, que o contador de espera mostra mais preso à SDRAM (58,5% dos ciclos contra 53,3%). O ganho em tempo é, portanto, de 25% dos ciclos por quadro e não de 46%, e a SDRAM já ocupa 58% dos ciclos. Reduzir o CPI pede menos acessos à SDRAM, não menos instruções.
+O build com `VIDEO=1` executa 46% menos instruções que o XRGB, mas o CPI sobe de 3,03 para 4,18: o que restou é o trabalho de renderização e de jogo, que o contador de espera mostra mais preso à SDRAM (58,5% dos ciclos contra 53,3%). O ganho em tempo é, portanto, de 25% dos ciclos por quadro e não de 46%, e a SDRAM já ocupa 58% dos ciclos. Reduzir o CPI pede menos acessos à SDRAM, não menos instruções.
 
-## 6. Como foi medido
+## 6. Como medir
 
-A medição na placa foi feita em 2026-11-18, com o binário `build-board-vm` (build `board` com `VIDEO=1 MEASURE=1`, a partir do PR #4 mais o relatório de 5 s e o reinício de inatividade, que ficam desligados no timedemo), e lida com `scripts/measure_report.py` sobre o `dump-ram` do bloco em `0x43000000`. O gabarito do Spike foi reconstruído e executado de novo para este documento.
+A medição na placa usa um build `board` com `VIDEO=1 MEASURE=1`, com o relatório de 5 s e o reinício por inatividade desligados no timedemo, e é lida com `scripts/measure_report.py` sobre o `dump-ram` do bloco em `0x43000000`. O gabarito do Spike vem de builds `layout` do mesmo código.
 
 ---
 

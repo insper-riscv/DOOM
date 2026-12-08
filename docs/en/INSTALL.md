@@ -50,7 +50,7 @@ PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand OND
 | `INTERACTIVE=1` | Turns on the PS/2 keyboard and the full game |
 | `PLATFORM_DIR=platform_doom` | Uses the platform runtime of this repository |
 
-The image comes out as `build-board/doom.bin`. `image.py` also prints the commands of the older load form, with `load-ram`, which this guide does not use.
+The image comes out as `build-board/doom.bin`. `image.py` then prints the SDRAM map and a block of commands, `riscv-tools load-ram` and `riscv-tools load-flash --image build-board/doom.bin --address 0x1000`, and with `SDFS=fatfs` a `load-ram` of the game only. That load block does not hold with the `.sof` of this guide, because the `load-flash` of `riscv-tools` fails on it (section 8). What writes the `doom.bin` is `scripts/load_flash.py`, in step 4 of section 6. The SDRAM map that `image.py` prints still holds.
 
 ## 4. Compiling the `.sof`
 
@@ -84,7 +84,7 @@ Formatting erases the whole card.
 sudo mkfs.vfat -F 32 -s 64 -n DOOM /dev/sdX1
 ```
 
-The game reads the card read-only and understands only FAT12, FAT16 and FAT32. An exFAT card shows no game in the menu. The full card guide, in Portuguese, is [CARTAO-FATFS.md](../pt-br/CARTAO-FATFS.md). Eject the card through the system before taking it to the board.
+The game reads the card read-only and understands only FAT12, FAT16 and FAT32. An exFAT card shows no game in the menu. The full card guide is [SDCARD-FATFS.md](SDCARD-FATFS.md). Eject the card through the system before taking it to the board.
 
 ## 6. Writing the game to the board
 
@@ -130,7 +130,7 @@ On the DE2-115 the `doom.bin` is the same, and the command of step 4 takes `de2-
 
 5. Program the `.sof` again, with the same command as step 3. The second programming resets the core, and the BOOT jumps to `0x1000`, where the game is already written.
 
-The DOOM menu shows on the monitor. Pick the game with the arrows or with `W` and `S`, and confirm with `Enter`, `E` or space. The keys are in [BOARD.md](BOARD.md), section 12.2.
+The DOOM menu shows on the monitor. Pick the game with the arrows or with `W` and `S`, and confirm with `Enter`, `E` or space. The keys are in [BOARD.md](BOARD.md), section 10.2.
 
 ## 7. Checking that the board is alive
 
@@ -152,7 +152,7 @@ If the command fails, the FPGA lost its configuration and steps 3 to 5 of sectio
 | Symptom | Likely cause | What to do |
 | :--- | :--- | :--- |
 | `jtagconfig` does not list the board | udev rule missing or loose cable | Section 2 and reconnect the cable |
-| `load-flash: this bitstream has no hold and CRC` | The write was made with `riscv-tools load-flash`, which asks for an `INFO` word that the debug port of this `.sof` does not have | Write with `scripts/load_flash.py`, as in section 6 |
+| `load-flash: this bitstream has no hold and CRC` | The write was made with `riscv-tools load-flash`, which asks for an `INFO` word that the debug port of this `.sof` does not have | Write with `scripts/load_flash.py`, as in section 6, and not with the command `image.py` prints |
 | Error `cocotb ... maximum Python version of 3.14` | `uv` picked Python 3.15 | Keep `--python 3.14` |
 | `the SDRAM is not initialized` | Wrong Virtual JTAG instance | Export `RV32_SDRAM_DEBUG_INSTANCE=3` |
 | Black screen after step 5 | Image not written or a check error | Repeat step 4 and read the check message |

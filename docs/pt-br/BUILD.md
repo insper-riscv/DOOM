@@ -10,7 +10,12 @@ Porta da `doomgeneric` (GPL-2.0) para `-march=rv32im -mabi=ilp32`, sem A, sem C 
 uv run fetch.py
 ```
 
-O script clona `github.com/ozkl/doomgeneric` em `doomgeneric/` no commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` e baixa a `doom1.wad` shareware de `github.com/Doom-Utils/shareware-collection` (pasta `Doom 1.9`) para `doom1.wad`. Em seguida confere os hashes da WAD.
+O script executa estes passos no host, que precisa de `git`, `curl`, `unzip` e `docker`.
+
+1. Clona `github.com/ozkl/doomgeneric` em `doomgeneric/` no commit `e257a09527062bfb986b6e5e0780839b6cbd5b71` e aplica, em ordem, `patches/doomgeneric-speed.patch`, `patches/doomgeneric-speed2.patch` e todos os `patches/doomgeneric-speed3-*.patch`, em ordem alfabética.
+2. Baixa o FatFs R0.15a para `fatfs/`, com o SHA-256 conferido.
+3. Baixa o runtime da plataforma `doom` do Insper-RISC-V, no commit fixado, para `Insper-RISC-V/`.
+4. Sem `--wad-dir`, baixa a `doom1.wad` shareware de `github.com/Doom-Utils/shareware-collection` (pasta `Doom 1.9`) para `doom1.wad` e confere o SHA-256 e o SHA-1 dela, que seguem na tabela.
 
 | Item | Valor |
 | :--- | :--- |
@@ -30,10 +35,16 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 
 | Variável | Padrão | Significado |
 | :--- | :--- | :--- |
+| `MODE` | `single` | `single` (uma WAD, sem menu nem cartão) ou `sd` (menu e WADs no cartão, para a placa); ver a seção 2.1 do [README.md](../../README.md) |
 | `OPT` | `-O2` | Nível de otimização |
 | `TARGET` | `spike` | `spike`, `layout` ou `board` (ver [PLACA.md](PLACA.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Pasta da plataforma `doom`, só no alvo `board` |
 | `OUT` | `build` (`build-$TARGET` nos outros alvos) | Pasta de saída |
+| `HUD` | o valor de `INTERACTIVE` | `1` desenha o contador de fps no canto da tela, só com `VIDEO=1` e nunca com `MEASURE=1`; `force` desenha também com `MEASURE=1` |
+| `WAD_SET` | `doom doom2 plutonia master` | Jogos do menu, com `MENU=1`; o `bench.py` usa outro padrão (ver [BENCHMARK.md](BENCHMARK.md)) |
+| `MENU_AUTO` | 0 | `1`, com `MENU=1`, escolhe o jogo `MENU_AUTO_GAME` sem teclado e roda o `-timedemo` de `MENU_AUTO_DEMO` |
+| `MENU_AUTO_GAME` | 0 | Posição do jogo no menu (0 é o primeiro) |
+| `MENU_AUTO_DEMO` | `demo1` | Demo do `-timedemo`, `demo1` a `demo3` |
 | `RAM_ORIGIN` | `0x40000000` | Origem da RAM |
 | `RAM_LENGTH` | `0x04000000` | Comprimento da RAM (64 MiB) |
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Imagem do container |
@@ -46,20 +57,26 @@ Para rodar já dentro de um container `dev_tools` com a pasta do projeto em `/w`
 ./run.sh
 ```
 
-A execução leva cerca de 30 segundos, roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `build/spike.out` e `build/spike.err` e termina com erro se o CRC-32 do último quadro diferir do gabarito.
+A execução roda `doom -iwad doom1.wad -timedemo demo1`, grava a saída em `build/spike.out` e `build/spike.err` e termina com erro se o CRC-32 do último quadro diferir do gabarito.
 
-## 4. Resultado de referência (gabarito do D1)
+| Variável | Padrão | Significado |
+| :--- | :--- | :--- |
+| `TARGET` | `spike` | `spike` ou `layout`; o `board` não roda no Spike |
+| `OUT` | `build` (`build-$TARGET` no `layout`) | Pasta do `doom.elf` e da saída |
+| `EXPECTED_CRC32` | `67371a4f` | CRC-32 do último quadro que a execução tem de imprimir; um build com `VIDEO=1` pede `7b28220e` |
+
+## 4. Resultado de referência
 
 | Medida | Valor |
 | :--- | :--- |
-| Término | O `-timedemo` imprime `timed 5026 gametics in 5582 realtics` e encerra |
+| Término | O `-timedemo` imprime `timed 5026 gametics in 4833 realtics` e encerra |
 | Quadros entregues a `DG_DrawFrame` | 5065 |
-| Instruções retiradas | 15994539968 |
-| Instruções por quadro (média entre o primeiro e o último) | 3147534 |
+| Instruções retiradas | 13817333080 |
+| Instruções por quadro (média entre o primeiro e o último) | 2725483 |
 | CRC-32 do último quadro (320x200 XRGB de 32 bits, bytes em ordem de memória) | `67371a4f` |
 | Reprodutibilidade | Duas execuções geram saída idêntica |
 
-O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 instrução por ciclo), por isso o `fps` impresso pelo jogo (31,5) vale só para esse modelo.
+O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 instrução por ciclo), por isso o `fps` impresso pelo jogo (36,4) vale só para esse modelo.
 
 ## 5. Formato do binário e endereços
 
@@ -67,7 +84,7 @@ O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 ins
 | :--- | :--- |
 | Formato | ELF32 RISC-V, carregado pelo Spike |
 | RAM única (código, constantes, WAD, dados, bss, heap e pilha) | origem `RAM_ORIGIN`, comprimento `RAM_LENGTH` (`0x40000000` e 64 MiB) |
-| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 241648 / 102952 / 4196020 / 59796 / 244056 bytes |
+| `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
 | Pilha | 64 KiB no topo da RAM |
 | Origem e comprimento | símbolos `RAM_ORIGIN` e `RAM_LENGTH` em `port/link.ld`, definidos só ali |
 

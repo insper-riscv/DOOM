@@ -50,7 +50,7 @@ PLATFORM_DIR=platform_doom SDFS=fatfs MENU=1 VIDEO=1 INTERACTIVE=1 SD=demand OND
 | `INTERACTIVE=1` | Liga o teclado PS/2 e o jogo completo |
 | `PLATFORM_DIR=platform_doom` | Usa o runtime da plataforma deste repositório |
 
-A imagem sai em `build-board/doom.bin`. O `image.py` imprime também os comandos da forma antiga de carga, com `load-ram`, que não são usados neste guia.
+A imagem sai em `build-board/doom.bin`. O `image.py` imprime em seguida o mapa da SDRAM e um bloco de comandos, o `riscv-tools load-ram` e o `riscv-tools load-flash --image build-board/doom.bin --address 0x1000`, e com `SDFS=fatfs` um `load-ram` só do jogo. Esse bloco de carga não vale com o `.sof` deste guia, porque o `load-flash` do `riscv-tools` falha nele (seção 8). Quem grava o `doom.bin` é o `scripts/load_flash.py`, no passo 4 da seção 6. O mapa da SDRAM que o `image.py` imprime continua valendo.
 
 ## 4. Compilar o `.sof`
 
@@ -130,7 +130,7 @@ Na DE2-115 o `doom.bin` é o mesmo, e o comando do passo 4 recebe `de2-115` depo
 
 5. Programar o `.sof` de novo, com o mesmo comando do passo 3. A segunda programação zera o núcleo, e a BOOT salta para `0x1000`, onde o jogo já está gravado.
 
-O menu do DOOM aparece no monitor. Escolher o jogo com as setas ou com `W` e `S`, e confirmar com `Enter`, `E` ou espaço. As teclas estão em [PLACA.md](PLACA.md), seção 12.2.
+O menu do DOOM aparece no monitor. Escolher o jogo com as setas ou com `W` e `S`, e confirmar com `Enter`, `E` ou espaço. As teclas estão em [PLACA.md](PLACA.md), seção 10.2.
 
 ## 7. Conferir que a placa está viva
 
@@ -152,7 +152,7 @@ Se o comando falhar, o FPGA perdeu a configuração e os passos 3 a 5 da seção
 | Sintoma | Causa provável | O que fazer |
 | :--- | :--- | :--- |
 | `jtagconfig` não lista a placa | Regra udev ausente ou cabo solto | Seção 2 e reconectar o cabo |
-| `load-flash: this bitstream has no hold and CRC` | A gravação foi feita com o `riscv-tools load-flash`, que pede uma palavra `INFO` que a porta de depuração deste `.sof` não tem | Gravar com o `scripts/load_flash.py`, como na seção 6 |
+| `load-flash: this bitstream has no hold and CRC` | A gravação foi feita com o `riscv-tools load-flash`, que pede uma palavra `INFO` que a porta de depuração deste `.sof` não tem | Gravar com o `scripts/load_flash.py`, como na seção 6, e não com o comando que o `image.py` imprime |
 | Erro `cocotb ... maximum Python version of 3.14` | O `uv` escolheu o Python 3.15 | Manter `--python 3.14` |
 | `the SDRAM is not initialized` | Instância do Virtual JTAG errada | Exportar `RV32_SDRAM_DEBUG_INSTANCE=3` |
 | Tela preta depois do passo 5 | Imagem não gravada ou erro na conferência | Repetir o passo 4 e ler a mensagem de conferência |

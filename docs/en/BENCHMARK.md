@@ -1,6 +1,8 @@
 # DOOM benchmark on the DE0-CV
 
-This document defines how DOOM performance is measured on the board and records the results of the current state: fps, CPI and frequency. The numbers were measured on the DE0-CV with the SoC of the Insper-RISC-V `doom` platform, reading the WADs from the SD card.
+🌐 [Português](../pt-br/BENCHMARK.md) · [English](BENCHMARK.md)
+
+This document defines how DOOM performance is measured on the board and records the results: fps, CPI and frequency. The numbers were measured on the DE0-CV with the SoC of the Insper-RISC-V `doom` platform, reading the WADs from the SD card.
 
 ## 1. Frequency and relation between the quantities
 
@@ -41,9 +43,12 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 | `TOOLS` | Tools clone (runs `riscv-tools` with `uv run --project`) |
 | `SOF` | `.sof` of the DOOM SoC at 100 MHz |
 | `LOAD_FLASH` | The platform `load_flash_nohold.py` |
-| `WAD_DIR` and `WAD_SET` | WADs and menu games, equal to those on the card in the board |
+| `WAD_DIR` and `WAD_SET` | WADs and menu games, equal to those on the card in the board; the default of `WAD_SET` here is `doom doom2 plutonia tnt master`, that of `build.py` and the README is `doom doom2 plutonia master` |
 | `SDFS` | `raw` (default) or `fatfs`, equal to the card in the board |
-| `DEMOS` | List `game:demo:name:hud` (default: the measurements of section 4) |
+| `DEMOS` | List `game:demo:name:hud`, where `game` is the position in the menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` goes from `demo1` to `demo3` and `hud` is `0` or `force` (default: the measurements of section 4) |
+| `STOP` | Frame at which the game ends the measurement (default 330) |
+| `MAX_WAIT` | Maximum number of 30 s waits per measurement (default 16) |
+| `OUT_DIR` | Folder of the dumps and the report (default `build-bench/resultado`) |
 | `CABLE` | JTAG cable, if there is more than one board |
 
 ```bash
@@ -52,9 +57,9 @@ LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
   uv run scripts/benchmark/bench.py
 ```
 
-Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh` and `port/doom_platform.h`: measurement at `0x43780000`, per-frame cycles 8 KiB after it, result at `0x43BFF000`.
+Each measurement takes about 15 minutes (the first-frame load from the card takes about 40 seconds). Dumps and reports go to `build-bench/resultado/`. `scripts/benchmark/analyze.py` also runs on its own over the dumps. The SDRAM addresses are those of `scripts/layout.sh`, `scripts/wads.py` and `port/doom_platform.h`. The benchmark build uses the menu, so the measurement block sits at `0x43780000` (the value `wads.py` writes to `wads.env`), with the per-frame cycles 8 KiB after it and the result at `0x43BFF000`. In a build without the menu, the `MEASURE_ADDR` of `scripts/layout.sh` is `0x43000000`.
 
-## 4. Results of the current state
+## 4. Results
 
 Measured at 100 MHz, with the raw SD card, the HUD off and the final image (`-O3 -funroll-loops -flto`). The "window" columns are the fps of the 100-frame windows, and the others use the cycles of each frame, from 101 to 329.
 
@@ -69,7 +74,7 @@ Measured at 100 MHz, with the raw SD card, the HUD off and the final image (`-O3
 | TNT `demo1` | 38.4 | 39.4 | 2.77 | 2.81 |
 | DOOM II `demo3` | no data (empty block) | no data | | |
 
-The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in that run). From Spike, `demo3` executes 1,053,737 instructions per frame, which with the 3.15 million cycles per frame of the board gives a CPI of about 2.98.
+The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in that run). From Spike, with the build measured on the board, `demo3` executes 1,053,737 instructions per frame, which with the 3.15 million cycles per frame of the board gives a CPI of about 2.98.
 
 ### 4.2. fps per frame
 
@@ -81,7 +86,7 @@ The CPI of DOOM II `demo3` was not read (the snapshot block came back empty in t
 | Plutonia `demo1` | 36.1 | 19.2 | 31.4 | 122 of 229 (53 %) |
 | DOOM II `demo3` | 31.8 | 24.8 | 29.3 | 194 of 229 (85 %) |
 
-Ultimate DOOM `demo1` and DOOM II `demo1` were measured by window only, before the per-frame measurement existed.
+Ultimate DOOM `demo1` and DOOM II `demo1` were measured by 100-frame window only.
 
 ### 4.3. Reading the results
 

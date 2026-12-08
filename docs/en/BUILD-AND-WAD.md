@@ -1,5 +1,7 @@
 # Build and the WAD file
 
+🌐 [Português](../pt-br/COMPILACAO-E-WAD.md) · [English](BUILD-AND-WAD.md)
+
 ## 1. Build time
 
 Measured on the development workstation, with the GCC of the `dev_tools` container, with no object cache (the output folder is deleted before each run) and the container image already pulled.

@@ -2,7 +2,7 @@
 
 🌐 [Português](CONTRIBUTING.md) · [English](CONTRIBUTING.en.md)
 
-Este documento define as regras de contribuição ao repositório `DOOM`, a porta do DOOM para o processador do projeto Insper-RISC-V. As regras de código por linguagem são as dos [guias de contribuição da organização](https://github.com/insper-riscv/.github/tree/main/contributing), e este documento acrescenta o que é só deste repositório.
+Este documento define as regras de contribuição ao repositório `DOOM`, a porta do DOOM para o processador do projeto Insper-RISC-V. As regras de código por linguagem são as dos [guias de contribuição da organização](https://github.com/insper-riscv/.github/tree/main/contributing/pt-br), e este documento acrescenta o que é só deste repositório.
 
 ## 1. Guias por Linguagem
 
