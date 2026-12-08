@@ -20,7 +20,7 @@ jobs:
   # the tree that was tested, because main did not move in between; the jobs below are skipped.
   # Any doubt (no match, API error) runs everything.
   reuse:
-    name: reuse
+    name: "CI: Reuse"
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -69,9 +69,9 @@ jobs:
           fi
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
-  # The job id and name are the status check the default-branch ruleset requires, so they must not change.
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   python-static-analysis:
-    name: python-static-analysis
+    name: "Python: Lint"
     needs: reuse
     if: ${{ needs.reuse.outputs.skip != 'true' }}
     runs-on: ubuntu-26.04
@@ -91,9 +91,9 @@ jobs:
       - name: Guides of the organization (python)
         run: riscv-tools --root . check-guides --lang python
 
-  # The job id and name are the status check the default-branch ruleset requires, so they must not change.
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   c-static-analysis:
-    name: c-static-analysis
+    name: "C: Lint"
     needs: reuse
     if: ${{ needs.reuse.outputs.skip != 'true' }}
     runs-on: ubuntu-26.04
@@ -114,9 +114,9 @@ jobs:
       - name: Guides of the organization (c-cpp)
         run: riscv-tools --root . check-guides --lang c-cpp
 
-  # The job id and name are the status check the default-branch ruleset requires, so they must not change.
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   shell-static-analysis:
-    name: shell-static-analysis
+    name: "Shell: Lint"
     needs: reuse
     if: ${{ needs.reuse.outputs.skip != 'true' }}
     runs-on: ubuntu-26.04
@@ -133,9 +133,9 @@ jobs:
       - name: Guides of the organization (bash)
         run: riscv-tools --root . check-guides --lang bash
 
-  # The job id and name are the status check the default-branch ruleset requires, so they must not change.
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   markdown-static-analysis:
-    name: markdown-static-analysis
+    name: "Markdown: Lint"
     needs: reuse
     if: ${{ needs.reuse.outputs.skip != 'true' }}
     runs-on: ubuntu-26.04
@@ -152,9 +152,9 @@ jobs:
       - name: Guides of the organization (markdown)
         run: riscv-tools --root . check-guides --lang markdown
 
-  # The job id and name are the status check the default-branch ruleset requires, so they must not change.
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   spike-layout:
-    name: spike-layout
+    name: "DOOM: Spike-Layout"
     needs: reuse
     if: ${{ needs.reuse.outputs.skip != 'true' && fromJSON(needs.reuse.outputs.gates)['spike-layout'].skip != 'true' }}
     runs-on: ubuntu-26.04
