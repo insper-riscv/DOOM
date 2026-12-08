@@ -31,7 +31,7 @@ em que $f = 100$ MHz, $I_q$ é o número de instruções por quadro e CPI é o n
 
 O fps medido é o do `-timedemo`: o jogo roda o demo sem esperar o relógio, então o valor é o que o hardware consegue, e não o que a tela mostra. Na partida normal o motor limita a 35 quadros por segundo.
 
-As medidas pulam os primeiros 100 quadros, que incluem a leitura inicial dos WADs pelo cartão e rodam a 12 a 17 fps. O HUD de FPS fica desligado nas medições, porque desenhar no quadro muda as instruções contadas.
+As medidas pulam os primeiros 100 quadros, que incluem a leitura inicial dos WADs pelo cartão e rodam a 12 a 17 fps. O HUD de FPS fica desligado nas medições (`HUD` não definido), porque desenhar no quadro muda as instruções contadas e o CRC-32 do último quadro. Para ver o contador nas demos do menu, a build leva `HUD=1`; os números dessa build não valem como medição.
 
 ## 3. Como rodar
 

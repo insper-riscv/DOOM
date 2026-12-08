@@ -156,10 +156,11 @@ static void PaletteConvert(void) {
 #ifdef DOOM_FPS_HUD
 /*
  * Indicador de FPS em amarelo no canto superior direito, como o do Fraps (HUD=1
- * no build.py; a imagem da placa o liga por padrao). Mostra os quadros por
- * segundo do ultimo segundo. O desenho entra depois do CRC dos quadros, que nao
- * o enxerga. No jogo normal o numero nunca passa dos 35 tics por segundo do
- * DOOM.
+ * no build.py; a imagem da placa o liga por padrao, e HUD=1 o liga tambem nas
+ * demos de uma build MEASURE=1). Mostra os quadros por segundo do ultimo
+ * segundo. O desenho entra depois do CRC dos primeiros quadros, que nao o
+ * enxerga; o CRC do ultimo quadro de uma build com HUD o inclui. No jogo
+ * normal o numero nunca passa dos 35 tics por segundo do DOOM.
  */
 /* Glifos 3x5, uma linha de 3 bits por tres bits da palavra (linha de cima nos
  * bits altos) */

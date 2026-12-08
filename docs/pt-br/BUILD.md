@@ -40,7 +40,7 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 | `TARGET` | `spike` | `spike`, `layout` ou `board` (ver [PLACA.md](PLACA.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Pasta da plataforma `doom`, só no alvo `board` |
 | `OUT` | `build` (`build-$TARGET` nos outros alvos) | Pasta de saída |
-| `HUD` | o valor de `INTERACTIVE` | `1` desenha o contador de fps no canto da tela, só com `VIDEO=1` e nunca com `MEASURE=1`; `force` desenha também com `MEASURE=1` |
+| `HUD` | o valor de `INTERACTIVE` | `1` desenha o contador de fps no canto da tela, só com `VIDEO=1`; sem a variável, o contador só aparece com `INTERACTIVE=1` e nunca com `MEASURE=1`. `HUD=1` com `MEASURE=1` mostra o contador também nas demos do menu (`MODE=sd`), mas o contador entra no quadro e muda o CRC-32 do último quadro; `force` equivale a `1`. `HUD=0` desliga |
 | `WAD_SET` | `doom doom2 plutonia master` | Jogos do menu, com `MENU=1`; o `bench.py` usa outro padrão (ver [BENCHMARK.md](BENCHMARK.md)) |
 | `MENU_AUTO` | 0 | `1`, com `MENU=1`, escolhe o jogo `MENU_AUTO_GAME` sem teclado e roda o `-timedemo` de `MENU_AUTO_DEMO` |
 | `MENU_AUTO_GAME` | 0 | Posição do jogo no menu (0 é o primeiro) |

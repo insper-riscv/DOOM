@@ -31,7 +31,7 @@ where $f = 100$ MHz, $I_f$ is the number of instructions per frame and CPI is th
 
 The measured fps is the `-timedemo` one: the game runs the demo without waiting for the clock, so the value is what the hardware can do and not what the screen shows. In normal play the engine caps at 35 frames per second.
 
-The measurements skip the first 100 frames, which include the initial WAD read from the card and run at 12 to 17 fps. The FPS HUD is off during measurements, because drawing in the frame changes the counted instructions.
+The measurements skip the first 100 frames, which include the initial WAD read from the card and run at 12 to 17 fps. The FPS HUD is off during measurements (`HUD` unset), because drawing in the frame changes the counted instructions and the CRC-32 of the last frame. To see the counter in the menu demos, build with `HUD=1`; the numbers of that build do not count as a measurement.
 
 ## 3. How to run
 
