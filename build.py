@@ -558,18 +558,23 @@ def apply_interactive(build: Build) -> None:
 def apply_hud(build: Build) -> None:
     """Liga o HUD de FPS no canto da tela.
 
-    O padrão é ligado no modo interativo com vídeo e desligado nas
-    medições, que não podem ter o desenho no quadro.
+    Sem `HUD`, o padrão é ligado no modo interativo com vídeo e
+    desligado nas medições, que não podem ter o desenho no quadro.
+    `HUD=1` (ou `force`) liga o HUD também numa medição, e o contador
+    aparece nas demos do menu; o CRC-32 do último quadro muda, pois o
+    contador fica desenhado no quadro.
 
     Parameters
     ----------
     build : Build
         Estado do build.
     """
-    hud = env("HUD") or env("INTERACTIVE", "0")
-    forced = hud == "force"
-    plain = hud == "1" and not is_on("MEASURE")
-    if is_on("VIDEO") and (forced or plain):
+    hud = env("HUD")
+    if hud:
+        wanted = hud in ("1", "force")
+    else:
+        wanted = is_on("INTERACTIVE") and not is_on("MEASURE")
+    if is_on("VIDEO") and wanted:
         build.flags.add_port("-DDOOM_FPS_HUD")
 
 
