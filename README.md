@@ -17,7 +17,7 @@ Só código escrito para este projeto, sob Apache 2.0.
 | `platform_doom/` | Runtime da plataforma `doom` (relógio, saída do Spike, mapa de memória e `stdio`), que `PLATFORM_DIR=platform_doom` usa |
 | `port/` | Camada de plataforma (`DG_*`), backend de WAD em memória, runtime e linker script |
 | `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
-| `docs/` | Documentação de build e do gabarito, em `pt-br` e `en` |
+| `docs/` | Documentação de build, do gabarito e dos demos pelo menu com teclas pelo JTAG (`DEMOS-JTAG.md`), em `pt-br` e `en` |
 
 ## 2. Uso rápido
 
@@ -154,10 +154,10 @@ O FatFs é do ChaN e tem licença própria permissiva, de uso livre em projetos 
 | :--- | :--- |
 | Seta para cima ou W | Item anterior |
 | Seta para baixo ou S | Próximo item |
-| Seta esquerda ou A | Na lista do Master Levels, vai para a coluna da esquerda |
-| Seta direita ou D | Na lista do Master Levels, vai para a coluna da direita |
-| Enter, E ou espaço | Escolhe o jogo; em "Master Levels", abre a lista; na lista, abre a fase |
-| Esc ou Backspace | Na lista do Master Levels, volta à escolha do jogo |
+| Seta esquerda ou A | Nas listas do Master Levels e dos demos, vai para a coluna da esquerda |
+| Seta direita ou D | Nas listas do Master Levels e dos demos, vai para a coluna da direita |
+| Enter, E ou espaço | Escolhe o jogo; em "Master Levels", abre a lista; na lista, abre a fase; em "DEMOS", abre a lista de demos e roda a escolhida |
+| Esc ou Backspace | Nas listas do Master Levels e dos demos, volta à escolha do jogo |
 
 ### 5.2. Teclas do jogo
 
