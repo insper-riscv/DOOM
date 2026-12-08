@@ -772,11 +772,39 @@ static void LoadingBegin(const char* name) {
 #endif
 }
 
+#ifdef DOOM_SD_DEMAND
+/* Palavras do bloco de resultado com o instantaneo do cartao no primeiro
+ * quadro. */
+enum {
+    kLoadBlocks = 17,
+    kLoadReadCalls = 18,
+    kLoadWaitUs = 19,
+    kLoadMaxReadUs = 20,
+    kLoadMs = 21
+};
+#endif
+
 /* Encerra a tela de carga. */
 void DoomMenuLoadingEnd(void) {
     loading_active = 0;
 #if defined(DOOM_SD_LOAD) || defined(DOOM_SD_DEMAND)
     doom_sd_progress_cb = NULL;
+#endif
+#ifdef DOOM_SD_DEMAND
+    {
+        /* O cartao ate o primeiro quadro (a carga da fase), nas palavras 17 a
+         * 21 do bloco de resultado: o que vem depois e o cartao durante o
+         * jogo (a diferenca para o fim da execucao). */
+        volatile uint32_t* result =
+            (volatile uint32_t*)(uintptr_t)DOOM_RESULT_ADDR;
+        const struct DoomSdStats* st = DoomSdStats();
+
+        result[kLoadBlocks] = st->blocks;
+        result[kLoadReadCalls] = st->read_calls;
+        result[kLoadWaitUs] = st->wait_us;
+        result[kLoadMaxReadUs] = st->max_read_us;
+        result[kLoadMs] = DG_GetTicksMs();
+    }
 #endif
 }
 
