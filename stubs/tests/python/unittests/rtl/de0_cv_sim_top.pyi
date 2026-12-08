@@ -1,6 +1,0 @@
-"""Stub mínimo do topo de simulação da DE0-CV do Insper-RISC-V."""
-
-from typing import Any
-
-async def start(dut: Any) -> None: ...
-async def sdram_word(dut: Any, index: int) -> int: ...

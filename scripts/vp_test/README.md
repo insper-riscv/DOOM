@@ -1,6 +1,6 @@
 # Teste de vídeo e teclado da plataforma doom
 
-[English](README.en.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 ## 1. Função
 

@@ -1,6 +1,6 @@
 # DOOM on Insper-RISC-V
 
-[Português](README.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 A port of the original DOOM (shareware, `doom1.wad`) to the pipelined RV32IM processor of the [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V) project, on the DE0-CV board, with VGA output and PS/2 keyboard input.
 

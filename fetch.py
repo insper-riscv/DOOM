@@ -10,17 +10,19 @@ Baixa a doomgeneric (commit fixado) em doomgeneric/, o FatFs R0.15a
 (SHA-256 fixado, forma sdcard_FatFs) em fatfs/, o runtime da plataforma
 doom (commit fixado do Insper-RISC-V) em Insper-RISC-V/ e, se você não
 indicar as suas WADs, a doom1.wad shareware v1.9 em doom1.wad,
-conferindo o SHA-256 e o SHA-1 da WAD. Precisa de git, curl e unzip no
+conferindo o SHA-256 e o SHA-1 da WAD. Precisa de git e curl no
 host.
 
 Uso: uv run fetch.py [--wad-dir PASTA]
 """
 
+import fnmatch
 import hashlib
 import os
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 # Commit da doomgeneric (GPL-2.0) usado na porta.
@@ -85,7 +87,7 @@ Baixa a doomgeneric (commit fixado) em doomgeneric/, o FatFs R0.15a \
 (commit fixado do Insper-RISC-V) em Insper-RISC-V/ e, se voce nao indicar \
 as suas WADs, a doom1.wad
 shareware v1.9 em doom1.wad, conferindo o SHA-256 e o SHA-1 da WAD.
-Precisa de git, curl e unzip no host.
+Precisa de git e curl no host.
 
 Uso: uv run fetch.py [--wad-dir PASTA]
   --wad-dir PASTA  usa as WADs que estao em PASTA (doom.wad, doom2.wad, \
@@ -303,18 +305,19 @@ def fetch_fatfs() -> int:
     Returns
     -------
     int
-        Código de saída: 0 se está tudo certo, 1 se falta o unzip.
+        Código de saída: 0 se o FatFs está em fatfs/.
     """
     if Path("fatfs/source/ff.c").is_file():
         return 0
-    if shutil.which("unzip") is None:
-        return fail("unzip ausente (precisa dele para o FatFs)")
     shutil.rmtree("fatfs", ignore_errors=True)
     Path("fatfs.zip").unlink(missing_ok=True)
     run("curl", "-fsSL", "-o", "fatfs.zip", FATFS_URL)
     check_hash(Path("fatfs.zip"), "sha256", FATFS_SHA256)
     Path("fatfs").mkdir()
-    run("unzip", "-q", "fatfs.zip", "-d", "fatfs", "-x", *FATFS_EXCLUDES)
+    with zipfile.ZipFile("fatfs.zip") as archive:
+        for name in archive.namelist():
+            if not any(fnmatch.fnmatch(name, g) for g in FATFS_EXCLUDES):
+                archive.extract(name, "fatfs")
     Path("fatfs.zip").unlink(missing_ok=True)
     return 0
 

@@ -1,6 +1,6 @@
 # Estudo de caches do DOOM sobre traces do Spike
 
-[English](README.en.md)
+🌐 [Português](README.md) · [English](README.en.md)
 
 ## 1. Função
 
