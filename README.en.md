@@ -186,6 +186,8 @@ In the menus of the game itself the four arrows navigate, and W S A D and E act 
 
 Every change enters through a Pull Request to `main`. The general rules of the organization are in [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V/blob/main/CONTRIBUTING.en.md).
 
+The CI of every Pull Request runs the organization guides for Python, C, shell and Markdown and runs the game on Spike, checking the CRC-32 of the last frame.
+
 ## 7. Licenses
 
 The code in this repository is Apache 2.0 (`LICENSE` file). `doomgeneric` and the DOOM code are GPL-2.0 and are not kept in this repository. `fetch.py` downloads them at build time.

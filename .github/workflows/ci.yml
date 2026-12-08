@@ -1,0 +1,193 @@
+name: ci
+
+on:
+  # Push só na main: em outra branch o pull_request já roda o mesmo workflow.
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Reuses the pull request result: a push to main whose merge commit joins a head that this same
+  # workflow already passed in a run that started after the first parent (the base) existed, holds
+  # the tree that was tested, because main did not move in between; the jobs below are skipped.
+  # Any doubt (no match, API error) runs everything.
+  reuse:
+    name: "CI: Reuse"
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      skip: ${{ steps.lookup.outputs.skip }}
+      images: ${{ steps.plan.outputs.images }}
+      gates: ${{ steps.plan.outputs.gates }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # The CI images (tag latest) and, for each gate, the key of its inputs: a gate whose
+      # key already has a pass (artifact ci-pass-<gate>-<key>) is skipped, whatever the commit, branch or event.
+      - name: Read the image digests and look for a pass of the same inputs
+        id: plan
+        uses: insper-riscv/Infra/.github/actions/ci-plan@main
+        with:
+          gates: |
+            spike-layout|ci-elf|!docs/** !**/*.md !LICENSE !AUTHORS* !CITATION.cff !codeclone.baseline.json !.github/workflows/version-bump.yml !.github/workflows/tree.yml !scripts/benchmark/** !scripts/cache_estudo/** !scripts/vp_test/** !scripts/sd_test/**
+
+      - name: Look for a passed pull request run of the same tree
+        id: lookup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: ${{ github.workflow }}
+        run: |
+          skip=false
+          if [ "$EVENT" = push ]; then
+            parents=$(gh api "repos/$REPO/commits/$SHA" --jq '[.parents[].sha] | join(" ")' || true)
+            read -r base head extra <<< "$parents"
+            if [ -n "${head:-}" ] && [ -z "${extra:-}" ]; then
+              basedate=$(gh api "repos/$REPO/commits/$base" --jq '.commit.committer.date' || true)
+              export BASEDATE="${basedate:-9999}"
+              found=$(gh api "repos/$REPO/actions/runs?head_sha=$head&event=pull_request&status=success&per_page=100" \
+                --jq '[.workflow_runs[] | select(.name == $ENV.WORKFLOW and .created_at >= $ENV.BASEDATE)] | length' || echo 0)
+              if [ "${found:-0}" -gt 0 ]; then
+                skip=true
+                echo "::notice::Reusing the passed pull request run of $head over base $base."
+              fi
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
+  python-static-analysis:
+    name: "Python: Lint"
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Install the project
+        run: uv sync --locked
+
+      - name: Guides of the organization (python)
+        run: riscv-tools --root . check-guides --lang python
+
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
+  c-static-analysis:
+    name: "C: Lint"
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # doomgeneric, FatFs and the platform runtime: clang-tidy reads their headers (paths.yaml).
+      - name: Download the third-party sources
+        run: uv run fetch.py
+
+      - name: Guides of the organization (c-cpp)
+        run: riscv-tools --root . check-guides --lang c-cpp
+
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
+  shell-static-analysis:
+    name: "Shell: Lint"
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Guides of the organization (bash)
+        run: riscv-tools --root . check-guides --lang bash
+
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
+  markdown-static-analysis:
+    name: "Markdown: Lint"
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Trust the workspace for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Guides of the organization (markdown)
+        run: riscv-tools --root . check-guides --lang markdown
+
+  # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
+  spike-layout:
+    name: "DOOM: Spike-Layout"
+    needs: reuse
+    if: ${{ needs.reuse.outputs.skip != 'true' && fromJSON(needs.reuse.outputs.gates)['spike-layout'].skip != 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    # The image carries the RISC-V GCC and Spike, so build.py and run.sh do not open docker.
+    container:
+      image: ${{ fromJSON(needs.reuse.outputs.images)['ci-elf'] }}
+    env:
+      DOOM_IN_CONTAINER: "1"
+      TARGET: layout
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Download the third-party sources and the shareware WAD
+        run: uv run fetch.py
+
+      - name: Build the layout image
+        run: uv run build.py
+
+      - name: Run on Spike and check the CRC-32 of the last frame
+        run: |
+          ./run.sh | tee spike.log
+          grep -F 'CRC-32 confere com o gabarito: 67371a4f' spike.log
+
+      - name: Record the pass of these inputs
+        # Only reached when every step above passed: a later run with the same key skips this gate.
+        env:
+          KEY: ${{ fromJSON(needs.reuse.outputs.gates)['spike-layout'].key }}
+        run: echo "$KEY" > ci-pass.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ fromJSON(needs.reuse.outputs.gates)['spike-layout'].artifact }}
+          path: ci-pass.txt
+          overwrite: true
