@@ -186,7 +186,7 @@ Nos menus do próprio jogo as quatro setas navegam, e W S A D e E fazem o papel 
 
 Cada alteração entra por Pull Request para a `main`. As regras gerais da organização estão em [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V/blob/main/CONTRIBUTING.md).
 
-O CI de cada Pull Request roda os guias da organização para Python, C, shell e Markdown e executa o jogo no Spike, conferindo o CRC-32 do último quadro.
+O CI de cada Pull Request roda os guias da organização para Python, C, shell e Markdown, executa o jogo no Spike, conferindo o CRC-32 do último quadro, e exige a subida de versão quando o pull request muda código (`Repository: Version-Bump`).
 
 ## 7. Licenças
 

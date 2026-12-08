@@ -44,6 +44,8 @@ uv run fetch.py && uv run build.py && ./run.sh   # Builds and checks the CRC-32 
 
 The run ends with `CRC-32 confere com o gabarito: 67371a4f`. In addition, each changed file passes the verification section of its language guide (`clang-format` and `clang-tidy` for C, `shellcheck` and `shfmt` for Bash, `ruff`, `pyright` and the other tools for Python, and the Markdown checks).
 
+The CI runs the checks `Python: Lint`, `C: Lint`, `Shell: Lint` and `Markdown: Lint` (the organization guides by language), `DOOM: Spike-Layout` (the run above), `CI: Reuse` (reuses the result of an earlier pass over the same inputs) and `Repository: Version-Bump` (a pull request that changes code raises the version in `pyproject.toml` and `uv.lock`).
+
 ---
 
 Copyright 2026 Insper. Licensed under the [Apache License, Version 2.0](LICENSE).
