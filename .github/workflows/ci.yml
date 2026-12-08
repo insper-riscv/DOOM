@@ -60,7 +60,7 @@ jobs:
               basedate=$(gh api "repos/$REPO/commits/$base" --jq '.commit.committer.date' || true)
               export BASEDATE="${basedate:-9999}"
               found=$(gh api "repos/$REPO/actions/runs?head_sha=$head&event=pull_request&status=success&per_page=100" \
-                --jq '[.workflow_runs[] | select(.name == $ENV.WORKFLOW and .created_at >= $ENV.BASEDATE)] | length' || echo 0)
+                --jq "[.workflow_runs[] | select(.name == \$ENV.WORKFLOW and .created_at >= \$ENV.BASEDATE)] | length" || echo 0)
               if [ "${found:-0}" -gt 0 ]; then
                 skip=true
                 echo "::notice::Reusing the passed pull request run of $head over base $base."
