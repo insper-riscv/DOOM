@@ -21,6 +21,15 @@
 #include <stdio.h>
 
 #include "doomgeneric.h"
+#ifdef DOOM_MENU
+#include "doom_menu.h"
+#include "doomkeys.h"
+
+/* Substituto de I_Quit (port/doom_runtime.c): volta ao menu de escolha. O
+ * rótulo __asm__ (extensão do GCC, sem equivalente na norma) mantém o símbolo
+ * __wrap_I_Quit. */
+void WrapIQuit(void) __asm__("__wrap_I_Quit");
+#endif
 #ifdef DOOM_TEST_KEYS
 #include "d_event.h"
 #include "d_ticcmd.h"
@@ -313,6 +322,33 @@ int DG_GetKey(int* pressed, unsigned char* key) {
     /* Teclado PS/2 do KBD: le os bytes pendentes e entrega um evento da fila
      * por chamada */
     DoomKbdPoll();
+#ifdef DOOM_MENU
+    {
+        /* Comando do computador pelo JTAG (caixa de teclas, palavra 3): 'q'
+         * volta ao menu como o Quit Game; 'x' entrega F10 e Y ao jogo, uma
+         * tecla por chamada (aperta e solta cada uma). */
+        static int seq;
+        static const unsigned char quit_keys[4] = {KEY_F10, KEY_F10, 'y', 'y'};
+        volatile uint32_t* box =
+            (volatile uint32_t*)(uintptr_t)DOOM_MENU_KEYBOX_ADDR;
+        uint32_t cmd = box[3];
+
+        if (seq == 0 && cmd == 'q') {
+            box[3] = 0u;
+            WrapIQuit();
+        }
+        if (seq == 0 && cmd == 'x') {
+            box[3] = 0u;
+            seq = 1;
+        }
+        if (seq != 0) {
+            *pressed = (seq == 1 || seq == 3);
+            *key = quit_keys[seq - 1];
+            seq = (seq == 4) ? 0 : seq + 1;
+            return 1;
+        }
+    }
+#endif
     return DoomKbdPop(pressed, key);
 #elif defined(DOOM_TEST_KEYS)
     /*
