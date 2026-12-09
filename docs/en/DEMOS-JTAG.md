@@ -56,7 +56,28 @@ With `SD=demand`, the result block (`DOOM_RESULT_ADDR`) carries the card statist
 
 The difference between the end of the run (words 11 to 15) and the instant of the first frame (words 17 to 20) is the card during play. The restart that returns to the menu clears the magic of the result block, and the copy at `0x43BFF600` (24 words) keeps the full result for the computer to read afterwards.
 
-## 4. Before and after
+## 4. FPS counter history
+
+With the FPS counter on (`DOOM_FPS_HUD`, the default of the interactive image with video, or `HUD=1`; see `docs/en/BUILD.md`), the game writes each value the counter shows to the SDRAM, so the computer can read it over JTAG and compare it with what is on screen. The history starts at `0x43BE0000` (`DOOM_FPS_HIST_ADDR`, which the build can override) and takes 258 words, up to `0x43BE0408`.
+
+| Word | Content |
+| ---: | :--- |
+| 0 | How many samples were written so far; the game clears it on the first write |
+| 1 | The last value shown |
+| 2 to 257 | Ring of 256 samples, sample number `n` at word `2 + n % 256` |
+
+Each sample is `(seconds since boot << 16) | fps shown`. The game writes one per second, at the instant the counter closes its 1 s window and starts showing the new value. After 256 samples the ring restarts at word 2, and word 0 keeps counting.
+
+The region is free in the SDRAM map (`scripts/layout.sh` and `docs/en/BOARD.md`). It starts where the cache scratch window ends (`0x43BE0000`) and finishes before the stack (`0x43BEF000` to `0x43BFF000`), the console log ring (`0x43BF0000`), the result block (`0x43BFF000`) and the key box (`0x43BFF400`). The word address is `(0x43BE0000 - 0x40000000) / 4 = 15695872`.
+
+```bash
+riscv-tools dump-ram fps.mif --start-word 15695872 --words 258   # through riscv-tools
+read 15695872 258                                               # in sdram_dbg.tcl
+```
+
+Without `DOOM_FPS_HUD` the code is not compiled and the region is not touched.
+
+## 5. Before and after
 
 Measured on the DE2-115, with the FAT32 card and the `SDFS=fatfs` image.
 
