@@ -1,6 +1,6 @@
 [project]
 name = "doom"
-version = "0.1.0"
+version = "0.1.1"
 description = "Porta do DOOM para o processador Insper-RISC-V: scripts de apoio."
 license = "Apache-2.0"
 requires-python = ">=3.14,<3.15"
