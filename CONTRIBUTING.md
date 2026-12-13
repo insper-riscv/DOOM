@@ -11,8 +11,8 @@ O repositório contém código nas linguagens abaixo, e cada uma segue o guia co
 | Linguagem | Onde aparece | Guia |
 | :--- | :--- | :--- |
 | C | `port/`, `platform_doom/runtime/`, `scripts/` | [c.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/c.md) |
-| Bash | `run.sh` e `scripts/*.sh` | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/bash.md) |
-| Python | `scripts/*.py` e subpastas | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md) |
+| Bash | `run.sh`, `scripts/*.sh` e `scripts/vp_test/build.sh` | [bash.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/bash.md) |
+| Python | `build.py`, `fetch.py`, `scripts/*.py` e subpastas | [python.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/python.md) |
 | Markdown | `README`, `CONTRIBUTING` e `docs/` | [markdown.md](https://github.com/insper-riscv/.github/blob/main/contributing/pt-br/markdown.md) |
 
 As regras comuns da organização valem em todo o repositório.

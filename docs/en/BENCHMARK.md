@@ -6,7 +6,7 @@ This document defines how DOOM performance is measured on the board and records 
 
 ## 1. Frequency and relation between the quantities
 
-The RISC-V core runs at **100 MHz**, and instruction fetch (the instruction cache) runs on the same clock and phase. The external SDRAM and its controller run at **125 MHz** in a separate domain. Timing closed on the `.sof` used for the measurements:
+On the `.sof` used for the measurements, the RISC-V core runs at **100 MHz**, instruction fetch (the instruction cache) on the same clock and phase, and the external SDRAM and its controller at **125 MHz** in a separate domain. The Insper-RISC-V `platform.yaml` declares the SDRAM at 133.33 MHz with CAS latency 2. Timing closed on that `.sof`:
 
 | Domain | Frequency | Setup slack (worst corner) |
 | :--- | ---: | ---: |
@@ -42,7 +42,7 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 | `INSPER_RISCV` | Root of an Insper-RISC-V clone |
 | `TOOLS` | Tools clone (runs `riscv-tools` with `uv run --project`) |
 | `SOF` | `.sof` of the DOOM SoC at 100 MHz |
-| `LOAD_FLASH` | The platform `load_flash_nohold.py` |
+| `LOAD_FLASH` | A program of the user that writes the image, called in the Tools environment with the image path as its only argument; the `scripts/load_flash.py` of this repository also needs the cable and does not work here |
 | `WAD_DIR` and `WAD_SET` | WADs and menu games, equal to those on the card in the board; the default of `WAD_SET` here is `doom doom2 plutonia tnt master`, that of `build.py` and the README is `doom doom2 plutonia master` |
 | `SDFS` | `raw` (default) or `fatfs`, equal to the card in the board |
 | `DEMOS` | List `game:demo:name:hud`, where `game` is the position in the menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` goes from `demo1` to `demo3` and `hud` is `0` or `force` (default: the measurements of section 4) |
@@ -53,7 +53,7 @@ The measurements skip the first 100 frames, which include the initial WAD read f
 
 ```bash
 INSPER_RISCV=~/Insper-RISC-V TOOLS=~/Tools SOF=doom_100MHz.sof \
-LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
+LOAD_FLASH=~/doom/gravar_imagem.py WAD_DIR=~/doom/base \
   uv run scripts/benchmark/bench.py
 ```
 

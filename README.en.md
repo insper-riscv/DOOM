@@ -16,12 +16,12 @@ Only code written for this project, under Apache 2.0.
 | `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` and the `doomgeneric-speed3-*.patch` files, which `fetch.py` applies to `doomgeneric` in that order, the third series in alphabetical order |
 | `platform_doom/` | Runtime of the `doom` platform (clock, Spike exit, memory map and `stdio`), which `PLATFORM_DIR=platform_doom` uses |
 | `port/` | Platform layer (`DG_*`), in-memory WAD backend, runtime and linker script |
-| `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), the result check (`check_result.py`) and the GHDL simulation (`sim/`) |
-| `docs/` | Build, golden-result and menu demos with keys over JTAG (`DEMOS-JTAG.md`) documentation, in `pt-br` and `en` |
+| `scripts/` | Shared functions, the SDRAM map (`layout.sh`), the board image (`image.py`), writing the game to the board (`load_flash.py`), the result check (`check_result.py`), the benchmark (`benchmark/`), the cache study (`cache_estudo/`), the video and keyboard test (`vp_test/`) and the GHDL simulation (`sim/`) |
+| `docs/` | Build, board installation, microSD card, benchmark, golden result and menu demos with keys over JTAG documentation, in `pt-br` and `en` |
 
 ## 2. Quick start
 
-Host requirements: `git`, `curl`, `unzip` and `docker`.
+Host requirements: `git`, `curl`, `uv` and `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh
@@ -41,7 +41,7 @@ The `MODE` variable chooses how the game is assembled. It only sets defaults, an
 ```bash
 uv run build.py && ./run.sh                    # single on Spike
 TARGET=layout MEASURE=1 uv run build.py        # single with the time per frame
-MODE=sd SDFS=fatfs uv run scripts/image.py     # sd, for the board
+MODE=sd MENU=1 SDFS=fatfs uv run scripts/image.py   # sd, for the board
 ```
 
 `build.py` and `run.sh` in `single` mode on Spike run without a board. The time-per-frame measurement (`MEASURE=1`) exists on the `layout` and `board` targets.
@@ -114,7 +114,7 @@ PLATFORM_DIR=platform_doom WAD_DIR=/path/to/wads WAD_SET="doom doom2 plutonia tn
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 ```
 
-`sdwrite.py` erases the card partition table, so the card stops being a FAT32. The card stays raw, and the game finds each WAD from the index written on it.
+On a card that already has a partition, `sdwrite.py` refuses to write and asks for `--destroy-existing`, which clears the partition table, so the card stops being a FAT32. The card stays raw, and the game finds each WAD from the index written on it.
 
 #### 4.2.2. FAT32 card with FatFs (`SDFS=fatfs`)
 
@@ -184,7 +184,7 @@ In the menus of the game itself the four arrows navigate, and W S A D and E act 
 
 ## 6. Contributing
 
-Every change enters through a Pull Request to `main`. The general rules of the organization are in [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V/blob/main/CONTRIBUTING.en.md).
+Every change enters through a Pull Request to `main`. The rules of this repository are in [CONTRIBUTING.en.md](CONTRIBUTING.en.md), which points to the organization guides.
 
 The CI of every Pull Request runs the organization guides for Python, C, shell and Markdown, runs the game on Spike, checking the CRC-32 of the last frame, and asks for a version bump when the pull request changes code (`Repository: Version-Bump`).
 

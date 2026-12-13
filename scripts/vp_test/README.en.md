@@ -25,11 +25,11 @@ The program uses no C library: it only accesses the registers of the VIDEO (`0x8
 ## 3. Usage
 
 ```bash
-docker run --rm -v "$PWD":/w -w /w ghcr.io/insper-riscv/dev_tools:latest sh scripts/vp_test/build.sh
+docker run --rm -v "$PWD":/w -w /w ghcr.io/insper-riscv/dev_tools:latest bash scripts/vp_test/build.sh
 riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml load-ram scripts/vp_test/out/vp_test.bin
 ```
 
-The FLASH loader (bank A) waits for the `launch` word, runs `fence.i` and jumps to `0x40000000`. The keyboard output shows on the JTAG UART console.
+Running it requires a `doom` platform with the FLASH loader (bank A), which waits for the `launch` word, runs `fence.i` and jumps to `0x40000000`. The platform on the Insper-RISC-V `main` jumps straight to `0x1000`, with no loader and no `launch` word. The keyboard output shows on the JTAG UART console.
 
 ---
 

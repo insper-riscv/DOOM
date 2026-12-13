@@ -6,7 +6,7 @@ Este documento define como o desempenho do DOOM é medido na placa e registra os
 
 ## 1. Frequência e relação entre as grandezas
 
-O núcleo RISC-V roda a **100 MHz**, e a busca de instruções (cache de instruções) roda no mesmo clock e na mesma fase. A SDRAM externa e o seu controlador rodam a **125 MHz**, num domínio separado. O timing fechou no `.sof` usado nas medidas:
+No `.sof` usado nas medidas, o núcleo RISC-V roda a **100 MHz**, a busca de instruções (cache de instruções) no mesmo clock e na mesma fase, e a SDRAM externa e o seu controlador a **125 MHz**, num domínio separado. O `platform.yaml` do Insper-RISC-V declara a SDRAM a 133,33 MHz com latência CAS 2. O timing desse `.sof` fechou:
 
 | Domínio | Frequência | Folga de setup (pior canto) |
 | :--- | ---: | ---: |
@@ -42,7 +42,7 @@ O `scripts/benchmark/bench.py` monta a imagem de medição de cada demo (o jogo 
 | `INSPER_RISCV` | Raiz de um clone do Insper-RISC-V |
 | `TOOLS` | Clone do Tools (roda o `riscv-tools` com `uv run --project`) |
 | `SOF` | `.sof` do SoC DOOM a 100 MHz |
-| `LOAD_FLASH` | `load_flash_nohold.py` da plataforma |
+| `LOAD_FLASH` | Programa do usuário que grava a imagem, chamado no ambiente do Tools com o caminho dela como único argumento; o `scripts/load_flash.py` deste repositório pede também o cabo e não serve aqui |
 | `WAD_DIR` e `WAD_SET` | WADs e jogos do menu, iguais aos do cartão que está na placa; o padrão de `WAD_SET` aqui é `doom doom2 plutonia tnt master`, o do `build.py` e do README é `doom doom2 plutonia master` |
 | `SDFS` | `raw` (padrão) ou `fatfs`, igual ao cartão na placa |
 | `DEMOS` | Lista `jogo:demo:nome:hud`, em que `jogo` é a posição no menu (0 Ultimate DOOM, 1 DOOM II, 2 Plutonia, 3 TNT), `demo` vai de `demo1` a `demo3` e `hud` é `0` ou `force` (padrão: as medidas da seção 4) |
@@ -53,7 +53,7 @@ O `scripts/benchmark/bench.py` monta a imagem de medição de cada demo (o jogo 
 
 ```bash
 INSPER_RISCV=~/Insper-RISC-V TOOLS=~/Tools SOF=doom_100MHz.sof \
-LOAD_FLASH=~/Insper-RISC-V/load_flash_nohold.py WAD_DIR=~/doom/base \
+LOAD_FLASH=~/doom/gravar_imagem.py WAD_DIR=~/doom/base \
   uv run scripts/benchmark/bench.py
 ```
 
