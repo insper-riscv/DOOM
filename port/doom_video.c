@@ -283,6 +283,35 @@ static void HudLine(uint8_t* fb, uint32_t x, uint32_t y, const char* label,
     }
 }
 
+/*
+ * Historico do numero mostrado no HUD, na SDRAM, para o computador ler pelo
+ * JTAG (sdram_dbg) e comparar com o que se ve na tela: palavra 0 = quantas
+ * amostras ja foram gravadas, palavra 1 = o ultimo valor, e a partir da
+ * palavra 2 um anel de kFpsHistSize amostras, uma por segundo, cada uma com os
+ * segundos desde o boot nos 16 bits de cima e o fps mostrado nos 16 de baixo.
+ */
+#ifndef DOOM_FPS_HIST_ADDR
+#define DOOM_FPS_HIST_ADDR 0x43BE0000u
+#endif
+#define FPS_HIST ((volatile uint32_t*)(uintptr_t)DOOM_FPS_HIST_ADDR)
+enum { kFpsHistSize = 256 };
+
+/* Grava no historico o valor que o HUD acabou de calcular */
+static void HudRecord(uint32_t ms) {
+    static int started;
+    uint32_t n;
+
+    if (!started) {
+        FPS_HIST[0] = 0u;
+        started = 1;
+    }
+    n = FPS_HIST[0];
+    FPS_HIST[2u + n % kFpsHistSize] =
+        ((ms / 1000u) << 16) | (hud_fps & 0xFFFFu);
+    FPS_HIST[1] = hud_fps;
+    FPS_HIST[0] = n + 1u;
+}
+
 /* Atualiza o valor a cada segundo e desenha a linha */
 static void HudDraw(uint8_t* fb, uint32_t ms) {
     static uint32_t t0_ms;
@@ -293,6 +322,7 @@ static void HudDraw(uint8_t* fb, uint32_t ms) {
         hud_fps = (frames * 1000u + (ms - t0_ms) / 2u) / (ms - t0_ms);
         t0_ms = ms;
         frames = 0u;
+        HudRecord(ms);
     }
     /*
      * O HUD escreve direto no buffer do jogo (sem a copia do quadro). Numa

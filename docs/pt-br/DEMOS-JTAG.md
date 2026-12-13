@@ -56,7 +56,28 @@ Com `SD=demand`, o bloco de resultado (`DOOM_RESULT_ADDR`) leva as estatísticas
 
 A diferença entre o fim da execução (palavras 11 a 15) e o instante do primeiro quadro (palavras 17 a 20) é o cartão durante o jogo. O reinício que volta ao menu zera a magia do bloco de resultado, e a cópia em `0x43BFF600` (24 palavras) guarda o resultado completo para o computador ler depois.
 
-## 4. Antes e depois
+## 4. Histórico do contador de FPS
+
+Com o contador de FPS ligado (`DOOM_FPS_HUD`, o padrão da imagem interativa com vídeo, ou `HUD=1`; ver `docs/pt-br/BUILD.md`), o jogo grava na SDRAM cada valor que o contador mostra, para o computador ler pelo JTAG e comparar com o que se vê na tela. O histórico começa em `0x43BE0000` (`DOOM_FPS_HIST_ADDR`, que a build pode sobrescrever) e ocupa 258 palavras, até `0x43BE0408`.
+
+| Palavra | Conteúdo |
+| ---: | :--- |
+| 0 | Quantas amostras já foram gravadas; o jogo a zera na primeira gravação |
+| 1 | O último valor mostrado |
+| 2 a 257 | Anel de 256 amostras, a amostra de número `n` na palavra `2 + n % 256` |
+
+Cada amostra é `(segundos desde o boot << 16) | fps mostrado`. O jogo grava uma por segundo, no instante em que o contador fecha a janela de 1 s e passa a mostrar o valor novo. Depois de 256 amostras o anel recomeça pela palavra 2, e a palavra 0 segue contando.
+
+A região está livre no mapa da SDRAM (`scripts/layout.sh` e `docs/pt-br/PLACA.md`). Ela começa onde termina a janela scratch da cache (`0x43BE0000`) e acaba antes da pilha (`0x43BEF000` a `0x43BFF000`), do anel de log do console (`0x43BF0000`), do bloco de resultado (`0x43BFF000`) e da caixa de teclas (`0x43BFF400`). O endereço de palavra é `(0x43BE0000 - 0x40000000) / 4 = 15695872`.
+
+```bash
+riscv-tools dump-ram fps.mif --start-word 15695872 --words 258   # pelo riscv-tools
+read 15695872 258                                               # no sdram_dbg.tcl
+```
+
+Sem `DOOM_FPS_HUD` o código não é compilado e a região não é tocada.
+
+## 5. Antes e depois
 
 Medido na DE2-115, com o cartão FAT32 e a imagem `SDFS=fatfs`.
 
