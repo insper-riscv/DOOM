@@ -2,7 +2,7 @@
 
 🌐 [Português](INSTALAR.md) · [English](../en/INSTALL.md)
 
-Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. O jogo é o da forma `SDFS=fatfs`, que lê as WADs como arquivos de um cartão FAT32. A plataforma é a `doom` do Insper-RISC-V, com o núcleo a 100 MHz, a SDRAM a 125 MHz e a FLASH como janela da SDRAM.
+Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. O jogo é o da forma `SDFS=fatfs`, que lê as WADs como arquivos de um cartão FAT32. A plataforma é a `doom` do Insper-RISC-V, com o núcleo a 100 MHz, a SDRAM a 133,33 MHz com latência CAS 2 e a FLASH como janela da SDRAM.
 
 ## 1. O que se produz
 

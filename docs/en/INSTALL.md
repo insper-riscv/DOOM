@@ -2,7 +2,7 @@
 
 🌐 [Português](../pt-br/INSTALAR.md) · [English](INSTALL.md)
 
-This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. The game is the `SDFS=fatfs` form, which reads the WADs as files of a FAT32 card. The platform is the Insper-RISC-V `doom` platform, with the core at 100 MHz, the SDRAM at 125 MHz and the FLASH as a window of the SDRAM.
+This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. The game is the `SDFS=fatfs` form, which reads the WADs as files of a FAT32 card. The platform is the Insper-RISC-V `doom` platform, with the core at 100 MHz, the SDRAM at 133.33 MHz with CAS latency 2 and the FLASH as a window of the SDRAM.
 
 ## 1. What is produced
 
