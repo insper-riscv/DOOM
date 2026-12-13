@@ -16,12 +16,12 @@ Só código escrito para este projeto, sob Apache 2.0.
 | `patches/` | `doomgeneric-speed.patch`, `doomgeneric-speed2.patch` e os `doomgeneric-speed3-*.patch`, que o `fetch.py` aplica à `doomgeneric` nessa ordem, a terceira série em ordem alfabética |
 | `platform_doom/` | Runtime da plataforma `doom` (relógio, saída do Spike, mapa de memória e `stdio`), que `PLATFORM_DIR=platform_doom` usa |
 | `port/` | Camada de plataforma (`DG_*`), backend de WAD em memória, runtime e linker script |
-| `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a conferência do resultado (`check_result.py`) e a simulação GHDL (`sim/`) |
-| `docs/` | Documentação de build, do gabarito e dos demos pelo menu com teclas pelo JTAG (`DEMOS-JTAG.md`), em `pt-br` e `en` |
+| `scripts/` | Funções comuns, o mapa da SDRAM (`layout.sh`), a imagem da placa (`image.py`), a gravação do jogo na placa (`load_flash.py`), a conferência do resultado (`check_result.py`), o benchmark (`benchmark/`), o estudo de caches (`cache_estudo/`), o teste de vídeo e teclado (`vp_test/`) e a simulação GHDL (`sim/`) |
+| `docs/` | Documentação de build, instalação na placa, cartão microSD, benchmark, gabarito e demos pelo menu com teclas pelo JTAG, em `pt-br` e `en` |
 
 ## 2. Uso rápido
 
-Requisitos no host: `git`, `curl`, `unzip` e `docker`.
+Requisitos no host: `git`, `curl`, `uv` e `docker`.
 
 ```bash
 uv run fetch.py && uv run build.py && ./run.sh
@@ -41,7 +41,7 @@ A variável `MODE` escolhe como o jogo é montado. Ela só define padrões, e qu
 ```bash
 uv run build.py && ./run.sh                    # single no Spike
 TARGET=layout MEASURE=1 uv run build.py        # single com o tempo por quadro
-MODE=sd SDFS=fatfs uv run scripts/image.py     # sd, para a placa
+MODE=sd MENU=1 SDFS=fatfs uv run scripts/image.py   # sd, para a placa
 ```
 
 O `build.py` e o `run.sh` do modo `single` no Spike rodam sem placa. A medição do tempo por quadro (`MEASURE=1`) existe nos alvos `layout` e `board`.
@@ -114,7 +114,7 @@ PLATFORM_DIR=platform_doom WAD_DIR=/caminho/das/wads WAD_SET="doom doom2 plutoni
 uv run --no-project scripts/sdwrite.py --target /dev/mmcblk0
 ```
 
-O `sdwrite.py` apaga a tabela de partições do cartão, então o cartão deixa de ser um FAT32. O cartão fica cru, e o jogo sabe o setor de cada WAD pelo índice gravado.
+Num cartão que já tem partição, o `sdwrite.py` recusa a gravação e pede `--destroy-existing`, que zera a tabela de partições, então o cartão deixa de ser um FAT32. O cartão fica cru, e o jogo sabe o setor de cada WAD pelo índice gravado.
 
 #### 4.2.2. Cartão FAT32 com o FatFs (`SDFS=fatfs`)
 
@@ -184,7 +184,7 @@ Nos menus do próprio jogo as quatro setas navegam, e W S A D e E fazem o papel 
 
 ## 6. Contribuição
 
-Cada alteração entra por Pull Request para a `main`. As regras gerais da organização estão em [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V/blob/main/CONTRIBUTING.md).
+Cada alteração entra por Pull Request para a `main`. As regras deste repositório estão no [CONTRIBUTING.md](CONTRIBUTING.md), que aponta para os guias da organização.
 
 O CI de cada Pull Request roda os guias da organização para Python, C, shell e Markdown, executa o jogo no Spike, conferindo o CRC-32 do último quadro, e exige a subida de versão quando o pull request muda código (`Repository: Version-Bump`).
 
