@@ -21,8 +21,8 @@ TARGET=${TARGET:-spike}
 case "${TARGET}" in
   spike)
     OUT=${OUT:-build}
-    # FLASH ampliada, para o código e a WAD embutida; a RAM tem o tamanho que o
-    # build.py liga.
+    # Memória de instruções ampliada, para o código e a WAD embutida; a de
+    # dados tem o tamanho que o build.py liga.
     ROM_LENGTH=0x4FF000
     RAM_LENGTH=${RAM_LENGTH:-0x04000000}
     ;;

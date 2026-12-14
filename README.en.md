@@ -139,7 +139,7 @@ The menu shows only what it finds on the card. Names are 8.3 and case-insensitiv
 | Changing or adding a WAD | Rewrite the whole `wads.bin` | Copy or delete the file, no rebuild |
 | Rebuild when the WADs change | Yes (the table is in the image) | No |
 | Code in the image | Baseline | About 13 KB more (FatFs and the disk layer) |
-| RAM (bss) | Baseline | About 2 KB less (the FatFs structures add 9.8 KB, while the 4 KB raw index and the 8-sector cache go away) |
+| Data memory (bss) | Baseline | About 2 KB less (the FatFs structures add 9.8 KB, while the 4 KB raw index and the 8-sector cache go away) |
 | Blocks per lump | $\lceil n/512 \rceil$ plus one | The same, plus about one FAT block per open file every 128 clusters (cluster map) |
 | Opening a WAD | No block | About 4 blocks for a 12 MB WAD with 32 KB clusters |
 | Small reads alternating between distant sectors | 8-sector cache | One sector per open file (may reread more) |

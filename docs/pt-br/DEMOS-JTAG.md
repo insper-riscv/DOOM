@@ -19,7 +19,7 @@ Ao fim da demo o programa reinicia sozinho e volta ao menu. Com `MEASURE=1`, o j
 
 ## 2. A caixa de teclas
 
-A caixa fica na última página da RAM, a partir de `0x43BFF400` (`DOOM_MENU_KEYBOX_ADDR`, em `port/doom_menu.h`). O computador escreve nela pela porta de depuração da SDRAM e o menu consome o que achar, como se fosse o teclado. O endereço de palavra que o `sdram_dbg.tcl` usa é `(endereço - 0x40000000) / 4`, ou seja, `15727872` para a palavra 0.
+A caixa fica na última página da memória de dados, a partir de `0x43BFF400` (`DOOM_MENU_KEYBOX_ADDR`, em `port/doom_menu.h`). O computador escreve nela pela porta de depuração da SDRAM e o menu consome o que achar, como se fosse o teclado. O endereço de palavra que o `sdram_dbg.tcl` usa é `(endereço - 0x40000000) / 4`, ou seja, `15727872` para a palavra 0.
 
 | Palavra | Quem escreve | Conteúdo |
 | ---: | :--- | :--- |

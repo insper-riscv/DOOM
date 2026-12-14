@@ -45,8 +45,8 @@ The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and pro
 | `MENU_AUTO` | 0 | `1`, with `MENU=1`, picks the game `MENU_AUTO_GAME` without a keyboard and runs the `-timedemo` of `MENU_AUTO_DEMO` |
 | `MENU_AUTO_GAME` | 0 | Position of the game in the menu (0 is the first) |
 | `MENU_AUTO_DEMO` | `demo1` | Demo of the `-timedemo`, `demo1` to `demo3` |
-| `RAM_ORIGIN` | `0x40000000` | RAM origin |
-| `RAM_LENGTH` | `0x04000000` | RAM length (64 MiB) |
+| `RAM_ORIGIN` | `0x40000000` | Data memory origin |
+| `RAM_LENGTH` | `0x04000000` | Data memory length (64 MiB) |
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Container image |
 
 To run already inside a `dev_tools` container with the project folder at `/w`, set `DOOM_IN_CONTAINER=1`.
@@ -83,9 +83,10 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | Item | Value |
 | :--- | :--- |
 | Format | RISC-V ELF32, loaded by Spike |
-| Single RAM (code, constants, WAD, data, bss, heap and stack) | origin `RAM_ORIGIN`, length `RAM_LENGTH` (`0x40000000` and 64 MiB) |
+| Instruction memory (code, constants, initial values of `.data` and, on `spike`, the WAD) | from `0x1000`, length `ROM_LENGTH` |
+| Data memory (data, bss, heap and stack) | origin `RAM_ORIGIN`, length `RAM_LENGTH` (`0x40000000` and 64 MiB) |
 | `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
-| Stack | 64 KiB at the top of RAM |
+| Stack | 64 KiB at the top of the data memory |
 | Origin and length | symbols `RAM_ORIGIN` and `RAM_LENGTH` in `port/link.ld`, defined only there |
 
 ## 6. Port layout
@@ -95,7 +96,7 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | `port/doom_platform.c` | The `DG_*` functions, the virtual clock, frame counting and the CRC-32 (single framebuffer conversion point) |
 | `port/doom_wad_mem.c` | In-memory WAD backend using `memcpy`, with no `open`, `read` or `lseek` |
 | `port/doom_runtime.c` | Console output over the Spike HTIF or the JTAG UART (`DOOM_CONSOLE_UART`), filesystem stubs, `_exit` with the summary and the result block, and `main` |
-| `port/link.ld` | Single-RAM linker script, with the WAD and the heap at fixed addresses in the `layout` and `board` targets |
+| `port/link.ld` | Linker script of the instruction and data memories, with the WAD and the heap at fixed addresses in the `layout` and `board` targets |
 | `scripts/layout.sh` | Single source of the board SDRAM map |
 
 ---

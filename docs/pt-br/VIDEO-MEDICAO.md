@@ -38,7 +38,7 @@ Janelas de quadros 0 a 5000, do mesmo timedemo e do mesmo relógio, medidas na p
 | 0 a 5000 | Ciclos por quadro | 9.570.668 | 7.154.461 | -25,2% |
 | 0 a 5000 | CPI | 3,0321 | 4,1761 | +37,7% |
 | 0 a 5000 | fps médio | 8,04 | 10,75 | +33,7% |
-| 0 a 5000 | Ciclos em espera da RAM externa | 53,3% | 58,5% | +5,2 pontos |
+| 0 a 5000 | Ciclos em espera da memória de dados externa | 53,3% | 58,5% | +5,2 pontos |
 | 0 a 100 | Instruções por quadro | 3.323.669 | 1.716.598 | -48,4% |
 | 0 a 100 | CPI | 3,1142 | 4,2799 | +37,4% |
 | 0 a 100 | fps | 7,43 | 10,47 | +40,9% |
@@ -46,7 +46,7 @@ Janelas de quadros 0 a 5000, do mesmo timedemo e do mesmo relógio, medidas na p
 | 100 a 5000 | CPI | 3,0304 | 4,1740 | +37,7% |
 | 100 a 5000 | fps | 8,05 | 10,76 | +33,7% |
 
-A espera da RAM é a soma, janela a janela, do contador de espera por RAM externa sobre os ciclos (o contador de 32 bits dá a volta em janelas longas, então cada janela de 100 quadros é somada separadamente).
+A espera da memória de dados é a soma, janela a janela, do contador de espera pela memória de dados externa sobre os ciclos (o contador de 32 bits dá a volta em janelas longas, então cada janela de 100 quadros é somada separadamente).
 
 ## 5. Leitura
 

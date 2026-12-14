@@ -1,6 +1,6 @@
 /* start.S -- entrada do programa de teste de video e teclado, ligado no inicio da SDRAM (0x40000000).
  *
- * O carregador da FLASH (banca A) espera a palavra `launch`, executa fence.i e salta aqui. Este codigo posiciona
+ * O carregador da memoria de instrucoes (banca A) espera a palavra `launch`, executa fence.i e salta aqui. Este codigo posiciona
  * a pilha, zera o .bss, chama main e, se ela voltar, estaciona o nucleo no laco da BOOT_MEMORY (rv32_wait_restart).
  */
     .section .text.start

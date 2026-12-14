@@ -36,12 +36,12 @@ MIN_TOTAL_SNAPS = 2
 DEFAULT_CLOCK_MHZ = 76.923077
 EVENT_NAMES = {
     1: "parada mul/div (ciclos)",
-    2: "espera RAM externa (ciclos)",
+    2: "espera mem. dados ext. (ciclos)",
     3: "desvio/salto tomado",
     4: "acesso desalinhado",
     5: "falha cache de instrucoes",
     6: "falha cache de dados",
-    7: "espera FLASH (ciclos)",
+    7: "espera mem. instrucoes (ciclos)",
     8: "parada load-use (ciclos)",
     9: "operacao mul/div fundida",
 }

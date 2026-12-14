@@ -2,7 +2,7 @@
 
 🌐 [Português](../pt-br/INSTALAR.md) · [English](INSTALL.md)
 
-This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. The game is the `SDFS=fatfs` form, which reads the WADs as files of a FAT32 card. The platform is the Insper-RISC-V `doom` platform, with the core at 100 MHz, the SDRAM at 133.33 MHz with CAS latency 2 and the FLASH as a window of the SDRAM.
+This guide takes the DE0-CV, with the microSD card prepared, to running DOOM from a Linux computer with Docker. The game is the `SDFS=fatfs` form, which reads the WADs as files of a FAT32 card. The platform is the Insper-RISC-V `doom` platform, with the core at 100 MHz, the SDRAM at 133.33 MHz with CAS latency 2 and the instruction memory as a window of the SDRAM.
 
 ## 1. What is produced
 
@@ -54,7 +54,7 @@ The image comes out as `build-board/doom.bin`. `image.py` then prints the SDRAM 
 
 ## 4. Compiling the `.sof`
 
-In the Insper-RISC-V clone, with the `doom` platform whose FLASH is a window of the SDRAM, the compile runs in the container with Quartus mounted.
+In the Insper-RISC-V clone, with the `doom` platform whose instruction memory is a window of the SDRAM, the compile runs in the container with Quartus mounted.
 
 ```bash
 docker -c default run --rm --network host \
@@ -105,7 +105,7 @@ The next three steps use the same cable name. Only one computer programs the boa
 quartus_pgm -c "USB-Blaster [3-6]" -m jtag -o "p;build/doom-de0-cv/output_files/doom_de0_cv.sof@1"
 ```
 
-4. Write `doom.bin` to the FLASH window of the SDRAM, starting at `0x1000`, through the debug port (Virtual JTAG instance 3). The write reads everything back to check it, takes about 5 minutes and ends with `flash: conferido`. At the root of this repository:
+4. Write `doom.bin` to the instruction memory window of the SDRAM, starting at `0x1000`, through the debug port (Virtual JTAG instance 3). The write reads everything back to check it, takes about 5 minutes and ends with `memória de instruções: conferido`. At the root of this repository:
 
 ```bash
 docker -c default run --rm --network host \
@@ -126,7 +126,7 @@ docker -c default run --rm --network host \
 | `--python 3.14` | Without it `uv` picks Python 3.15 and the cocotb build fails |
 | `@f7ea593` | Tools version whose debug port matches this `.sof` |
 
-On the DE2-115 the `doom.bin` is the same, and the command of step 4 takes `de2-115` after the cable name, which is the one of IDCODE `020F70DD`. The offset of the FLASH window in the SDRAM chip becomes byte `0x7C01000`. The `.sof` has to be one of a DE2-115 platform, never the DE0-CV one.
+On the DE2-115 the `doom.bin` is the same, and the command of step 4 takes `de2-115` after the cable name, which is the one of IDCODE `020F70DD`. The offset of the instruction memory window in the SDRAM chip becomes byte `0x7C01000`. The `.sof` has to be one of a DE2-115 platform, never the DE0-CV one.
 
 5. Program the `.sof` again, with the same command as step 3. The second programming resets the core, and the BOOT jumps to `0x1000`, where the game is already written.
 

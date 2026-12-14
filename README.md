@@ -139,7 +139,7 @@ O menu mostra só o que achar no cartão. Nomes são 8.3 e sem diferenciar maiú
 | Trocar ou acrescentar uma WAD | Regravar o `wads.bin` inteiro | Copiar ou apagar o arquivo, sem rebuild |
 | Rebuild ao mudar as WADs | Sim (a tabela vai na imagem) | Não |
 | Código na imagem | Referência | Cerca de 13 KB a mais (FatFs e a camada de disco) |
-| RAM (bss) | Referência | Cerca de 2 KB a menos (as cinco `struct` do FatFs somam 9,8 KB, e o índice cru de 4 KB e a cache de 8 setores saem) |
+| Memória de dados (bss) | Referência | Cerca de 2 KB a menos (as cinco `struct` do FatFs somam 9,8 KB, e o índice cru de 4 KB e a cache de 8 setores saem) |
 | Blocos por lump | $\lceil n/512 \rceil$ mais um | O mesmo, mais cerca de um bloco de FAT por arquivo aberto a cada 128 clusters (mapa de clusters) |
 | Abrir uma WAD | Nenhum bloco | Cerca de 4 blocos para uma WAD de 12 MB com cluster de 32 KB |
 | Leituras pequenas que alternam entre setores distantes | Cache de 8 setores | Um setor por arquivo aberto (pode reler mais) |

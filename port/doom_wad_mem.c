@@ -5,7 +5,7 @@
  *
  * Substitui o w_file_stdc.c da doomgeneric: define a classe `stdc_wad_file`
  * (o nome que o w_file.c procura) lendo a WAD com memcpy de uma imagem que ja
- * esta na RAM. Nao usa open, read nem lseek, que a picolibc nao fornece.
+ * esta na memoria. Nao usa open, read nem lseek, que a picolibc nao fornece.
  *
  * A origem da imagem tem duas formas:
  *  - build do Spike: a WAD e embutida no ELF (objcopy -I binary) e os

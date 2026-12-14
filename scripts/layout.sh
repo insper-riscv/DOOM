@@ -3,9 +3,9 @@
 #
 # Biblioteca incluída (com `source`) por build.py, run.sh e image.py; não é
 # executada sozinha. Fonte única do mapa da SDRAM da plataforma doom que a porta
-# usa. Todos os endereços são de byte, na SDRAM (a RAM: base 0x40000000, até
-# 0x43BFF000, o topo livre; os 4 MiB do topo do chip são a FLASH das instruções,
-# ligada a partir de 0x1000, port/link.ld). Ver docs/pt-br/PLACA.md.
+# usa. Todos os endereços são de byte, na SDRAM (a memória de dados: base
+# 0x40000000, até 0x43BFF000, o topo livre; os 4 MiB do topo do chip são a
+# memória de instruções, ligada a partir de 0x1000, port/link.ld). Ver docs/pt-br/PLACA.md.
 #
 #   0x40000000  imagem (código, constantes, dados): cabe em até 1 MiB com o bss
 #   0x40100000  WAD (4.196.020 B), carregada por `load-ram --wad`
@@ -48,5 +48,5 @@ export VSTAT_ADDR=0x43BFF100
 # programa; SDRAM livre, longe do heap (que cresce de HEAP_START) e da pilha
 # (que desce de 0x43BFF000).
 export DATA_BACKUP_ADDR=0x43800000
-# Termina onde começa a última página da RAM (0x43BFF000): o topo da pilha.
+# Termina onde começa a última página da memória de dados (0x43BFF000): o topo da pilha.
 export BOARD_RAM_LENGTH=0x3BFF000

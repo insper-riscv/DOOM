@@ -1,4 +1,4 @@
-/* link.ld -- programa de teste na SDRAM: codigo e dados a partir da base da RAM (0x40000000), pilha abaixo do
+/* link.ld -- programa de teste na SDRAM: codigo e dados a partir da base da memoria de dados (0x40000000), pilha abaixo do
  * buffer de stdout reservado pela plataforma (0x43FFFBE0). */
 ENTRY(_start)
 SECTIONS

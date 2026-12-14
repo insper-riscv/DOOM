@@ -48,9 +48,10 @@ struct DoomMenuChoice {
     const char* demo;
 };
 
-/* Caixa de teclas pelo JTAG, na ultima pagina da RAM (livre: acima do bloco de
- * resultado, em 0x43BFF000, e das estatisticas do video, e abaixo do stdout da
- * plataforma, em 0x43BFFBE0). Palavras, a partir do endereco:
+/* Caixa de teclas pelo JTAG, na ultima pagina da memoria de dados (livre:
+ * acima do bloco de resultado, em 0x43BFF000, e das estatisticas do video, e
+ * abaixo do stdout da plataforma, em 0x43BFFBE0). Palavras, a partir do
+ * endereco:
  *   0   tecla unica a entregar ao menu (u d l r e b);
  *   1   quantas teclas o menu ja consumiu;
  *   2   estado do menu: pagina << 8 | item escolhido;
