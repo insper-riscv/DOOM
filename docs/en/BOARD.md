@@ -248,7 +248,15 @@ uv run fetch.py --wad-dir /path/to/the/wads
 | `WAD_SET` | `doom doom2 plutonia master` | Games in the menu, in order: `doom`, `doom2`, `plutonia`, `tnt` and `master` |
 | `MENU` | 0 | 1 turns the menu on |
 
-Master Levels uses `doom2.wad` as its base, so `master` needs `doom2` in `WAD_SET`.
+Master Levels uses `doom2.wad` as its base, so `master` needs `doom2` in `WAD_SET`. Only the games in `WAD_SET` show in the menu.
+
+| Name | Game | WAD searched in the folder |
+| :--- | :--- | :--- |
+| `doom` | The Ultimate DOOM, 4 episodes | `doom.wad` |
+| `doom2` | DOOM II | `doom2.wad` |
+| `plutonia` | The Plutonia Experiment | `plutonia.wad` |
+| `tnt` | TNT: Evilution | `tnt.wad` |
+| `master` | Master Levels, 20 levels on top of DOOM II | The WADs of the `master` folder, with `DOOM2.MAP` |
 
 ### 11.2. How much fits in the SDRAM
 
@@ -258,7 +266,18 @@ The WADs sit in sequence from `0x40100000`, each aligned to 4 KiB, in a single f
 | :--- | ---: | :--- |
 | `doom doom2 plutonia master` | 48.2 MB | Yes |
 | `doom doom2 tnt master` | 49.0 MB | Yes |
+| `doom plutonia tnt` | 48.0 MB | Yes |
 | `doom doom2 plutonia tnt` | 62.6 MB | No |
+
+About 49.5 MB are left for the WADs. To build another set, add the original version 1.9 sizes and stay below that total.
+
+| WAD | Size |
+| :--- | ---: |
+| `doom.wad` (Ultimate DOOM) | 12.4 MB |
+| `doom2.wad` | 14.6 MB |
+| `plutonia.wad` | 17.4 MB |
+| `tnt.wad` | 18.2 MB |
+| Master Levels (the 20 levels together) | 3.8 MB |
 
 ### 11.3. Loading and using it
 
