@@ -134,10 +134,10 @@ uint64_t DoomReadCycle(void) {
 #ifdef DOOM_MEASURE_HPM
 
 /* Codigos de evento do Zihpm (Core/src/Zicsr/csr_event_consts.vhd), um por
- * contador de indice 3 a 11: 1 parada de mul/div, 2 espera por RAM externa, 3
- * desvio tomado, 4 acesso desalinhado, 5 falha da cache de instrucoes, 6 falha
- * da cache de dados, 7 espera por FLASH, 8 parada por dependencia de load, 9
- * operacao fundida */
+ * contador de indice 3 a 11: 1 parada de mul/div, 2 espera pela memoria de
+ * dados externa, 3 desvio tomado, 4 acesso desalinhado, 5 falha da cache de
+ * instrucoes, 6 falha da cache de dados, 7 espera pela memoria de instrucoes,
+ * 8 parada por dependencia de load, 9 operacao fundida */
 static const uint8_t kMeasEvents[DOOM_MEAS_HPM] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
 
 /* Escreve o seletor de evento mhpmeventN (CSR 0x320 + N) */

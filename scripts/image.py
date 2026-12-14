@@ -32,8 +32,8 @@ OUT = "build-board"
 # 1.722.158 para 1.612.385) com o mesmo CRC-32 dos quadros; OPT escolhe
 # outro nível.
 DEFAULT_OPT = "-O3 -funroll-loops -flto"
-# A imagem vai para a FLASH (a janela de instruções da SDRAM, ligada a
-# partir de 0x1000, 4 MiB menos 4 KiB).
+# A imagem vai para a memória de instruções (uma janela da SDRAM,
+# ligada a partir de 0x1000, 4 MiB menos 4 KiB).
 FLASH_BASE = 0x1000
 FLASH_END = 0x400000
 WORD_BYTES = 4
@@ -43,19 +43,19 @@ RT = (
 )
 
 TEMPLATE = """\
-Imagem: build-board/doom.bin ({bin_size} bytes, para a FLASH em {flash}:
-codigo, constantes e valores iniciais de .data)
+Imagem: build-board/doom.bin ({bin_size} bytes, para a memória de
+instruções em {flash}: codigo, constantes e valores iniciais de .data)
 Mapa da SDRAM: {label} em {wad_addr} ({wad_bytes} bytes), framebuffer em
 {fb_addr}, heap desde {heap_start},
 resultado em {result_addr} (palavra {res_word} do chip).
 
 Com a placa programada com o .sof da plataforma doom (sem FLASH emulada nem
-carregador: a FLASH e uma janela da SDRAM) e INSPER_RISCV apontando para o
-clone do Insper-RISC-V:
+carregador: a memoria de instrucoes e uma janela da SDRAM) e
+INSPER_RISCV apontando para o clone do Insper-RISC-V:
 
-1. Carregar a WAD na RAM pela porta de depuracao e depois a imagem na FLASH,
-   que prende o nucleo, grava, confere o CRC-32 na placa e solta o nucleo (a
-   BOOT salta para 0x1000):
+1. Carregar a WAD na memoria de dados pela porta de depuracao e depois a
+   imagem na memoria de instrucoes, que prende o nucleo, grava, confere o
+   CRC-32 na placa e solta o nucleo (a BOOT salta para 0x1000):
    {rt} load-ram {wad_file} --address {wad_addr} --no-launch
    {rt} load-flash --image build-board/doom.bin --address {flash}
 
@@ -138,13 +138,13 @@ def check_sizes(values: dict[str, str], wad_file: str, bin_size: int) -> int:
     Raises
     ------
     ImageError
-        Se a imagem passar do fim da FLASH ou a WAD não tiver o
-        tamanho que o build espera.
+        Se a imagem passar do fim da memória de instruções ou a WAD
+        não tiver o tamanho que o build espera.
     """
     if FLASH_BASE + bin_size > FLASH_END:
         raise ImageError(
-            f"o binario ({bin_size} bytes) passa do fim da FLASH "
-            f"({FLASH_END:#x})"
+            f"o binario ({bin_size} bytes) passa do fim da memória de "
+            f"instruções ({FLASH_END:#x})"
         )
     wad_bytes = Path(wad_file).stat().st_size
     # Com WADs só no cartão não há WAD na SDRAM para conferir.

@@ -12,11 +12,11 @@ menos que já rode nele (scripts/container.py).
 MODE escolhe o modo de uso, e as outras variáveis o refinam:
 
 single (padrão)
-    Uma só WAD, a doom1.wad shareware embutida ou carregada na RAM, sem
-    menu nem cartão: serve para rodar o -timedemo e as demos, medir o
-    tempo por quadro (MEASURE=1 nos alvos layout e board), depurar e
-    otimizar. Com MODE=single escrito, MENU, SD, SDFS e ONDEMAND dão
-    erro.
+    Uma só WAD, a doom1.wad shareware embutida ou carregada na
+    memória de dados, sem menu nem cartão: serve para rodar o
+    -timedemo e as demos, medir o tempo por quadro (MEASURE=1 nos
+    alvos layout e board), depurar e otimizar. Com MODE=single escrito,
+    MENU, SD, SDFS e ONDEMAND dão erro.
 sd
     Todas as WADs no cartão microSD, com o menu de escolha: liga
     TARGET=board, MENU=1, VIDEO=1, INTERACTIVE=1, SD=demand e
@@ -120,9 +120,9 @@ class Config:
     opt : str
         Opções de otimização do compilador.
     ram_origin : str
-        Início da RAM no link.
+        Início da memória de dados no link.
     ram_length : str
-        Tamanho da RAM no link.
+        Tamanho da memória de dados no link.
     sd : str
         Modo do cartão SD: vazio, load ou demand.
     sdfs : str
@@ -236,7 +236,7 @@ def select_target(values: dict[str, str]) -> tuple[str, str, str]:
     Returns
     -------
     tuple[str, str, str]
-        O alvo, a pasta de saída e o tamanho da RAM.
+        O alvo, a pasta de saída e o tamanho da memória de dados.
 
     Raises
     ------

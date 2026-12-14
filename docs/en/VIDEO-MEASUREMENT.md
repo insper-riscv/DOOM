@@ -38,7 +38,7 @@ Frame windows 0 to 5000 of the same timedemo and clock, measured on the board wi
 | 0 to 5000 | Cycles per frame | 9,570,668 | 7,154,461 | -25.2% |
 | 0 to 5000 | CPI | 3.0321 | 4.1761 | +37.7% |
 | 0 to 5000 | Average fps | 8.04 | 10.75 | +33.7% |
-| 0 to 5000 | Cycles waiting on external RAM | 53.3% | 58.5% | +5.2 points |
+| 0 to 5000 | Cycles waiting on external data memory | 53.3% | 58.5% | +5.2 points |
 | 0 to 100 | Instructions per frame | 3,323,669 | 1,716,598 | -48.4% |
 | 0 to 100 | CPI | 3.1142 | 4.2799 | +37.4% |
 | 0 to 100 | fps | 7.43 | 10.47 | +40.9% |
@@ -46,7 +46,7 @@ Frame windows 0 to 5000 of the same timedemo and clock, measured on the board wi
 | 100 to 5000 | CPI | 3.0304 | 4.1740 | +37.7% |
 | 100 to 5000 | fps | 8.05 | 10.76 | +33.7% |
 
-The RAM wait is the sum, window by window, of the external-RAM wait counter over the cycles (the 32-bit counter wraps over long windows, so each 100-frame window is summed separately).
+The data memory wait is the sum, window by window, of the external data memory wait counter over the cycles (the 32-bit counter wraps over long windows, so each 100-frame window is summed separately).
 
 ## 5. Reading
 

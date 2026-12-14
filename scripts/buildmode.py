@@ -1,4 +1,4 @@
-"""Modo de uso do build (MODE) e a FLASH do Spike.
+"""Modo de uso do build (MODE) e a memória de instruções do Spike.
 
 O modo single usa uma só WAD; o modo sd lê todas do cartão com o menu.
 """
@@ -7,7 +7,8 @@ import os
 
 from scripts.buildenv import BuildError, env
 
-# A FLASH do Spike (região rom do link.ld) guarda o código e a WAD:
+# A memória de instruções do Spike (região rom do link.ld) guarda o
+# código e a WAD:
 # 5 MiB menos 4 KiB, no lugar dos 4 MiB do padrão do link.ld.
 SPIKE_ROM_LENGTH = "0x4FF000"
 MODES = ("single", "sd")
@@ -53,7 +54,9 @@ def apply_mode() -> None:
 
 
 def spike_rom_args(target: str) -> list[str]:
-    """Devolve o argumento de link que amplia a FLASH do Spike.
+    """Devolve o argumento de link que amplia a memória de instruções.
+
+    Vale só para o Spike.
 
     Parameters
     ----------

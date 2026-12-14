@@ -2,8 +2,8 @@
 
 Copie este arquivo para `tests/python/unittests/rtl/` do Insper-RISC-V e
 use a entrada `DoomImageRun` do tests.json (ver docs/pt-br/PLACA.md). A
-BOOT_MEMORY e o carregador da FLASH são os de verdade; a SDRAM já traz o
-binário e a campainha (gen_sim_images.py).
+BOOT_MEMORY e o carregador da memória de instruções são os de
+verdade; a SDRAM já traz o binário e a campainha (gen_sim_images.py).
 
 O teste deixa o núcleo rodar DOOM_RUN_CYCLES ciclos do clock base (o
 núcleo anda a um terço dele), lê a JTAG UART como o console da placa,

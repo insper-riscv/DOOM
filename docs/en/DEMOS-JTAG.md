@@ -19,7 +19,7 @@ When the demo ends the program restarts by itself and returns to the menu. With 
 
 ## 2. The key box
 
-The box sits in the last page of the RAM, from `0x43BFF400` (`DOOM_MENU_KEYBOX_ADDR`, in `port/doom_menu.h`). The computer writes to it through the SDRAM debug port and the menu consumes what it finds, as if it came from the keyboard. The word address that `sdram_dbg.tcl` uses is `(address - 0x40000000) / 4`, that is, `15727872` for word 0.
+The box sits in the last page of the data memory, from `0x43BFF400` (`DOOM_MENU_KEYBOX_ADDR`, in `port/doom_menu.h`). The computer writes to it through the SDRAM debug port and the menu consumes what it finds, as if it came from the keyboard. The word address that `sdram_dbg.tcl` uses is `(address - 0x40000000) / 4`, that is, `15727872` for word 0.
 
 | Word | Written by | Content |
 | ---: | :--- | :--- |

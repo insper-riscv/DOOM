@@ -2,7 +2,7 @@
 
 🌐 [Português](INSTALAR.md) · [English](../en/INSTALL.md)
 
-Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. O jogo é o da forma `SDFS=fatfs`, que lê as WADs como arquivos de um cartão FAT32. A plataforma é a `doom` do Insper-RISC-V, com o núcleo a 100 MHz, a SDRAM a 133,33 MHz com latência CAS 2 e a FLASH como janela da SDRAM.
+Este guia leva a DE0-CV, com o cartão microSD preparado, a rodar o DOOM a partir de um computador Linux com Docker. O jogo é o da forma `SDFS=fatfs`, que lê as WADs como arquivos de um cartão FAT32. A plataforma é a `doom` do Insper-RISC-V, com o núcleo a 100 MHz, a SDRAM a 133,33 MHz com latência CAS 2 e a memória de instruções como janela da SDRAM.
 
 ## 1. O que se produz
 
@@ -54,7 +54,7 @@ A imagem sai em `build-board/doom.bin`. O `image.py` imprime em seguida o mapa d
 
 ## 4. Compilar o `.sof`
 
-No clone do Insper-RISC-V, com a plataforma `doom` da FLASH como janela da SDRAM, a compilação roda no container com o Quartus montado.
+No clone do Insper-RISC-V, com a plataforma `doom` da memória de instruções como janela da SDRAM, a compilação roda no container com o Quartus montado.
 
 ```bash
 docker -c default run --rm --network host \
@@ -105,7 +105,7 @@ Os três passos seguintes usam o mesmo nome de cabo. Só um computador programa 
 quartus_pgm -c "USB-Blaster [3-6]" -m jtag -o "p;build/doom-de0-cv/output_files/doom_de0_cv.sof@1"
 ```
 
-4. Gravar o `doom.bin` na janela FLASH da SDRAM, a partir de `0x1000`, pela porta de depuração (instância 3 do Virtual JTAG). A gravação relê tudo para conferir, leva cerca de 5 minutos e termina com `flash: conferido`. Na raiz deste repositório:
+4. Gravar o `doom.bin` na janela da memória de instruções, na SDRAM, a partir de `0x1000`, pela porta de depuração (instância 3 do Virtual JTAG). A gravação relê tudo para conferir, leva cerca de 5 minutos e termina com `memória de instruções: conferido`. Na raiz deste repositório:
 
 ```bash
 docker -c default run --rm --network host \
@@ -126,7 +126,7 @@ docker -c default run --rm --network host \
 | `--python 3.14` | Sem ele o `uv` escolhe o Python 3.15 e a montagem do cocotb falha |
 | `@f7ea593` | Versão do Tools cuja porta de depuração combina com este `.sof` |
 
-Na DE2-115 o `doom.bin` é o mesmo, e o comando do passo 4 recebe `de2-115` depois do nome do cabo, que é o do IDCODE `020F70DD`. O deslocamento da janela FLASH no chip de SDRAM passa a ser o byte `0x7C01000`. O `.sof` tem de ser o de uma plataforma da DE2-115, nunca o da DE0-CV.
+Na DE2-115 o `doom.bin` é o mesmo, e o comando do passo 4 recebe `de2-115` depois do nome do cabo, que é o do IDCODE `020F70DD`. O deslocamento da janela da memória de instruções no chip de SDRAM passa a ser o byte `0x7C01000`. O `.sof` tem de ser o de uma plataforma da DE2-115, nunca o da DE0-CV.
 
 5. Programar o `.sof` de novo, com o mesmo comando do passo 3. A segunda programação zera o núcleo, e a BOOT salta para `0x1000`, onde o jogo já está gravado.
 

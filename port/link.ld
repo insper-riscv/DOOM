@@ -1,14 +1,14 @@
 /*
  * SPDX-License-Identifier: Apache-2.0
  *
- * Linker script do DOOM em RV32IM para uma RAM executavel unica (Spike hoje,
- * SDRAM da plataforma doom depois). A origem e o comprimento da RAM sao os
- * simbolos RAM_ORIGIN e RAM_LENGTH, definidos so aqui; mude-os na linha de
+ * Linker script do DOOM em RV32IM para uma memoria de instrucoes e uma de dados
+ * (Spike hoje, SDRAM da plataforma doom depois). A origem e o comprimento da de
+ * dados sao os simbolos RAM_ORIGIN e RAM_LENGTH, definidos so aqui; mude-os na linha de
  * comando do ld com --defsym=RAM_ORIGIN=... --defsym=RAM_LENGTH=...
  *
- * Duas regioes: a FLASH (rom, a partir de 0x1000: codigo, constantes e os valores iniciais
- * de .data, que o nucleo so le) e a RAM (dados, bss, heap e pilha). O crt0 da picolibc copia
- * os valores iniciais de .data da FLASH para a RAM.
+ * Duas regioes: a memoria de instrucoes (rom, a partir de 0x1000: codigo, constantes e os
+ * valores iniciais de .data, que o nucleo so le) e a memoria de dados (ram: dados, bss, heap e
+ * pilha). O crt0 da picolibc copia os valores iniciais de .data da primeira para a segunda.
  *
  * Os simbolos de TLS, heap e pilha seguem o picolibc.ld.
  */
@@ -17,7 +17,7 @@ ENTRY(_start)
 
 RAM_ORIGIN = DEFINED(RAM_ORIGIN) ? RAM_ORIGIN : 0x40000000;
 RAM_LENGTH = DEFINED(RAM_LENGTH) ? RAM_LENGTH : 0x04000000;
-/* A FLASH (somente leitura para o nucleo): codigo, constantes e os valores iniciais de .data, ligados a partir de 0x1000 */
+/* A memoria de instrucoes (somente leitura para o nucleo): codigo, constantes e os valores iniciais de .data, ligados a partir de 0x1000 */
 ROM_ORIGIN = DEFINED(ROM_ORIGIN) ? ROM_ORIGIN : 0x00001000;
 ROM_LENGTH = DEFINED(ROM_LENGTH) ? ROM_LENGTH : 0x003FF000;
 
@@ -250,4 +250,4 @@ ASSERT( __end <= (DEFINED(HEAP_START) ? HEAP_START : __end), "ERROR: image and b
 ASSERT( __heap_start <= __heap_end, "ERROR: no room for the heap");
 
 ASSERT( __data_size == __data_source_size,
-    "ERROR: .data/.tdata load size does not match RAM size");
+    "ERROR: .data/.tdata load size does not match the size in data memory");

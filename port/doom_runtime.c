@@ -299,7 +299,8 @@ enum {
     kResCopyWords = 24
 };
 
-/* Endereco da copia do bloco de resultado, na ultima pagina da RAM. */
+/* Endereco da copia do bloco de resultado, na ultima pagina da memoria de
+ * dados. */
 #define DOOM_RESULT_COPY_ADDR 0x43BFF600u
 
 /* Grava no bloco as estatisticas do cartao (antes da magia, que marca o bloco
