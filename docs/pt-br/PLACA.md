@@ -16,20 +16,20 @@ Os alvos `layout` e `board` compilam o mesmo código da porta, com as mesmas def
 
 ## 2. Mapa da SDRAM
 
-Todos os endereços vêm de `scripts/layout.sh`, que o `build.py`, o `run.sh` e o `image.py` leem. A SDRAM do chip tem 64 MiB e começa em `0x40000000`; a memória de dados do jogo ocupa os 60 MiB de baixo, até `0x43C00000`, e os 4 MiB do topo são a memória de instruções.
+Todos os endereços vêm de `scripts/layout.sh`, que o `build.py`, o `run.sh` e o `image.py` leem. A SDRAM do chip tem 64 MiB e começa em `0x40000000`; a RAM do jogo ocupa os 60 MiB de baixo, até `0x43C00000`, e os 4 MiB do topo são a FLASH das instruções.
 
 | Região | Endereço | Tamanho | Conteúdo |
 | :--- | :--- | ---: | :--- |
-| Código | `0x1000` (memória de instruções) | 548.808 B no `image.py` padrão, em até 4 MiB menos 4 KiB | O `doom.bin`, com código, constantes e valores iniciais de `.data` |
+| Código | `0x1000` (FLASH) | 548.808 B no `image.py` padrão, em até 4 MiB menos 4 KiB | O `doom.bin`, com código, constantes e valores iniciais de `.data` |
 | Dados | `0x40000000` | Cerca de 300 KB no mesmo build, em até 1 MiB | `.data` e bss |
 | WAD | `0x40100000` | 4.196.020 B | `doom1.wad`, carregada por `load-ram` (seção 6) |
 | Framebuffer | `0x40580000` | 256.000 B | 320x200 XRGB de 32 bits, fixo para o `dump-ram` |
 | Heap | `0x405C0000` | até a pilha | A zona do jogo e o `malloc` |
-| Pilha | `0x43BEF000` a `0x43BFF000` | 64 KiB | Topo livre da memória de dados |
+| Pilha | `0x43BEF000` a `0x43BFF000` | 64 KiB | Topo livre da RAM |
 | Resultado | `0x43BFF000` | 64 B | Bloco de resultado (seção 4) |
 | Palavras da plataforma | `0x43BFFBE0` a `0x43BFFFFF` | | `stdout`, `tohost`, `fromhost` e `launch`, do `platform.yaml` |
 
-A WAD fica em `0x40100000` porque os dados com o bss acabam antes de `0x40100000` (o linker confere) e porque o endereço coincide com o exemplo da documentação da plataforma. O framebuffer e o heap ficam acima do fim da WAD (`0x404001B4`), com folga para a versão 4,5 MiB de uma WAD maior. A última página da memória de dados (`0x43BFF000`) é a que a cache de dados ignora, então o bloco de resultado e a campainha sempre refletem a memória real.
+A WAD fica em `0x40100000` porque os dados com o bss acabam antes de `0x40100000` (o linker confere) e porque o endereço coincide com o exemplo da documentação da plataforma. O framebuffer e o heap ficam acima do fim da WAD (`0x404001B4`), com folga para a versão 4,5 MiB de uma WAD maior. A última página da RAM (`0x43BFF000`) é a que a cache de dados ignora, então o bloco de resultado e a campainha sempre refletem a memória real.
 
 O jogo não usa o buffer `stdout` da plataforma (1 KiB linear, que truncaria a saída longa do jogo). O console é a UART.
 
@@ -57,11 +57,11 @@ No fim do `-timedemo` o jogo grava 11 palavras de 32 bits a partir de `0x43BFF00
 
 ## 5. Preparar a placa
 
-O passo a passo completo, do `.sof` ao menu no monitor, está em [INSTALAR.md](INSTALAR.md). A plataforma `doom` tem a memória de instruções como janela da SDRAM e não tem carregador: a BOOT salta direto para `0x1000`, onde o `scripts/load_flash.py` grava o `doom.bin`. A descrição da plataforma está em [`docs/pt-br/platform/doom.md`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/docs/pt-br/platform/doom.md) do Insper-RISC-V.
+O passo a passo completo, do `.sof` ao menu no monitor, está em [INSTALAR.md](INSTALAR.md). A plataforma `doom` tem a FLASH como janela da SDRAM e não tem carregador: a BOOT salta direto para `0x1000`, onde o `scripts/load_flash.py` grava o `doom.bin`. A descrição da plataforma está em [`docs/pt-br/platform/doom.md`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/docs/pt-br/platform/doom.md) do Insper-RISC-V.
 
 ## 6. Comandos
 
-`scripts/image.py` compila o alvo `board`, confere que o binário cabe na memória de instruções e o tamanho da WAD, e imprime comandos com os valores deste mapa. A execução completa segue esta ordem, com o `.sof` e a gravação de [INSTALAR.md](INSTALAR.md).
+`scripts/image.py` compila o alvo `board`, confere que o binário cabe na FLASH e o tamanho da WAD, e imprime comandos com os valores deste mapa. A execução completa segue esta ordem, com o `.sof` e a gravação de [INSTALAR.md](INSTALAR.md).
 
 | Passo | Ação |
 | ---: | :--- |
@@ -101,11 +101,11 @@ O `--start-word` do `dump-ram` é a distância à base da SDRAM em palavras, `(e
 
 ## 8. Simulação GHDL
 
-Os scripts de `scripts/sim/` requerem uma plataforma `doom` com o carregador da memória de instruções (banca A) e a campainha `launch`. A plataforma da `main` do Insper-RISC-V não tem nenhum dos dois, e o gerador de imagens dela não fornece o que o `gen_sim_images.py` importa. Os testes de simulação da plataforma estão no repositório Insper-RISC-V.
+Os scripts de `scripts/sim/` requerem uma plataforma `doom` com o carregador da FLASH (banca A) e a campainha `launch`. A plataforma da `main` do Insper-RISC-V não tem nenhum dos dois, e o gerador de imagens dela não fornece o que o `gen_sim_images.py` importa. Os testes de simulação da plataforma estão no repositório Insper-RISC-V.
 
 ## 9. Medição de CPI por janelas de quadros
 
-Com `MEASURE=1` no build (alvos `layout` e `board`), `DG_DrawFrame` grava, a cada 100 quadros entregues, um instantâneo de `cycle`, `instret` e, na placa, dos nove contadores de evento do Zihpm (índices 3 a 11: parada de mul/div, espera pela memória de dados externa, desvio tomado, acesso desalinhado, falha da cache de instruções, falha da cache de dados, espera pela memória de instruções, parada por load-use e operação fundida) no bloco de `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B de cabeçalho e 64 instantâneos de 64 B). Com o menu (`MENU=1`), o `scripts/wads.py` calcula o mapa das WADs e o `wads.env` que ele grava passa a valer no build, com o bloco em 0x43780000, logo acima do fim da área das WADs, do framebuffer e do heap. `MEASURE_STOP=N` encerra o jogo ao entregar o quadro N. Sem `MEASURE` o build não contém o código de medição.
+Com `MEASURE=1` no build (alvos `layout` e `board`), `DG_DrawFrame` grava, a cada 100 quadros entregues, um instantâneo de `cycle`, `instret` e, na placa, dos nove contadores de evento do Zihpm (índices 3 a 11: parada de mul/div, espera por RAM externa, desvio tomado, acesso desalinhado, falha da cache de instruções, falha da cache de dados, espera por FLASH, parada por load-use e operação fundida) no bloco de `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B de cabeçalho e 64 instantâneos de 64 B). Com o menu (`MENU=1`), o `scripts/wads.py` calcula o mapa das WADs e o `wads.env` que ele grava passa a valer no build, com o bloco em 0x43780000, logo acima do fim da área das WADs, do framebuffer e do heap. `MEASURE_STOP=N` encerra o jogo ao entregar o quadro N. Sem `MEASURE` o build não contém o código de medição.
 
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
@@ -248,7 +248,15 @@ O `fetch.py` guarda a pasta em `.wad-dir`, não baixa a `doom1.wad` e lista o qu
 | `WAD_SET` | `doom doom2 plutonia master` | Jogos do menu, em ordem: `doom`, `doom2`, `plutonia`, `tnt` e `master` |
 | `MENU` | 0 | 1 liga o menu |
 
-O Master Levels usa o `doom2.wad` como base, então `master` exige `doom2` no `WAD_SET`.
+O Master Levels usa o `doom2.wad` como base, então `master` exige `doom2` no `WAD_SET`. Só os jogos do `WAD_SET` aparecem no menu.
+
+| Nome | Jogo | WAD procurada na pasta |
+| :--- | :--- | :--- |
+| `doom` | The Ultimate DOOM, 4 episódios | `doom.wad` |
+| `doom2` | DOOM II | `doom2.wad` |
+| `plutonia` | The Plutonia Experiment | `plutonia.wad` |
+| `tnt` | TNT: Evilution | `tnt.wad` |
+| `master` | Master Levels, 20 fases sobre o DOOM II | As WADs da pasta `master`, com o `DOOM2.MAP` |
 
 ### 11.2. Quanto cabe na SDRAM
 
@@ -258,7 +266,18 @@ As WADs ficam em sequência a partir de `0x40100000`, cada uma alinhada a 4 KiB,
 | :--- | ---: | :--- |
 | `doom doom2 plutonia master` | 48,2 MB | Sim |
 | `doom doom2 tnt master` | 49,0 MB | Sim |
+| `doom plutonia tnt` | 48,0 MB | Sim |
 | `doom doom2 plutonia tnt` | 62,6 MB | Não |
+
+Sobram cerca de 49,5 MB para as WADs. Para montar outro conjunto, some os tamanhos originais da versão 1.9 e fique abaixo desse total.
+
+| WAD | Tamanho |
+| :--- | ---: |
+| `doom.wad` (Ultimate DOOM) | 12,4 MB |
+| `doom2.wad` | 14,6 MB |
+| `plutonia.wad` | 17,4 MB |
+| `tnt.wad` | 18,2 MB |
+| Master Levels (as 20 fases juntas) | 3,8 MB |
 
 ### 11.3. Carregar e usar
 
