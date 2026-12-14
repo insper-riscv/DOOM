@@ -35,7 +35,7 @@ The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and pro
 
 | Variable | Default | Meaning |
 | :--- | :--- | :--- |
-| `MODE` | `single` | `single` (one WAD, no menu or card) or `sd` (menu and WADs on the card, for the board); see section 2.1 of [README.en.md](../../README.en.md) |
+| `MODE` | `single` | `single` (one WAD, no menu or card) or `sd` (menu and WADs on the card, for the board); see section 2.1 |
 | `OPT` | `-O2` | Optimization level |
 | `TARGET` | `spike` | `spike`, `layout` or `board` (see [BOARD.md](BOARD.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Folder of the `doom` platform, `board` target only |
@@ -50,6 +50,23 @@ The script runs in the `ghcr.io/insper-riscv/dev_tools:latest` container and pro
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Container image |
 
 To run already inside a `dev_tools` container with the project folder at `/w`, set `DOOM_IN_CONTAINER=1`.
+
+### 2.1. The two modes
+
+The `MODE` variable chooses how the game is built. It only sets defaults, and any other variable you write overrides them. The menu is the game selection screen, and the WAD is the data file of a game.
+
+| Mode | Purpose | What it turns on |
+| :--- | :--- | :--- |
+| `single` (default) | A single WAD, the shareware `doom1.wad`, to run the demos, measure, debug and optimize | Only the target (`TARGET`); with `MODE=single` written, `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` and `MENU_SCRIPT` are errors |
+| `sd` | Every WAD on the microSD card, with the menu, on the board | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` and `ONDEMAND=1`; `SDFS=fatfs` chooses the FAT32 card |
+
+```bash
+uv run build.py && ./run.sh                    # single on Spike
+TARGET=layout MEASURE=1 uv run build.py        # single with the time per frame
+MODE=sd MENU=1 SDFS=fatfs uv run scripts/image.py   # sd, for the board
+```
+
+The `single` mode on Spike runs with no board. Measuring the time per frame (`MEASURE=1`) exists in the `layout` and `board` targets.
 
 ## 3. Running on Spike
 
@@ -97,6 +114,11 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | `port/doom_runtime.c` | Console output over the Spike HTIF or the JTAG UART (`DOOM_CONSOLE_UART`), filesystem stubs, `_exit` with the summary and the result block, and `main` |
 | `port/link.ld` | Single-RAM linker script, with the WAD and the heap at fixed addresses in the `layout` and `board` targets |
 | `scripts/layout.sh` | Single source of the board SDRAM map |
+| `scripts/image.py` | Builds the board image and prints the commands to use it |
+| `scripts/load_flash.py` | Writes the game into the board instruction memory |
+| `scripts/check_result.py` | Checks the result read from the board |
+| `scripts/benchmark/` and `scripts/cache_estudo/` | Performance measurement and cache study |
+| `scripts/vp_test/` and `scripts/sim/` | Video and keyboard test, and GHDL simulation |
 
 ---
 

@@ -35,7 +35,7 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 
 | Variável | Padrão | Significado |
 | :--- | :--- | :--- |
-| `MODE` | `single` | `single` (uma WAD, sem menu nem cartão) ou `sd` (menu e WADs no cartão, para a placa); ver a seção 2.1 do [README.md](../../README.md) |
+| `MODE` | `single` | `single` (uma WAD, sem menu nem cartão) ou `sd` (menu e WADs no cartão, para a placa); ver a seção 2.1 |
 | `OPT` | `-O2` | Nível de otimização |
 | `TARGET` | `spike` | `spike`, `layout` ou `board` (ver [PLACA.md](PLACA.md)) |
 | `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Pasta da plataforma `doom`, só no alvo `board` |
@@ -50,6 +50,23 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 | `DEV_TOOLS_IMAGE` | `ghcr.io/insper-riscv/dev_tools:latest` | Imagem do container |
 
 Para rodar já dentro de um container `dev_tools` com a pasta do projeto em `/w`, defina `DOOM_IN_CONTAINER=1`.
+
+### 2.1. Os dois modos
+
+A variável `MODE` escolhe como o jogo é montado. Ela só define padrões, e qualquer outra variável escrita vale sobre eles. O menu é a tela de escolha do jogo, e a WAD é o arquivo de dados dele.
+
+| Modo | Para quê | O que liga |
+| :--- | :--- | :--- |
+| `single` (padrão) | Uma só WAD, a `doom1.wad` shareware, para rodar as demos, medir, depurar e otimizar | Só o alvo (`TARGET`); com `MODE=single` escrito, `MENU`, `SD`, `SDFS`, `ONDEMAND`, `MENU_AUTO` e `MENU_SCRIPT` dão erro |
+| `sd` | Todas as WADs no cartão microSD, com o menu, na placa | `TARGET=board`, `MENU=1`, `VIDEO=1`, `INTERACTIVE=1`, `SD=demand` e `ONDEMAND=1`; `SDFS=fatfs` escolhe o cartão FAT32 |
+
+```bash
+uv run build.py && ./run.sh                    # single no Spike
+TARGET=layout MEASURE=1 uv run build.py        # single com o tempo por quadro
+MODE=sd MENU=1 SDFS=fatfs uv run scripts/image.py   # sd, para a placa
+```
+
+O modo `single` no Spike roda sem placa. A medição do tempo por quadro (`MEASURE=1`) existe nos alvos `layout` e `board`.
 
 ## 3. Como rodar no Spike
 
@@ -97,6 +114,11 @@ O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 ins
 | `port/doom_runtime.c` | Saída no console do Spike (HTIF) ou na JTAG UART (`DOOM_CONSOLE_UART`), stubs de sistema de arquivos, `_exit` com o resumo e o bloco de resultado, e o `main` |
 | `port/link.ld` | Linker script de RAM única, com a WAD e o heap em endereços fixos nos alvos `layout` e `board` |
 | `scripts/layout.sh` | Fonte única do mapa da SDRAM da placa |
+| `scripts/image.py` | Monta a imagem da placa e imprime os comandos de uso |
+| `scripts/load_flash.py` | Grava o jogo na memória de instruções da placa |
+| `scripts/check_result.py` | Confere o resultado lido da placa |
+| `scripts/benchmark/` e `scripts/cache_estudo/` | Medição de desempenho e estudo de caches |
+| `scripts/vp_test/` e `scripts/sim/` | Teste de vídeo e teclado, e simulação GHDL |
 
 ---
 
