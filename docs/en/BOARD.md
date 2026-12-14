@@ -16,20 +16,20 @@ The `layout` and `board` targets compile the same port code with the same addres
 
 ## 2. SDRAM map
 
-Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM chip is 64 MiB and starts at `0x40000000`; the game RAM takes the lower 60 MiB, up to `0x43C00000`, and the top 4 MiB are the instruction FLASH.
+Every address comes from `scripts/layout.sh`, which `build.py`, `run.sh` and `image.py` read. The SDRAM chip is 64 MiB and starts at `0x40000000`; the game data memory takes the lower 60 MiB, up to `0x43C00000`, and the top 4 MiB are the instruction memory.
 
 | Region | Address | Size | Content |
 | :--- | :--- | ---: | :--- |
-| Code | `0x1000` (FLASH) | 548,808 B in the default `image.py`, within 4 MiB minus 4 KiB | The `doom.bin`, with code, constants and initial values of `.data` |
+| Code | `0x1000` (instruction memory) | 548,808 B in the default `image.py`, within 4 MiB minus 4 KiB | The `doom.bin`, with code, constants and initial values of `.data` |
 | Data | `0x40000000` | About 300 KB in the same build, within 1 MiB | `.data` and bss |
 | WAD | `0x40100000` | 4,196,020 B | `doom1.wad`, loaded by `load-ram` (section 6) |
 | Framebuffer | `0x40580000` | 256,000 B | 320x200 32-bit XRGB, fixed for `dump-ram` |
 | Heap | `0x405C0000` | up to the stack | The game zone and `malloc` |
-| Stack | `0x43BEF000` to `0x43BFF000` | 64 KiB | Free top of the RAM |
+| Stack | `0x43BEF000` to `0x43BFF000` | 64 KiB | Free top of the data memory |
 | Result | `0x43BFF000` | 64 B | Result block (section 4) |
 | Platform words | `0x43BFFBE0` to `0x43BFFFFF` | | `stdout`, `tohost`, `fromhost` and `launch`, from `platform.yaml` |
 
-The WAD sits at `0x40100000` because the data with the bss ends before `0x40100000` (the linker checks it) and because the address matches the example in the platform documentation. The framebuffer and the heap sit above the end of the WAD (`0x404001B4`), with room for a WAD up to 4.5 MiB. The last RAM page (`0x43BFF000`) is the one the data cache ignores, so the result block and the doorbell always reflect the real memory.
+The WAD sits at `0x40100000` because the data with the bss ends before `0x40100000` (the linker checks it) and because the address matches the example in the platform documentation. The framebuffer and the heap sit above the end of the WAD (`0x404001B4`), with room for a WAD up to 4.5 MiB. The last data memory page (`0x43BFF000`) is the one the data cache ignores, so the result block and the doorbell always reflect the real memory.
 
 The game does not use the platform `stdout` buffer (1 KiB, linear, which would truncate the long output of the game). The console is the UART.
 
@@ -57,11 +57,11 @@ At the end of the `-timedemo` the game writes 11 32-bit words starting at `0x43B
 
 ## 5. Preparing the board
 
-The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL.md](INSTALL.md). The `doom` platform has the FLASH as a window of the SDRAM and no loader: the BOOT jumps straight to `0x1000`, where `scripts/load_flash.py` writes `doom.bin`. The platform description is in [`docs/en/platform/doom.md`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/docs/en/platform/doom.md) of Insper-RISC-V.
+The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL.md](INSTALL.md). The `doom` platform has the instruction memory as a window of the SDRAM and no loader: the BOOT jumps straight to `0x1000`, where `scripts/load_flash.py` writes `doom.bin`. The platform description is in [`docs/en/platform/doom.md`](https://github.com/insper-riscv/Insper-RISC-V/blob/main/docs/en/platform/doom.md) of Insper-RISC-V.
 
 ## 6. Commands
 
-`scripts/image.py` builds the `board` target, checks that the binary fits in the FLASH and the size of the WAD, and prints commands with the values of this map. The full run follows this order, with the `.sof` and the write of [INSTALL.md](INSTALL.md).
+`scripts/image.py` builds the `board` target, checks that the binary fits in the instruction memory and the size of the WAD, and prints commands with the values of this map. The full run follows this order, with the `.sof` and the write of [INSTALL.md](INSTALL.md).
 
 | Step | Action |
 | ---: | :--- |
@@ -101,11 +101,11 @@ The `--start-word` of `dump-ram` is the distance to the SDRAM base in words, `(a
 
 ## 8. GHDL simulation
 
-The scripts in `scripts/sim/` require a `doom` platform with the FLASH loader (bank A) and the `launch` doorbell. The platform on the Insper-RISC-V `main` has neither, and its image generator does not provide what `gen_sim_images.py` imports. The simulation tests of the platform are in the Insper-RISC-V repository.
+The scripts in `scripts/sim/` require a `doom` platform with the instruction memory loader (bank A) and the `launch` doorbell. The platform on the Insper-RISC-V `main` has neither, and its image generator does not provide what `gen_sim_images.py` imports. The simulation tests of the platform are in the Insper-RISC-V repository.
 
 ## 9. CPI measurement by frame windows
 
-With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external RAM wait, taken branch, misaligned access, instruction cache miss, data cache miss, FLASH wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). With the menu (`MENU=1`), `scripts/wads.py` computes the WAD map and the `wads.env` it writes takes effect in the build, with the block at 0x43780000, just above the end of the area for the WADs, the framebuffer and the heap. `MEASURE_STOP=N` ends the game when frame N is delivered. Without `MEASURE` the build does not contain the measurement code.
+With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` stores, every 100 delivered frames, a snapshot of `cycle`, `instret` and, on the board, the nine Zihpm event counters (indexes 3 to 11: mul/div stall, external data memory wait, taken branch, misaligned access, instruction cache miss, data cache miss, instruction memory wait, load-use stall and fused operation) in the block of `scripts/layout.sh` (`MEASURE_ADDR`, 0x43000000, 64 B header and 64 snapshots of 64 B). With the menu (`MENU=1`), `scripts/wads.py` computes the WAD map and the `wads.env` it writes takes effect in the build, with the block at 0x43780000, just above the end of the area for the WADs, the framebuffer and the heap. `MEASURE_STOP=N` ends the game when frame N is delivered. Without `MEASURE` the build does not contain the measurement code.
 
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
