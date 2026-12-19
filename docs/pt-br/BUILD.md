@@ -100,7 +100,7 @@ O relógio virtual conta 100000 instruções por milissegundo (100 MHz com 1 ins
 | Item | Valor |
 | :--- | :--- |
 | Formato | ELF32 RISC-V, carregado pelo Spike |
-| Memória de instruções (código, constantes, valores iniciais de `.data` e, no `spike`, a WAD) | a partir de `0x1000`, comprimento `ROM_LENGTH` |
+| Memória de instruções (código, constantes, valores iniciais de `.data` e, no `spike`, a WAD) | a partir de `0x1000`, comprimento `INSTR_LENGTH` |
 | Memória de dados (dados, bss, heap e pilha) | origem `RAM_ORIGIN`, comprimento `RAM_LENGTH` (`0x40000000` e 64 MiB) |
 | `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
 | Pilha | 64 KiB no topo da memória de dados |

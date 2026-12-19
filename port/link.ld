@@ -18,12 +18,12 @@ ENTRY(_start)
 RAM_ORIGIN = DEFINED(RAM_ORIGIN) ? RAM_ORIGIN : 0x40000000;
 RAM_LENGTH = DEFINED(RAM_LENGTH) ? RAM_LENGTH : 0x04000000;
 /* A memoria de instrucoes (somente leitura para o nucleo): codigo, constantes e os valores iniciais de .data, ligados a partir de 0x1000 */
-ROM_ORIGIN = DEFINED(ROM_ORIGIN) ? ROM_ORIGIN : 0x00001000;
-ROM_LENGTH = DEFINED(ROM_LENGTH) ? ROM_LENGTH : 0x003FF000;
+INSTR_ORIGIN = DEFINED(INSTR_ORIGIN) ? INSTR_ORIGIN : 0x00001000;
+INSTR_LENGTH = DEFINED(INSTR_LENGTH) ? INSTR_LENGTH : 0x003FF000;
 
 MEMORY
 {
-	rom (rx)  : ORIGIN = ROM_ORIGIN, LENGTH = ROM_LENGTH
+	rom (rx)  : ORIGIN = INSTR_ORIGIN, LENGTH = INSTR_LENGTH
 	ram (rwx) : ORIGIN = RAM_ORIGIN, LENGTH = RAM_LENGTH
 }
 
@@ -219,7 +219,7 @@ SECTIONS
 
 	/*
 	 * Com HEAP_START o heap comeca depois da WAD e do framebuffer, que a carga e o
-	 * dump-ram enderecam; sem ele comeca no fim do bss (build do Spike).
+	 * dump-data enderecam; sem ele comeca no fim do bss (build do Spike).
 	 */
 	PROVIDE( __heap_start = DEFINED(HEAP_START) ? HEAP_START : __end );
 	PROVIDE( __heap_end = __stack - (DEFINED(__stack_size) ? __stack_size : 0x00010000) );

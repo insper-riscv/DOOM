@@ -12,7 +12,7 @@ from pathlib import Path
 
 # Texto de ajuda do argparse (o espaço em branco é normalizado por ele).
 DESCRIPTION = (
-    "Confere o resultado do DOOM lido da placa com o `dump-ram` contra o "
+    "Confere o resultado do DOOM lido da placa com o `dump-data` contra o "
     "gabarito do Spike.\n\n"
     "Uso (so a biblioteca padrao, rodar pelo uv):\n\n"
     "    uv run --no-project scripts/check_result.py RESULT.mif "
@@ -53,7 +53,7 @@ GREEN_SHIFT = 8
 
 
 def read_mif(path: Path) -> dict[int, int]:
-    """Lê um .mif do dump-ram.
+    """Lê um .mif do dump-data.
 
     Parameters
     ----------
@@ -219,7 +219,7 @@ def check_pixels(pixels: list[int], block_crc: int) -> bool:
     """
     crc = zlib.crc32(struct.pack(f"<{len(pixels)}I", *pixels))
     if crc == block_crc:
-        print(f"CRC-32 do framebuffer lido pelo dump-ram confere: {crc:08x}")
+        print(f"CRC-32 do framebuffer lido pelo dump-data confere: {crc:08x}")
         return True
     print(
         f"CRC-32 do framebuffer lido {crc:08x} difere do bloco {block_crc:08x}"

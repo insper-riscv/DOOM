@@ -20,7 +20,7 @@ from riscv_tools.cli.common import jtag_link
 from riscv_tools.settings import load_config
 
 CONFIG_PATH = Path("src/cyclone-v/doom/config.yaml")
-RAM_BASE = 0x40000000
+DATA_BASE = 0x40000000
 
 
 def main() -> None:
@@ -33,7 +33,7 @@ def main() -> None:
     ram_load.load_ram(
         link,
         [seg],
-        RAM_BASE,
+        DATA_BASE,
         None,
         ram_load.LoadOptions(verify=True, chip_words=0, report=print),
     )

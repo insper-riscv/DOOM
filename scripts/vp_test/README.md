@@ -26,7 +26,7 @@ O programa não usa biblioteca C: só acessa os registradores do VIDEO (`0x80100
 
 ```bash
 docker run --rm -v "$PWD":/w -w /w ghcr.io/insper-riscv/dev_tools:latest bash scripts/vp_test/build.sh
-riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml load-ram scripts/vp_test/out/vp_test.bin
+riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml load-data scripts/vp_test/out/vp_test.bin
 ```
 
 A execução requer uma plataforma `doom` com o carregador da memória de instruções (banca A), que espera a palavra `launch`, executa `fence.i` e salta para `0x40000000`. A plataforma da `main` do Insper-RISC-V salta direto para `0x1000`, sem carregador e sem a palavra `launch`. A saída do teclado aparece no console da JTAG UART.

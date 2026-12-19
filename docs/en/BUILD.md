@@ -100,7 +100,7 @@ The virtual clock counts 100000 instructions per millisecond (100 MHz at 1 instr
 | Item | Value |
 | :--- | :--- |
 | Format | RISC-V ELF32, loaded by Spike |
-| Instruction memory (code, constants, initial values of `.data` and, on `spike`, the WAD) | from `0x1000`, length `ROM_LENGTH` |
+| Instruction memory (code, constants, initial values of `.data` and, on `spike`, the WAD) | from `0x1000`, length `INSTR_LENGTH` |
 | Data memory (data, bss, heap and stack) | origin `RAM_ORIGIN`, length `RAM_LENGTH` (`0x40000000` and 64 MiB) |
 | `.text` / `.rodata` / `.wad` / `.data` / `.bss` | 243176 / 102472 / 4196020 / 59796 / 244056 bytes |
 | Stack | 64 KiB at the top of the data memory |

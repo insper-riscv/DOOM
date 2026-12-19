@@ -10,20 +10,38 @@
 #ifndef RV32_BOOT_CONFIG_H
 #define RV32_BOOT_CONFIG_H
 
-#define RV32_HAS_M 1
-#define RV32_HAS_ZMMUL 0
-#define RV32_HAS_ZICSR 1
-#define RV32_HAS_ZICNTR 1
-#define RV32_HAS_ZIHPM 1
-#define RV32_HAS_ZIFENCEI 1
-#define RV32_HAS_ZICCLSM 1
-#define RV32_HAS_ZIMOP 1
-#define RV32_HAS_ZICOND 1
-#define RV32_HAS_ZIHINTNTL 1
-#define RV32_HAS_ZIHINTPAUSE 1
-#define RV32_HAS_INTERRUPTS 1
-#define RV32_HAS_SSCOFPMF 1
-#define RV32_HAS_ACCESS_FAULTS 1
-#define RV32_IS_E 0
+#define RV_ISA_ZICCLSM 1
+#define RV_ISA_ZICSR 1
+#define RV_ISA_ZICNTR 1
+#define RV_ISA_ZIHPM 1
+#define RV_ISA_ZIFENCEI 1
+#define RV_ISA_ZIMOP 1
+#define RV_ISA_ZICOND 1
+#define RV_ISA_ZMMUL 1
+#define RV_ISA_M 1
+#define RV_ISA_B 0
+#define RV_ISA_ZBA 0
+#define RV_ISA_ZBB 0
+#define RV_ISA_ZBS 0
+#define RV_ISA_ZBC 0
+#define RV_ISA_ZBKB 0
+#define RV_ISA_ZBKC 0
+#define RV_ISA_ZBKX 0
+#define RV_ISA_ZCA 0
+#define RV_ISA_ZCB 0
+#define RV_ISA_ZCMP 0
+#define RV_ISA_ZCMT 0
+#define RV_ISA_ZCMOP 0
+#define RV_ISA_ZCE 0
+#define RV_ISA_ZTSO 0
+#define RV_ISA_ZIHINTNTL 1
+#define RV_ISA_ZIHINTPAUSE 1
+#define RV_PRIV_M_INTERRUPTS 1
+#define RV_ISA_SSCOFPMF 1
+#define RV_ISA_SMRNMI 0
+#define RV_PRIV_ACCESS_FAULTS 1
+#define RV_ISA_U 0
+#define RV_ISA_C 0
+#define RV_RVE 0
 #define RV32_TEST_WAIT 1
 #endif

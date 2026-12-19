@@ -66,8 +66,8 @@ def spike_rom_args(target: str) -> list[str]:
     Returns
     -------
     list[str]
-        O ``--defsym`` de ROM_LENGTH no alvo spike, e nada nos demais.
+        O ``--defsym`` de INSTR_LENGTH no alvo spike, e nada nos demais.
     """
     if target != "spike":
         return []
-    return [f"-Wl,--defsym=ROM_LENGTH={SPIKE_ROM_LENGTH}"]
+    return [f"-Wl,--defsym=INSTR_LENGTH={SPIKE_ROM_LENGTH}"]

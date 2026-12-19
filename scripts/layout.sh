@@ -8,9 +8,9 @@
 # memória de instruções, ligada a partir de 0x1000, port/link.ld). Ver docs/pt-br/PLACA.md.
 #
 #   0x40000000  imagem (código, constantes, dados): cabe em até 1 MiB com o bss
-#   0x40100000  WAD (4.196.020 B), carregada por `load-ram --wad`
+#   0x40100000  WAD (4.196.020 B), carregada por `load-data --wad`
 #   0x40580000  framebuffer 320x200 XRGB de 32 bits (256.000 B), fixo para o
-#               dump-ram
+#               dump-data
 #   0x405C0000  início do heap (a zona do jogo, 7 MB, sai daqui)
 #   0x43BEF000  base da pilha (64 KiB abaixo do topo livre)
 #   0x43BFF000  bloco de resultado (64 B) na última página da SDRAM, a que a

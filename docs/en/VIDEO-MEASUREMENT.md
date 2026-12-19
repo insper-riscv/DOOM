@@ -60,7 +60,7 @@ The `VIDEO=1` build executes 46% fewer instructions than XRGB, but CPI rises fro
 
 ## 6. How to measure
 
-The board measurement uses a `board` build with `VIDEO=1 MEASURE=1`, with the 5 s report and the idle restart inactive in the timedemo, and is read with `scripts/measure_report.py` over the `dump-ram` of the block at `0x43000000`. The Spike reference comes from `layout` builds of the same code.
+The board measurement uses a `board` build with `VIDEO=1 MEASURE=1`, with the 5 s report and the idle restart inactive in the timedemo, and is read with `scripts/measure_report.py` over the `dump-data` of the block at `0x43000000`. The Spike reference comes from `layout` builds of the same code.
 
 ---
 

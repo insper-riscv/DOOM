@@ -34,7 +34,7 @@ layout
 board
     O binário da placa: console pela JTAG UART, DG_GetTicksMs do
     doom_clock.c da plataforma, sem a WAD (ela vai por
-    ``load-ram --wad``).
+    ``load-data --wad``).
 
 Variáveis: TARGET, OPT (padrão -O2), OUT (padrão build, ou
 build-$TARGET), RAM_ORIGIN e RAM_LENGTH (ver port/link.ld),

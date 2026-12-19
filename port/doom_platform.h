@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Estatisticas da camada de plataforma, usadas pelo runtime ao encerrar, e o
- * layout do bloco de resultado que o hospedeiro le com o `dump-ram`.
+ * layout do bloco de resultado que o hospedeiro le com o `dump-data`.
  */
 
 #ifndef DOOM_PLATFORM_H
@@ -58,7 +58,7 @@ enum DoomResultWord {
  * contadores (cycle, instret e, na placa com Zihpm, os nove contadores de
  * eventos) no bloco que comeca em DOOM_MEASURE_ADDR (-D do build,
  * scripts/layout.sh), na ultima pagina da SDRAM. O hospedeiro le o bloco com o
- * `dump-ram` e scripts/measure_report.py calcula os deltas entre instantaneos
+ * `dump-data` e scripts/measure_report.py calcula os deltas entre instantaneos
  * consecutivos. O cabecalho tem 16 palavras; cada instantaneo, 16.
  *
  *   cabecalho: magia, quantidade de instantaneos, passo (quadros), numero de

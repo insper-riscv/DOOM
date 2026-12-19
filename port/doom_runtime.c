@@ -16,7 +16,7 @@
  * (bit 17 do estado) e espera um lugar na fila ate um limite.
  *
  * Ao terminar, _exit grava o bloco de resultado em DOOM_RESULT_ADDR (ver
- * doom_platform.h), que o `dump-ram` le, e imprime o resumo. Na placa o
+ * doom_platform.h), que o `dump-data` le, e imprime o resumo. Na placa o
  * programa fica repetindo o resumo na UART, para um console aberto depois o
  * ver; no Spike encerra a simulacao.
  */
@@ -92,8 +92,8 @@ static void UartPut(char c) {
 
 /*
  * Copia circular do console na SDRAM (8 KiB em DOOM_LOG_ADDR; palavra 0 =
- * indice de escrita, texto a partir do byte 16), para ler pelo dump-ram o que o
- * jogo disse quando ninguem tinha a UART aberta.
+ * indice de escrita, texto a partir do byte 16), para ler pelo dump-data o que
+ * o jogo disse quando ninguem tinha a UART aberta.
  */
 #ifndef DOOM_LOG_ADDR
 /* Endereço da cópia circular do console na SDRAM. */
@@ -277,7 +277,7 @@ int rename(const char* from, const char* to) {
     return -1;
 }
 
-/* Bloco de resultado na SDRAM (doom_platform.h), lido pelo dump-ram */
+/* Bloco de resultado na SDRAM (doom_platform.h), lido pelo dump-data */
 #define RESULT ((volatile uint32_t*)(uintptr_t)DOOM_RESULT_ADDR)
 
 /* Zera a palavra de magia, para um resultado de uma execucao anterior nao valer
@@ -515,7 +515,7 @@ void _exit(int code) {
  * (DOOM_WAD_ADDR, DOOM_WAD_SIZE do build); DOOM_SD_DEMAND le o indice do cartao
  * e deixa o backend de WAD ler os blocos sob demanda. Sem cartao, ou com um
  * cartao que nao e a imagem deste build, o jogo segue pelo caminho da JTAG (a
- * WAD ja na SDRAM por `load-ram --wad`), como antes.
+ * WAD ja na SDRAM por `load-data --wad`), como antes.
  */
 static void SdBoot(void) {
     uint32_t t0 = DG_GetTicksMs();
