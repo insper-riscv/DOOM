@@ -19,7 +19,7 @@ from riscv_tools import ram_load
 from riscv_tools.cli.common import jtag_link
 from riscv_tools.settings import load_config
 
-CONFIG_PATH = Path("src/cyclone-v/doom/config.yaml")
+CONFIG_PATH = Path("src/DOOM/DE0-CV/config.yaml")
 DATA_BASE = 0x40000000
 
 

@@ -12,7 +12,7 @@ The `board` target runs the same `-timedemo demo1` as Spike on the `doom` platfo
 | `layout` | HTIF | Virtual, from `instret` | In the ELF, at `WAD_ADDR` | Validates the board code and memory map on Spike |
 | `board` | JTAG UART | The platform `doom_clock.c` | Outside the binary, through `load-data` | The board binary |
 
-The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, fetched by `fetch.py` at a pinned commit) and uses its `memory_map.h` for the UART address. The repository also keeps in `platform_doom/` a copy of the runtime of that platform, with the map of section 2, which `PLATFORM_DIR=platform_doom` uses. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
+The `layout` and `board` targets compile the same port code with the same address definitions, and differ only in the console, the clock and where the WAD enters. The `board` target copies, at build time, the platform `doom_clock.c` (`Insper-RISC-V/src/DOOM/DE0-CV/runtime/`, fetched by `fetch.py` at a pinned commit) and uses its `memory_map.h` for the UART address. The repository also keeps in `platform_doom/` a copy of the runtime of that platform, with the map of section 2, which `PLATFORM_DIR=platform_doom` uses. Another copy of the platform works through `PLATFORM_DIR`, as long as it is inside the project folder, which the container mounts.
 
 ## 2. SDRAM map
 
@@ -75,7 +75,7 @@ The full walkthrough, from the `.sof` to the menu on the monitor, is in [INSTALL
 The commands use `INSPER_RISCV` pointing to an Insper-RISC-V clone.
 
 ```bash
-RT="riscv-tools --root $INSPER_RISCV --config src/cyclone-v/doom/config.yaml"
+RT="riscv-tools --root $INSPER_RISCV --config src/DOOM/DE0-CV/config.yaml"
 
 # step 3
 $RT load-data doom1.wad --address 0x40100000 --no-launch
@@ -110,7 +110,7 @@ With `MEASURE=1` at build time (`layout` and `board` targets), `DG_DrawFrame` st
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
 # after the write (section 6) and the run:
-riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-data build-board/meas.mif --start-word 12582912 --words 1040
+riscv-tools --root "$INSPER_RISCV" --config src/DOOM/DE0-CV/config.yaml dump-data build-board/meas.mif --start-word 12582912 --words 1040
 uv run --no-project scripts/measure_report.py build-board/meas.mif
 ```
 

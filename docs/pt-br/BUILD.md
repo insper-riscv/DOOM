@@ -38,7 +38,7 @@ O script executa no container `ghcr.io/insper-riscv/dev_tools:latest` e gera `bu
 | `MODE` | `single` | `single` (uma WAD, sem menu nem cartão) ou `sd` (menu e WADs no cartão, para a placa); ver a seção 2.1 |
 | `OPT` | `-O2` | Nível de otimização |
 | `TARGET` | `spike` | `spike`, `layout` ou `board` (ver [PLACA.md](PLACA.md)) |
-| `PLATFORM_DIR` | `Insper-RISC-V/src/cyclone-v/doom` | Pasta da plataforma `doom`, só no alvo `board` |
+| `PLATFORM_DIR` | `Insper-RISC-V/src/DOOM/DE0-CV` | Pasta da plataforma `doom`, só no alvo `board` |
 | `OUT` | `build` (`build-$TARGET` nos outros alvos) | Pasta de saída |
 | `HUD` | o valor de `INTERACTIVE` | `1` desenha o contador de fps no canto da tela, só com `VIDEO=1`; sem a variável, o contador só aparece com `INTERACTIVE=1` e nunca com `MEASURE=1`. `HUD=1` com `MEASURE=1` mostra o contador também nas demos do menu (`MODE=sd`), mas o contador entra no quadro e muda o CRC-32 do último quadro; `force` equivale a `1`. `HUD=0` desliga. O contador grava o que mostra num histórico na SDRAM (`docs/pt-br/DEMOS-JTAG.md`, seção 4) |
 | `WAD_SET` | `doom doom2 plutonia master` | Jogos do menu, com `MENU=1`; o `bench.py` usa outro padrão (ver [BENCHMARK.md](BENCHMARK.md)) |

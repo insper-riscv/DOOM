@@ -37,10 +37,7 @@ DEFAULT_OPT = "-O3 -funroll-loops -flto"
 INSTR_BASE = 0x1000
 INSTR_END = 0x400000
 WORD_BYTES = 4
-RT = (
-    'riscv-tools --root "$INSPER_RISCV" '
-    "--config src/cyclone-v/doom/config.yaml"
-)
+RT = 'riscv-tools --root "$INSPER_RISCV" --config src/DOOM/DE0-CV/config.yaml'
 
 TEMPLATE = """\
 Imagem: build-board/doom.bin ({bin_size} bytes, para a memória de

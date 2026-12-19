@@ -126,7 +126,7 @@ class Tools:
             "--root",
             self.insper,
             "--config",
-            "src/cyclone-v/doom/config.yaml",
+            "src/DOOM/DE0-CV/config.yaml",
         ]
 
     @property

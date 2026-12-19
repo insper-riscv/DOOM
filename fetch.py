@@ -46,10 +46,10 @@ WAD_URL = (
 )
 
 # Runtime da plataforma doom (Apache-2.0) do Insper-RISC-V, em commit
-# fixado: só a pasta src/cyclone-v/doom/runtime.
-IR_COMMIT = "20e71cca6d3e25d7bbee49ace0a751dbf7ec3cd0"
+# fixado: só a pasta src/DOOM/DE0-CV/runtime.
+IR_COMMIT = "3e8d2030eab67a9b96c595178c268f0722df961e"
 IR_URL = "https://github.com/insper-riscv/Insper-RISC-V.git"
-IR_RUNTIME = "/src/cyclone-v/doom/runtime"
+IR_RUNTIME = "/src/DOOM/DE0-CV/runtime"
 
 # FatFs R0.15a (ChaN, licença permissiva de uma cláusula).
 FATFS_URL = "https://elm-chan.org/fsw/ff/arc/ff15a.zip"

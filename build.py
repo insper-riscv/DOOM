@@ -39,7 +39,7 @@ board
 Variáveis: TARGET, OPT (padrão -O2), OUT (padrão build, ou
 build-$TARGET), RAM_ORIGIN e RAM_LENGTH (ver port/link.ld),
 PLATFORM_DIR (pasta da plataforma doom, padrão
-Insper-RISC-V/src/cyclone-v/doom, baixada pelo fetch.py; tem de ficar
+Insper-RISC-V/src/DOOM/DE0-CV, baixada pelo fetch.py; tem de ficar
 dentro desta pasta, que o container monta). O mapa da SDRAM está em
 scripts/layout.sh, lido por este script.
 
@@ -78,7 +78,7 @@ CC = "riscv32-unknown-elf-gcc"
 OBJCOPY = "riscv32-unknown-elf-objcopy"
 SIZE = "riscv32-unknown-elf-size"
 DG = "doomgeneric/doomgeneric"
-DEFAULT_PLATFORM_DIR = "Insper-RISC-V/src/cyclone-v/doom"
+DEFAULT_PLATFORM_DIR = "Insper-RISC-V/src/DOOM/DE0-CV"
 DEFAULT_SPIKE_RAM_LENGTH = "0x04000000"
 BOARD_TARGETS = ("layout", "board")
 # Resolução da doomgeneric.
