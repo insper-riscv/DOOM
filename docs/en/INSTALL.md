@@ -61,7 +61,7 @@ docker -c default run --rm --network host \
   -v /opt/altera_lite:/opt/altera_lite:ro -v "$PWD":/w -w /w \
   -e HOME=/tmp -u "$(id -u):$(id -g)" ghcr.io/insper-riscv/dev_tools:latest sh -c \
   'export PATH="$PATH:/opt/altera_lite/25.1std/quartus/bin"; \
-   riscv-tools --root . --config src/cyclone-v/doom/config.yaml program --compile-only --seed 6'
+   riscv-tools --root . --config src/DOOM/DE0-CV/config.yaml program --compile-only --seed 6'
 ```
 
 The `.sof` comes out as `build/doom-de0-cv/output_files/doom_de0_cv.sof`, after 7 to 10 minutes. The reports in the same folder say whether timing closed; `doom_de0_cv.sta.summary` lists the setup slack of each clock, and all of them must be positive.
