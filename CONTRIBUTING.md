@@ -44,7 +44,7 @@ uv run fetch.py && uv run build.py && ./run.sh   # Compila e confere o CRC-32 do
 
 A execução termina com `CRC-32 confere com o gabarito: 67371a4f`. Além disso, cada arquivo alterado passa pela seção de verificação do guia da sua linguagem (`clang-format` e `clang-tidy` para C, `shellcheck` e `shfmt` para Bash, `ruff`, `pyright` e as demais ferramentas para Python, e as conferências de Markdown).
 
-O CI roda os checks `Python: Lint`, `C: Lint`, `Shell: Lint` e `Markdown: Lint` (os guias da organização por linguagem), `DOOM: Spike-Layout` (a execução acima), `CI: Reuse` (reaproveita o resultado de um passe anterior das mesmas entradas) e `Repository: Version-Bump` (um pull request que muda código sobe a versão do `pyproject.toml` e do `uv.lock`).
+O CI roda os checks `Python: Lint`, `C: Lint`, `Shell: Lint` e `Markdown: Lint` (os guias da organização por linguagem), `DOOM: Spike-Layout` (a execução acima), `CI: Reuse` (reaproveita o resultado de um passe anterior das mesmas entradas) e `Repository: Version-Bump` (um pull request que muda código sobe a versão do `pyproject.toml` e do `uv.lock`). O job `Python: Lint` também roda o `riscv-tools --root . check-names`, que recusa nomes antigos.
 
 ---
 
