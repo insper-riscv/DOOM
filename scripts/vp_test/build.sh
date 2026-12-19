@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # Compila o teste de vídeo e teclado para rv32im, ligado em 0x40000000 (SDRAM),
-# e gera out/vp_test.bin para o `riscv-tools load-ram`. Rodar no container
+# e gera out/vp_test.bin para o `riscv-tools load-data`. Rodar no container
 # dev_tools com a raiz do repositório montada, por exemplo:
 #   docker run --rm -v "$PWD":/w -w /w ghcr.io/insper-riscv/dev_tools:latest \
 #     bash scripts/vp_test/build.sh

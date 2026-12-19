@@ -128,7 +128,7 @@ uint64_t DoomReadCycle(void) {
 
 #ifdef DOOM_MEASURE
 
-/* Bloco de medicao na SDRAM (doom_platform.h), lido pelo dump-ram */
+/* Bloco de medicao na SDRAM (doom_platform.h), lido pelo dump-data */
 #define MEAS ((volatile uint32_t*)(uintptr_t)DOOM_MEASURE_ADDR)
 
 #ifdef DOOM_MEASURE_HPM
@@ -283,7 +283,7 @@ static uint64_t read_time(void) {
 void DG_Init(void) {
 #ifdef DOOM_FB_ADDR
     /*
-     * Framebuffer num endereco fixo da SDRAM (scripts/layout.sh): o `dump-ram`
+     * Framebuffer num endereco fixo da SDRAM (scripts/layout.sh): o `dump-data`
      * o le sem precisar do ponteiro do malloc. A doomgeneric ja alocou o dela
      * antes de chamar DG_Init; aquela area fica sem uso.
      */

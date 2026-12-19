@@ -8,7 +8,7 @@
  *  - DOOM_SD_LOAD:   no inicio do main, DoomSdLoadImage copia o payload do
  * cartao para a SDRAM (o `wads.bin` no endereco do cabecalho) e confere o
  * CRC-32; se nao ha cartao ou imagem, o jogo segue pelo caminho da JTAG (a WAD
- * ja na SDRAM por `load-ram --wad`).
+ * ja na SDRAM por `load-data --wad`).
  *  - DOOM_SD_DEMAND: DoomSdLoadIndex le o indice do cartao (nomes, setores e
  * tamanhos das WADs) e o backend de WAD (doom_wad_mem.c) le os blocos do cartao
  * a cada W_ReadLump, sem copiar nada para a SDRAM; sem cartao, usa a tabela

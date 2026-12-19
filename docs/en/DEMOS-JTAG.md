@@ -71,7 +71,7 @@ Each sample is `(seconds since boot << 16) | fps shown`. The game writes one per
 The region is free in the SDRAM map (`scripts/layout.sh` and `docs/en/BOARD.md`). It starts where the cache scratch window ends (`0x43BE0000`) and finishes before the stack (`0x43BEF000` to `0x43BFF000`), the console log ring (`0x43BF0000`), the result block (`0x43BFF000`) and the key box (`0x43BFF400`). The word address is `(0x43BE0000 - 0x40000000) / 4 = 15695872`.
 
 ```bash
-riscv-tools dump-ram fps.mif --start-word 15695872 --words 258   # through riscv-tools
+riscv-tools dump-data fps.mif --start-word 15695872 --words 258   # through riscv-tools
 read 15695872 258                                               # in sdram_dbg.tcl
 ```
 

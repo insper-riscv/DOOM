@@ -17,7 +17,7 @@ DESCRIPTION = (
     "Uso (so a biblioteca padrao, rodar pelo uv):\n\n"
     "    uv run --no-project scripts/measure_report.py MEAS.mif "
     "[--clock-mhz 76.923077]\n\n"
-    "MEAS.mif e o dump-ram das palavras do bloco de medicao "
+    "MEAS.mif e o dump-data das palavras do bloco de medicao "
     "(port/doom_platform.h): 16 de cabecalho\n"
     "e 16 por instantaneo. Cada par de instantaneos consecutivos e uma "
     "janela; o relatorio traz\n"
@@ -58,7 +58,7 @@ class Snapshot(NamedTuple):
 
 
 def read_mif(path: Path) -> dict[int, int]:
-    """Lê o .mif do dump-ram.
+    """Lê o .mif do dump-data.
 
     Parameters
     ----------

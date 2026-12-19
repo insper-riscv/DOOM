@@ -39,7 +39,7 @@ void DoomRestartIdle(uint32_t idle_ms);
 
 /*
  * Bloco de estatisticas na SDRAM (DOOM_VSTAT_ADDR, -D do build,
- * scripts/layout.sh), na ultima pagina que a cache ignora, para o `dump-ram`
+ * scripts/layout.sh), na ultima pagina que a cache ignora, para o `dump-data`
  * ler sem a UART. Palavras de 32 bits: cabecalho de 16 e, a partir da palavra
  * 16, o par (CRC-32 dos 64000 indices, CRC-32 da paleta de 256 entradas RGB444)
  * de cada quadro 1 a DOOM_VCRC_FRAMES.

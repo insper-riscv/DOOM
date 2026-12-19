@@ -71,7 +71,7 @@ Cada amostra é `(segundos desde o boot << 16) | fps mostrado`. O jogo grava uma
 A região está livre no mapa da SDRAM (`scripts/layout.sh` e `docs/pt-br/PLACA.md`). Ela começa onde termina a janela scratch da cache (`0x43BE0000`) e acaba antes da pilha (`0x43BEF000` a `0x43BFF000`), do anel de log do console (`0x43BF0000`), do bloco de resultado (`0x43BFF000`) e da caixa de teclas (`0x43BFF400`). O endereço de palavra é `(0x43BE0000 - 0x40000000) / 4 = 15695872`.
 
 ```bash
-riscv-tools dump-ram fps.mif --start-word 15695872 --words 258   # pelo riscv-tools
+riscv-tools dump-data fps.mif --start-word 15695872 --words 258   # pelo riscv-tools
 read 15695872 258                                               # no sdram_dbg.tcl
 ```
 

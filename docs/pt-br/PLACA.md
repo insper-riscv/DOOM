@@ -2,7 +2,7 @@
 
 🌐 [Português](PLACA.md) · [English](../en/BOARD.md)
 
-O alvo `board` executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` do [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V), na DE0-CV, sem tela. O jogo roda da SDRAM, o console sai pela JTAG UART e o último quadro é lido de volta com `dump-ram` e comparado com o CRC-32 `67371a4f` do Spike.
+O alvo `board` executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` do [Insper-RISC-V](https://github.com/insper-riscv/Insper-RISC-V), na DE0-CV, sem tela. O jogo roda da SDRAM, o console sai pela JTAG UART e o último quadro é lido de volta com `dump-data` e comparado com o CRC-32 `67371a4f` do Spike.
 
 ## 1. Alvos do build
 
@@ -10,7 +10,7 @@ O alvo `board` executa o mesmo `-timedemo demo1` do Spike na plataforma `doom` d
 | :--- | :--- | :--- | :--- | :--- |
 | `spike` (padrão) | HTIF | Virtual, por `instret` | Embutida no ELF | Gabarito do `-timedemo` |
 | `layout` | HTIF | Virtual, por `instret` | No ELF, em `WAD_ADDR` | Valida no Spike o código e o mapa de memória da placa |
-| `board` | JTAG UART | `doom_clock.c` da plataforma | Fora do binário, por `load-ram` | O binário da placa |
+| `board` | JTAG UART | `doom_clock.c` da plataforma | Fora do binário, por `load-data` | O binário da placa |
 
 Os alvos `layout` e `board` compilam o mesmo código da porta, com as mesmas definições de endereços, e diferem só no console, no relógio e em onde a WAD entra. O `board` copia, pelo build, o `doom_clock.c` da plataforma (`Insper-RISC-V/src/cyclone-v/doom/runtime/`, baixado pelo `fetch.py` em commit fixado) e usa o `memory_map.h` dela para o endereço da UART. O repositório também guarda em `platform_doom/` uma cópia do runtime dessa plataforma, com o mapa da seção 2, que `PLATFORM_DIR=platform_doom` usa. Outra cópia da plataforma serve com `PLATFORM_DIR`, desde que esteja dentro da pasta do projeto, que o container monta.
 
@@ -22,8 +22,8 @@ Todos os endereços vêm de `scripts/layout.sh`, que o `build.py`, o `run.sh` e 
 | :--- | :--- | ---: | :--- |
 | Código | `0x1000` (memória de instruções) | 548.808 B no `image.py` padrão, em até 4 MiB menos 4 KiB | O `doom.bin`, com código, constantes e valores iniciais de `.data` |
 | Dados | `0x40000000` | Cerca de 300 KB no mesmo build, em até 1 MiB | `.data` e bss |
-| WAD | `0x40100000` | 4.196.020 B | `doom1.wad`, carregada por `load-ram` (seção 6) |
-| Framebuffer | `0x40580000` | 256.000 B | 320x200 XRGB de 32 bits, fixo para o `dump-ram` |
+| WAD | `0x40100000` | 4.196.020 B | `doom1.wad`, carregada por `load-data` (seção 6) |
+| Framebuffer | `0x40580000` | 256.000 B | 320x200 XRGB de 32 bits, fixo para o `dump-data` |
 | Heap | `0x405C0000` | até a pilha | A zona do jogo e o `malloc` |
 | Pilha | `0x43BEF000` a `0x43BFF000` | 64 KiB | Topo livre da memória de dados |
 | Resultado | `0x43BFF000` | 64 B | Bloco de resultado (seção 4) |
@@ -67,7 +67,7 @@ O passo a passo completo, do `.sof` ao menu no monitor, está em [INSTALAR.md](I
 | ---: | :--- |
 | 1 | Compilar o `doom.bin` com `uv run fetch.py` e `uv run scripts/image.py` |
 | 2 | Programar o `.sof` (INSTALAR.md, seção 6, passo 3) |
-| 3 | Carregar a WAD com o `load-ram` abaixo |
+| 3 | Carregar a WAD com o `load-data` abaixo |
 | 4 | Gravar o `build-board/doom.bin` com o `scripts/load_flash.py` (INSTALAR.md, seção 6, passo 4) |
 | 5 | Programar o `.sof` de novo, o que reinicia o núcleo e começa o `-timedemo` |
 | 6 | Ler o console, o bloco de resultado e o framebuffer com os comandos abaixo |
@@ -78,18 +78,18 @@ Os comandos usam `INSPER_RISCV` apontando para um clone do Insper-RISC-V.
 RT="riscv-tools --root $INSPER_RISCV --config src/cyclone-v/doom/config.yaml"
 
 # passo 3
-$RT load-ram doom1.wad --address 0x40100000 --no-launch
+$RT load-data doom1.wad --address 0x40100000 --no-launch
 
 # passo 6
 $RT console
-$RT dump-ram build-board/result.mif --start-word 15727616 --words 16
-$RT dump-ram build-board/fb.mif --start-word 1441792 --words 64000
+$RT dump-data build-board/result.mif --start-word 15727616 --words 16
+$RT dump-data build-board/fb.mif --start-word 1441792 --words 64000
 uv run --no-project scripts/check_result.py build-board/result.mif --frame build-board/fb.mif --png build-board/frame.png
 ```
 
-O `load-ram` escreve a WAD pela porta de depuração da SDRAM e a lê de volta. A opção `--no-launch` é necessária porque a plataforma não reserva a palavra `launch`. O `console` e o `dump-ram` usam o mesmo cabo JTAG e não rodam ao mesmo tempo: deixe o console até aparecer a linha `DOOM-D0: exit=-1 frames=... frame_crc32=...`, encerre com Ctrl-C e leia os dumps. O `check_result.py` confere a magia e o `crc32` do bloco com o do Spike e, com o framebuffer, recalcula o CRC-32 dos bytes lidos e grava o PNG do último quadro.
+O `load-data` escreve a WAD pela porta de depuração da SDRAM e a lê de volta. A opção `--no-launch` é necessária porque a plataforma não reserva a palavra `launch`. O `console` e o `dump-data` usam o mesmo cabo JTAG e não rodam ao mesmo tempo: deixe o console até aparecer a linha `DOOM-D0: exit=-1 frames=... frame_crc32=...`, encerre com Ctrl-C e leia os dumps. O `check_result.py` confere a magia e o `crc32` do bloco com o do Spike e, com o framebuffer, recalcula o CRC-32 dos bytes lidos e grava o PNG do último quadro.
 
-O `--start-word` do `dump-ram` é a distância à base da SDRAM em palavras, `(endereço - 0x40000000) / 4`, em decimal: 15727616 para o resultado e 1441792 para o framebuffer, de 64.000 palavras. A leitura do framebuffer pelo JTAG leva alguns minutos.
+O `--start-word` do `dump-data` é a distância à base da SDRAM em palavras, `(endereço - 0x40000000) / 4`, em decimal: 15727616 para o resultado e 1441792 para o framebuffer, de 64.000 palavras. A leitura do framebuffer pelo JTAG leva alguns minutos.
 
 ## 7. Conferência sem a placa
 
@@ -110,7 +110,7 @@ Com `MEASURE=1` no build (alvos `layout` e `board`), `DG_DrawFrame` grava, a cad
 ```bash
 MEASURE=1 MEASURE_STOP=400 uv run scripts/image.py
 # depois da gravacao (secao 6) e da execucao:
-riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-ram build-board/meas.mif --start-word 12582912 --words 1040
+riscv-tools --root "$INSPER_RISCV" --config src/cyclone-v/doom/config.yaml dump-data build-board/meas.mif --start-word 12582912 --words 1040
 uv run --no-project scripts/measure_report.py build-board/meas.mif
 ```
 
@@ -184,7 +184,7 @@ O teste do decodificador roda no computador: `gcc -std=gnu17 -Wall -Wextra -Werr
 
 A cada 5 s o jogo imprime uma linha com os quadros por segundo da janela, o total de quadros, quantas vezes a paleta foi escrita, as teclas pressionadas e soltas e o registro dos eventos recebidos (`+75e` é a seta para cima pressionada, `-75e` solta, `e` marca o prefixo estendido), e uma segunda com o CRC-32 dos índices dos quadros 1, 2, 4, 8, 16 e 32 e o da paleta.
 
-O mesmo conteúdo fica na SDRAM, no bloco de estatísticas de `scripts/layout.sh` (`VSTAT_ADDR`, `0x43BFF100`, palavra 15727680 do `dump-ram`, com o cabeçalho e os pares de CRC descritos em `port/doom_video.h`), para quem lê sem console aberto.
+O mesmo conteúdo fica na SDRAM, no bloco de estatísticas de `scripts/layout.sh` (`VSTAT_ADDR`, `0x43BFF100`, palavra 15727680 do `dump-data`, com o cabeçalho e os pares de CRC descritos em `port/doom_video.h`), para quem lê sem console aberto.
 
 ### 10.4. Gabarito do Spike
 
@@ -214,7 +214,7 @@ Com `FB_SCRATCH=1` (padrão 0), o quadro indexado de 320x200 (`DG_ScreenBuffer`,
 | Janela | `0x43BD0000` a `0x43BDFFFF`, 64 KiB, dos quais o quadro usa 64.000 B |
 | `platform.yaml` | `scratch_kib: 64` e `scratch_base: 0x43BD0000` |
 | Regras da plataforma | A base é múltipla do tamanho (regra do `dcache.vhd`) e a janela não cobre o bloco de resultado (`0x43BFF000`); a pilha (`0x43BEF000` a `0x43BFF000`) fica fora dela |
-| Efeito no `dump-ram` | O quadro não está mais na SDRAM, então o `dump-ram` do framebuffer não o lê; o CRC-32 dos quadros segue no bloco de resultado e na JTAG UART |
+| Efeito no `dump-data` | O quadro não está mais na SDRAM, então o `dump-data` do framebuffer não o lê; o CRC-32 dos quadros segue no bloco de resultado e na JTAG UART |
 
 A plataforma `doom` precisa ser sintetizada com o scratch de 64 KiB; sem ele o endereço cai na SDRAM comum e o jogo roda, mas sem o ganho. O `platform.yaml` do Insper-RISC-V declara `scratch_kib: 32` em `0x43BE8000`, e a mudança para os valores da tabela é feita naquele repositório.
 
@@ -285,7 +285,7 @@ Sobram cerca de 49,5 MB para as WADs. Para montar outro conjunto, some os tamanh
 MENU=1 VIDEO=1 INTERACTIVE=1 uv run scripts/image.py
 ```
 
-A imagem da placa sai com `-O3 -funroll-loops -flto` por padrão (a variável `OPT` escolhe outro nível). No timedemo do Spike com `VIDEO=1` isso reduz as instruções por quadro de 873.609 (`-O2`) para 839.983 (3,8 %), com o mesmo CRC-32 dos quadros. Entre os comandos que o `image.py` imprime está o `load-ram build-board/wads.bin --address 0x40100000 --no-launch`: a carga das WADs é uma só, e o jogo acha cada uma pelo nome numa tabela que o build embute.
+A imagem da placa sai com `-O3 -funroll-loops -flto` por padrão (a variável `OPT` escolhe outro nível). No timedemo do Spike com `VIDEO=1` isso reduz as instruções por quadro de 873.609 (`-O2`) para 839.983 (3,8 %), com o mesmo CRC-32 dos quadros. Entre os comandos que o `image.py` imprime está o `load-data build-board/wads.bin --address 0x40100000 --no-launch`: a carga das WADs é uma só, e o jogo acha cada uma pelo nome numa tabela que o build embute.
 
 O menu usa a arte da primeira WAD (fundo, caveira e fonte). Setas ou W e S movem, Enter, E ou espaço escolhem, e Esc volta. A escolha de um jogo abre o DOOM com `-iwad` dele. A escolha de uma fase do Master Levels abre o DOOM II com a WAD da fase e `-warp` no mapa certo, como o programa de carga do pacote faz. Ao sair do jogo (Quit Game, fim por erro ou inatividade), o programa reinicia e volta ao menu de escolha do jogo. O End Game do menu do DOOM (Esc) não reinicia o programa: leva à tela de título do jogo atual.
 

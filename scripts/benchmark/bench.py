@@ -69,7 +69,7 @@ DEFAULT_DEMOS = (
 IMAGE_OPT = "-O3 -funroll-loops -flto"
 IMAGE_DIR = "build-bench/img"
 # Endereços da SDRAM (scripts/layout.sh e scripts/wads.py): a palavra do
-# dump-ram é o endereço / 4.
+# dump-data é o endereço / 4.
 WORD_BYTES = 4
 MEASURE_ADDR = "0x43780000"
 MEASURE_WORD = int(MEASURE_ADDR, 0) // WORD_BYTES
@@ -372,7 +372,7 @@ def wait_result(tools: Tools, plan: Plan, name: str) -> None:
         call(
             [
                 *tools.riscv_tools,
-                "dump-ram",
+                "dump-data",
                 str(res),
                 "--start-word",
                 str(RESULT_WORD),
@@ -407,7 +407,7 @@ def report(tools: Tools, plan: Plan, name: str) -> None:
         call(
             [
                 *tools.riscv_tools,
-                "dump-ram",
+                "dump-data",
                 f"{base}.{kind}.mif",
                 "--start-word",
                 str(word),

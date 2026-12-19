@@ -35,7 +35,7 @@ USAGE = (
 
 # Base da memória de instruções no mapa de endereços do núcleo, onde a
 # BOOT salta.
-FLASH_BASE = 0x1000
+INSTR_BASE = 0x1000
 # Instância do Virtual JTAG que leva à porta de depuração da SDRAM.
 SDRAM_INSTANCE = 3
 # Por placa: o nome do dispositivo na cadeia JTAG e o deslocamento em
@@ -77,12 +77,12 @@ def main(argv: list[str]) -> int:
         sdram_instance=SDRAM_INSTANCE,
     )
     segment = ram_load.segment_from_file(
-        "memória de instruções", Path(argv[1]), FLASH_BASE
+        "memória de instruções", Path(argv[1]), INSTR_BASE
     )
     options = ram_load.LoadOptions(
         verify=True, chip_words=chip_byte // BYTES_PER_WORD, report=print
     )
-    ram_load.load_ram(link, [segment], FLASH_BASE, None, options)
+    ram_load.load_ram(link, [segment], INSTR_BASE, None, options)
     return 0
 
 

@@ -60,7 +60,7 @@ O build com `VIDEO=1` executa 46% menos instruções que o XRGB, mas o CPI sobe 
 
 ## 6. Como medir
 
-A medição na placa usa um build `board` com `VIDEO=1 MEASURE=1`, com o relatório de 5 s e o reinício por inatividade desligados no timedemo, e é lida com `scripts/measure_report.py` sobre o `dump-ram` do bloco em `0x43000000`. O gabarito do Spike vem de builds `layout` do mesmo código.
+A medição na placa usa um build `board` com `VIDEO=1 MEASURE=1`, com o relatório de 5 s e o reinício por inatividade desligados no timedemo, e é lida com `scripts/measure_report.py` sobre o `dump-data` do bloco em `0x43000000`. O gabarito do Spike vem de builds `layout` do mesmo código.
 
 ---
 

@@ -31,7 +31,7 @@ Escreve em PASTA_DE_SAIDA:
 
 wads.bin
     As WADs em sequência, cada uma alinhada a 4 KiB; é a única imagem
-    que o load-ram leva à SDRAM.
+    que o load-data leva à SDRAM.
 wad_table.h
     A tabela que o jogo e o menu leem (nome, endereço e tamanho de cada
     WAD, e as entradas do menu).

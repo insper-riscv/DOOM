@@ -34,8 +34,8 @@ OUT = "build-board"
 DEFAULT_OPT = "-O3 -funroll-loops -flto"
 # A imagem vai para a memória de instruções (uma janela da SDRAM,
 # ligada a partir de 0x1000, 4 MiB menos 4 KiB).
-FLASH_BASE = 0x1000
-FLASH_END = 0x400000
+INSTR_BASE = 0x1000
+INSTR_END = 0x400000
 WORD_BYTES = 4
 RT = (
     'riscv-tools --root "$INSPER_RISCV" '
@@ -56,26 +56,26 @@ INSPER_RISCV apontando para o clone do Insper-RISC-V:
 1. Carregar a WAD na memoria de dados pela porta de depuracao e depois a
    imagem na memoria de instrucoes, que prende o nucleo, grava, confere o
    CRC-32 na placa e solta o nucleo (a BOOT salta para 0x1000):
-   {rt} load-ram {wad_file} --address {wad_addr} --no-launch
-   {rt} load-flash --image build-board/doom.bin --address {flash}
+   {rt} load-data {wad_file} --address {wad_addr} --no-launch
+   {rt} load-instr --image build-board/doom.bin --address {flash}
 
    Com SDFS=fatfs (sdcard_FatFs): o cartao e um FAT32 comum (cluster de 32 KB
    ou mais) com DOOM.WAD, DOOM2.WAD, PLUTONIA.WAD e TNT.WAD na raiz e as fases
    na pasta MASTER, copiados pelo explorador de arquivos, sem sdwrite.py;
-   carregue so o jogo: {rt} load-ram build-board/doom.bin
+   carregue so o jogo: {rt} load-data build-board/doom.bin
 
    Com o cartao microSD cru (SD=load ou SD=demand no build): grave o wads.bin
    no cartao (scripts/sdwrite.py, ensaio com --dry-run) e carregue so o jogo,
    sem --wad (o jogo copia ou le a WAD do cartao):
-   {rt} load-ram build-board/doom.bin
+   {rt} load-data build-board/doom.bin
 
 2. Acompanhar o console pela JTAG UART (o jogo imprime o progresso a cada 100
    quadros e, no fim, repete o resumo a cada 2 s; Ctrl-C encerra):
    {rt} console
 
 3. Com o resumo na tela, ler o bloco de resultado e o framebuffer:
-   {rt} dump-ram build-board/result.mif --start-word {res_word} --words 16
-   {rt} dump-ram build-board/fb.mif --start-word {fb_word} --words {fb_words}
+   {rt} dump-data build-board/result.mif --start-word {res_word} --words 16
+   {rt} dump-data build-board/fb.mif --start-word {fb_word} --words {fb_words}
 
 4. Conferir contra o Spike (CRC-32 67371a4f) e gerar o PNG do ultimo quadro:
    uv run --no-project scripts/check_result.py build-board/result.mif \\
@@ -141,10 +141,10 @@ def check_sizes(values: dict[str, str], wad_file: str, bin_size: int) -> int:
         Se a imagem passar do fim da memória de instruções ou a WAD
         não tiver o tamanho que o build espera.
     """
-    if FLASH_BASE + bin_size > FLASH_END:
+    if INSTR_BASE + bin_size > INSTR_END:
         raise ImageError(
             f"o binario ({bin_size} bytes) passa do fim da memória de "
-            f"instruções ({FLASH_END:#x})"
+            f"instruções ({INSTR_END:#x})"
         )
     wad_bytes = Path(wad_file).stat().st_size
     # Com WADs só no cartão não há WAD na SDRAM para conferir.
@@ -181,7 +181,7 @@ def render(
     fb_word = (int(values["FB_ADDR"], 0) - origin) // WORD_BYTES
     return TEMPLATE.format(
         bin_size=sizes[0],
-        flash=f"{FLASH_BASE:#x}",
+        flash=f"{INSTR_BASE:#x}",
         label=wad[1],
         wad_file=wad[0],
         wad_addr=values["WAD_ADDR"],
