@@ -91,6 +91,10 @@ jobs:
       - name: Guides of the organization (python)
         run: riscv-tools --root . check-guides --lang python
 
+      - name: Old names (riscv-tools check-names)
+        if: ${{ !cancelled() }}
+        run: riscv-tools --root . check-names
+
   # The job name (Language: Type) is the status check the default-branch ruleset requires, so it must not change.
   c-static-analysis:
     name: "C: Lint"
